@@ -36,6 +36,19 @@ try{ if(localStorage.getItem('worddeck_perf') === 'lite') document.documentEleme
   let v = 'dark';
   try{ v = localStorage.getItem('worddeck_theme') || 'dark'; }catch(e){}
   if(v === 'system') v = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  // свой фон: готовая раскладка переменных, её пишет setTheme
+  if(v === 'custom'){
+    try{
+      const p = JSON.parse(localStorage.getItem('worddeck_bg_vars') || 'null');
+      if(p && p.vars && p.vars['--bg']){
+        Object.keys(p.vars).forEach(k => document.documentElement.style.setProperty(k, p.vars[k]));
+        document.documentElement.setAttribute('data-theme', p.theme === 'light' ? 'light' : 'dark');
+        const mc = document.querySelector('meta[name=theme-color]');
+        if(mc) mc.setAttribute('content', p.vars['--bg']);
+        return;
+      }
+    }catch(e){}
+  }
   if(v !== 'light') v = 'dark';
   document.documentElement.setAttribute('data-theme', v);
   const m = document.querySelector('meta[name=theme-color]');
@@ -1047,16 +1060,36 @@ html[dir=rtl] .toggle.on i{transform:translateX(-20px)}
 .accDot.on>span{border-color:var(--ink)}
 .accDot small{font:600 12px/1 var(--f)}
 .accDot.custom>span>i{background:conic-gradient(#E35D5D,#E3B871,#AFC596,#84C6BC,#A6B3E6,#CDA6D6,#EC9398,#E35D5D)}
-/* круг палитры: угол — оттенок, расстояние от центра — насыщенность */
-.wheelBox{display:flex;align-items:center;gap:18px;padding:18px 16px 0}
-.wheel{position:relative;width:180px;height:180px;border-radius:999px;flex:none;touch-action:none;cursor:crosshair;
-  box-shadow:0 0 0 1px var(--line-2)}
-.wheel i{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:99px;border:3px solid #FFFFFF;
-  box-shadow:0 0 0 1px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35);pointer-events:none}
-.wheelInfo{flex:1;min-width:0}
-.wheelInfo b{display:block;font:700 15px/1.2 var(--f)}
-.wheelInfo span{display:block;font:500 12.5px/1.4 var(--f);color:var(--ink-2);margin-top:4px}
-.wheelInfo .sw{width:52px;height:52px;border-radius:99px;margin-top:12px;border:2px solid var(--line-2)}
+/* свой цвет — палитра: слева образец, справа квадрат (вправо — насыщенность,
+   вверх — яркость), под ними ползунок оттенка и записи цвета. Белый и чёрный
+   здесь — сама палитра, а не цвета интерфейса. Геометрию палитры RTL не
+   зеркалит: оттенки всегда идут слева направо. */
+.cpk{margin:18px 16px 0;padding:16px;border-radius:24px;background:var(--surf);border:1px solid var(--line)}
+.cpkHead b{display:block;font:700 15px/1.2 var(--f)}
+.cpkHead span{display:block;font:500 12.5px/1.4 var(--f);color:var(--ink-2);margin-top:4px}
+.cpkTop{display:flex;height:170px;margin-top:14px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2)}
+.cpkSw{flex:0 0 32%}
+.cpkSv{position:relative;flex:1;touch-action:none;cursor:crosshair;outline:none}
+.cpkSv:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.cpkSv i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:99px;border:2px solid #FFFFFF;
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.cpkHue{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:16px 0 4px;padding:0;background:transparent;cursor:pointer}
+.cpkHue::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(to right,#F00,#FF0,#0F0,#0FF,#00F,#F0F,#F00)}
+.cpkHue::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(to right,#F00,#FF0,#0F0,#0FF,#00F,#F0F,#F00)}
+.cpkHue::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:99px;
+  background:var(--cpkHue,#F00);border:3px solid #FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35)}
+.cpkHue::-moz-range-thumb{width:18px;height:18px;border-radius:99px;background:var(--cpkHue,#F00);border:3px solid #FFFFFF;
+  box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35)}
+.cpkHue:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:99px}
+/* поле с подписью на рамке, как в Google */
+.cpkFld{position:relative;display:flex;align-items:center;min-height:44px;margin-top:16px;border:1px solid var(--line-2);border-radius:12px;cursor:text}
+.cpkFld:focus-within{border-color:var(--gold)}
+.cpkFld>span{position:absolute;top:-8px;inset-inline-start:10px;padding:0 5px;background:var(--surf);font:600 11px/16px var(--f);color:var(--ink-2);pointer-events:none}
+.cpkFld input{flex:1;min-width:0;height:42px;border:0;background:none;outline:none;padding:0 8px;font:500 13px var(--f);color:var(--ink)}
+.cpkFld.wide>span{left:50%;right:auto;transform:translateX(-50%)}
+.cpkFld.wide input{text-align:center;padding-inline-start:44px}
+.cpkCopy{width:44px;height:42px;border:0;background:none;color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.cpkRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:0 10px}
 .previewCard{margin:0 16px;padding:18px;border-radius:28px;background:var(--surf);border:1px solid var(--line)}
 .toggleRow{margin:14px 16px 0;display:flex;align-items:center;gap:14px;min-height:56px;padding:0 16px;border-radius:20px;background:var(--surf);
   border:1px solid var(--line);width:calc(100% - 32px);cursor:pointer;color:var(--ink);text-align:start}
@@ -1898,21 +1931,17 @@ html.lite .tabItem.sel svg{transform:none}
       <div class="seg" style="margin:0 20px">
         <button id="thDark" onclick="setTheme('dark')" data-i18n="profThemeDark"></button>
         <button id="thLight" onclick="setTheme('light')" data-i18n="profThemeLight"></button>
-        <button id="thSystem" onclick="setTheme('system')" data-i18n="themeSystem"></button>
+        <button id="thCustom" onclick="setTheme('custom')" data-i18n="themeCustom"></button>
       </div>
+      <!-- свой фон: та же палитра, видна, пока выбрана тема «Свой» -->
+      <div class="cpk hidden" id="bgPk"></div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;padding:28px 20px 14px">
         <span class="eyebrow" data-i18n="accentTitle"></span>
         <span id="accName" style="font:700 13px/1 var(--f);color:var(--gold-text)"></span>
       </div>
       <div class="accGrid" id="accGrid"></div>
-      <div class="wheelBox">
-        <div class="wheel" id="accWheel" role="slider" tabindex="0" data-aria="accCustomTitle"><i id="accWheelDot"></i></div>
-        <div class="wheelInfo">
-          <b data-i18n="accCustomTitle"></b>
-          <span data-i18n="accCustomHint"></span>
-          <div class="sw" id="accWheelSw"></div>
-        </div>
-      </div>
+      <!-- свой цвет — палитра: квадрат насыщенности и яркости, ползунок оттенка, записи цвета -->
+      <div class="cpk" id="cpk"></div>
       <div class="eyebrow" style="padding:30px 20px 12px" data-i18n="previewTitle"></div>
       <div class="previewCard">
         <div style="display:flex;align-items:center;gap:12px">
@@ -2689,6 +2718,40 @@ ar:{vmVad:"الإرسال تلقائيًا بعد 12 ثانية من الصمت"
 tr:{vmVad:"12 sn sessizlikten sonra kendiliğinden gönder"}
 };
 Object.keys(I18N_EXT19).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT19[code]); });
+
+/* Пакет 10 — свой цвет акцента: палитра с квадратом, оттенком и записями цвета */
+const I18N_EXT20 = {
+en:{accCustomHint:"Move the circle in the square and the hue slider — or type a HEX code.",cpkSvAria:"Saturation and brightness",cpkHueAria:"Hue"},
+ru:{accCustomHint:"Двигай кружок в квадрате и ползунок оттенка — или впиши код HEX.",cpkSvAria:"Насыщенность и яркость",cpkHueAria:"Оттенок"},
+es:{accCustomHint:"Mueve el círculo en el cuadrado y el control de tono, o escribe un código HEX.",cpkSvAria:"Saturación y brillo",cpkHueAria:"Tono"},
+fr:{accCustomHint:"Déplace le cercle dans le carré et le curseur de teinte — ou saisis un code HEX.",cpkSvAria:"Saturation et luminosité",cpkHueAria:"Teinte"},
+de:{accCustomHint:"Verschiebe den Kreis im Quadrat und den Farbton-Regler — oder gib einen HEX-Code ein.",cpkSvAria:"Sättigung und Helligkeit",cpkHueAria:"Farbton"},
+it:{accCustomHint:"Sposta il cerchio nel quadrato e il cursore della tinta, oppure scrivi un codice HEX.",cpkSvAria:"Saturazione e luminosità",cpkHueAria:"Tinta"},
+pt:{accCustomHint:"Mova o círculo no quadrado e o controle de matiz — ou digite um código HEX.",cpkSvAria:"Saturação e brilho",cpkHueAria:"Matiz"},
+zh:{accCustomHint:"在方块里拖动圆点、拖动色相滑块，或直接输入 HEX 色值。",cpkSvAria:"饱和度和亮度",cpkHueAria:"色相"},
+ja:{accCustomHint:"四角の中の丸と色相のスライダーを動かすか、HEX コードを入力してください。",cpkSvAria:"彩度と明るさ",cpkHueAria:"色相"},
+ko:{accCustomHint:"사각형 안의 원과 색조 슬라이더를 움직이거나 HEX 코드를 입력하세요.",cpkSvAria:"채도와 밝기",cpkHueAria:"색조"},
+ar:{accCustomHint:"حرّك الدائرة داخل المربع وشريط درجة اللون — أو اكتب رمز HEX.",cpkSvAria:"التشبّع والسطوع",cpkHueAria:"درجة اللون"},
+tr:{accCustomHint:"Karedeki daireyi ve ton kaydırıcısını hareket ettir — ya da bir HEX kodu yaz.",cpkSvAria:"Doygunluk ve parlaklık",cpkHueAria:"Ton"}
+};
+Object.keys(I18N_EXT20).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT20[code]); });
+
+/* Пакет 11 — тема «Свой»: свой цвет фона той же палитрой */
+const I18N_EXT21 = {
+en:{themeCustom:"Custom",bgCustomTitle:"Custom background",bgCustomHint:"The background colour of the whole app. Cards, text and the tab bar adjust to it on their own."},
+ru:{themeCustom:"Свой",bgCustomTitle:"Свой фон",bgCustomHint:"Цвет фона всего приложения. Карточки, текст и таб-бар подстроятся под него сами."},
+es:{themeCustom:"Propio",bgCustomTitle:"Fondo propio",bgCustomHint:"El color de fondo de toda la app. Las tarjetas, el texto y la barra de pestañas se ajustan solos."},
+fr:{themeCustom:"Perso",bgCustomTitle:"Fond perso",bgCustomHint:"La couleur de fond de toute l'appli. Les cartes, le texte et la barre d'onglets s'y adaptent tout seuls."},
+de:{themeCustom:"Eigene",bgCustomTitle:"Eigener Hintergrund",bgCustomHint:"Die Hintergrundfarbe der ganzen App. Karten, Text und Tab-Leiste passen sich von selbst an."},
+it:{themeCustom:"Personale",bgCustomTitle:"Sfondo personale",bgCustomHint:"Il colore di sfondo di tutta l'app. Schede, testo e barra delle schede si adattano da soli."},
+pt:{themeCustom:"Própria",bgCustomTitle:"Fundo próprio",bgCustomHint:"A cor de fundo de todo o app. Cartões, texto e barra de abas se ajustam sozinhos."},
+zh:{themeCustom:"自定义",bgCustomTitle:"自定义背景",bgCustomHint:"整个应用的背景色。卡片、文字和标签栏会自动适配。"},
+ja:{themeCustom:"カスタム",bgCustomTitle:"背景の色",bgCustomHint:"アプリ全体の背景色です。カード、文字、タブバーは自動で合わせます。"},
+ko:{themeCustom:"직접",bgCustomTitle:"배경 색",bgCustomHint:"앱 전체의 배경색이에요. 카드, 글자, 탭 바가 알아서 맞춰져요."},
+ar:{themeCustom:"مخصّص",bgCustomTitle:"خلفية مخصّصة",bgCustomHint:"لون خلفية التطبيق كله. تتكيّف البطاقات والنص وشريط التبويب معه تلقائيًا."},
+tr:{themeCustom:"Özel",bgCustomTitle:"Özel arka plan",bgCustomHint:"Tüm uygulamanın arka plan rengi. Kartlar, yazılar ve sekme çubuğu kendiliğinden uyum sağlar."}
+};
+Object.keys(I18N_EXT21).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT21[code]); });
 
 // приветствие на главной вынесено отдельно — в нём подставляется имя
 const I18N_HELLO = {
@@ -3638,27 +3701,46 @@ document.addEventListener('pointerdown', ()=>{ if(voiceAuto) unlockAudio(); }, t
 */
 let theme = 'dark', themeChoice = 'dark';
 const sysDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+/*
+   «system» кнопкой больше не выбрать (её место заняла «Свой»), но у тех,
+   кто выбрал её раньше, она работает как прежде.
+*/
 function setTheme(v){
-  themeChoice = (v === 'light' || v === 'system') ? v : 'dark';
-  theme = themeChoice === 'system' ? ((sysDark && !sysDark.matches) ? 'light' : 'dark') : themeChoice;
+  themeChoice = (v === 'light' || v === 'system' || v === 'custom') ? v : 'dark';
+  const st = document.documentElement.style;
+  let bg = null;
+  if(themeChoice === 'custom'){
+    const p = bgPalette(customBgHex());
+    theme = p.theme; bg = p.vars['--bg'];
+    BG_VARS.forEach(k => st.setProperty(k, p.vars[k]));
+    try{ localStorage.setItem('worddeck_bg_vars', JSON.stringify(p)); }catch(e){}
+  }else{
+    BG_VARS.forEach(k => st.removeProperty(k));
+    theme = themeChoice === 'system' ? ((sysDark && !sysDark.matches) ? 'light' : 'dark') : themeChoice;
+  }
   document.documentElement.setAttribute('data-theme', theme);
   try{ localStorage.setItem('worddeck_theme', themeChoice); }catch(e){}
   const meta = document.querySelector('meta[name=theme-color]');
-  if(meta) meta.setAttribute('content', theme === 'dark' ? '#1B1815' : '#FAF6EF');
+  if(meta) meta.setAttribute('content', bg || (theme === 'dark' ? '#1B1815' : '#FAF6EF'));
   applyAccent();
   paintThemeSwitch();
 }
 if(sysDark && sysDark.addEventListener) sysDark.addEventListener('change', ()=>{ if(themeChoice === 'system') setTheme('system'); });
 
 function paintThemeSwitch(){
-  [['thDark','dark'],['thLight','light'],['thSystem','system']].forEach(([id,v])=>{
+  [['thDark','dark'],['thLight','light'],['thCustom','custom']].forEach(([id,v])=>{
     const b = $(id); if(!b) return;
     b.classList.toggle('on', themeChoice === v);
     b.setAttribute('aria-pressed', themeChoice === v ? 'true' : 'false');
   });
   const rt = $('rowTheme');
-  if(rt) rt.textContent = t(themeChoice === 'system' ? 'themeSystem' : themeChoice === 'light' ? 'profThemeLight' : 'profThemeDark')
-    + ' · ' + t('acc_' + accentKey);
+  if(rt) rt.textContent = t(themeChoice === 'custom' ? 'themeCustom' : themeChoice === 'system' ? 'themeSystem'
+    : themeChoice === 'light' ? 'profThemeLight' : 'profThemeDark') + ' · ' + t('acc_' + accentKey);
+  const bp = $('bgPk');
+  if(bp){
+    bp.classList.toggle('hidden', themeChoice !== 'custom');
+    if(themeChoice === 'custom') bgPk.paint();
+  }
 }
 
 /*
@@ -3683,17 +3765,27 @@ function mixHex(a, b, p){
   return '#' + x.map((v,i)=>Math.round(v * p + y[i] * (1 - p)).toString(16).padStart(2,'0')).join('');
 }
 function applyAccent(){
-  const a = accentKey === 'custom' ? customAccent() : (ACCENTS.find(x => x.k === accentKey) || ACCENTS[0]);
   const st = document.documentElement.style;
+  if(accentKey === 'custom'){
+    const c = accentFor(customHex());
+    st.setProperty('--gold', c.gold);
+    st.setProperty('--gold-soft', c.soft);
+    st.setProperty('--gold-text', c.text);
+    st.setProperty('--gold-ink', c.ink);
+    return;
+  }
+  // у готовых акцентов тёмный текст на кнопке — из темы
+  st.removeProperty('--gold-ink');
+  const a = ACCENTS.find(x => x.k === accentKey) || ACCENTS[0];
   if(theme === 'dark'){
     const [r,g,b] = hexRgb(a.d);
     st.setProperty('--gold', a.d);
     st.setProperty('--gold-soft', 'rgba(' + r + ',' + g + ',' + b + ',.16)');
-    st.setProperty('--gold-text', mixHex(a.d, '#FFFFFF', .78));
+    st.setProperty('--gold-text', readableText(a.d, true, themeBg()));
   }else{
     st.setProperty('--gold', a.l);
     st.setProperty('--gold-soft', mixHex(a.l, '#FFFFFF', .24));
-    st.setProperty('--gold-text', mixHex(a.l, '#000000', .55));
+    st.setProperty('--gold-text', readableText(a.l, false, themeBg()));
   }
 }
 function setAccent(k){
@@ -3724,87 +3816,256 @@ function renderAppearance(){
       b.innerHTML = '<span><i></i></span><small></small>';
       const dot = b.querySelector('i');
       if(a.k !== 'custom') dot.style.background = theme === 'dark' ? a.d : a.l;
-      else if(accentKey === 'custom'){ const c = customAccent(); dot.style.background = theme === 'dark' ? c.d : c.l; }
-      if(a.k === accentKey) dot.innerHTML = ICON.check('#1A140C', 18, 3.2);
+      else if(accentKey === 'custom') dot.style.background = customHex();
+      // галочка на своём цвете — тёмная или белая, что на нём лучше видно
+      if(a.k === accentKey) dot.innerHTML = ICON.check(a.k === 'custom' ? accentFor(customHex()).ink : '#1A140C', 18, 3.2);
       b.querySelector('small').textContent = t('acc_' + a.k);
       b.onclick = ()=>setAccent(a.k);
       grid.appendChild(b);
     });
   }
-  paintWheel();
+  paintPicker();
   const n = $('accName'); if(n) n.textContent = t('acc_' + accentKey);
   const g = $('grainToggle'); if(g) g.classList.toggle('on', !document.documentElement.classList.contains('noGrain'));
 }
 
 /*
-   Свой цвет акцента — круг палитры: угол — оттенок, расстояние от
-   центра — насыщенность. Светлота фиксирована под тему (в тёмной
-   светлее, в светлой темнее), чтобы тёмный текст на кнопке и цветной
-   текст на фоне оставались читаемыми при любом выборе.
+   Палитра цвета, как в Google — одна на свой акцент и свой фон: квадрат —
+   насыщенность (вправо) и яркость (вверх), ползунок — оттенок, ниже тот
+   же цвет в HEX, RGB, CMYK, HSV и HSL; любую запись можно вписать руками.
+   Цвет хранится в HSV: у серого нет оттенка, и без отдельного h ползунок
+   прыгал бы в 0.
 */
-let accentCustom = { h:30, s:.62 };
-try{ const c = JSON.parse(localStorage.getItem('worddeck_accent_custom') || 'null'); if(c && isFinite(c.h) && isFinite(c.s)) accentCustom = c; }catch(e){}
-const WHEEL_L = { dark:72, light:54 };
 function hslHex(h, s, l){
   s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l / 100));
   const a = s * Math.min(l, 1 - l);
   const f = n => { const k = (n + h / 30) % 12; const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); };
   return '#' + f(0) + f(8) + f(4);
 }
-function customAccent(){
-  return { k:'custom', d: hslHex(accentCustom.h, accentCustom.s, WHEEL_L.dark), l: hslHex(accentCustom.h, accentCustom.s, WHEEL_L.light) };
+function hsvRgb(h, s, v){
+  const f = n => { const k = (n + h / 60) % 6; return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255); };
+  return [f(5), f(3), f(1)];
 }
-function paintWheel(){
-  const w = $('accWheel'); if(!w) return;
-  const L = WHEEL_L[theme] || 72;
-  const stops = []; for(let h = 0; h <= 360; h += 30) stops.push('hsl(' + h + ',90%,' + L + '%)');
-  w.style.background = 'radial-gradient(closest-side,hsl(0,0%,' + L + '%),hsla(0,0%,' + L + '%,0)),conic-gradient(' + stops.join(',') + ')';
-  const r = 90, a = accentCustom.h * Math.PI / 180, d = accentCustom.s * r;
-  const dot = $('accWheelDot');
-  dot.style.left = (r + Math.sin(a) * d) + 'px';
-  dot.style.top = (r - Math.cos(a) * d) + 'px';
-  const c = customAccent();
-  dot.style.background = theme === 'dark' ? c.d : c.l;
-  $('accWheelSw').style.background = theme === 'dark' ? c.d : c.l;
-  dot.style.opacity = accentKey === 'custom' ? '1' : '.55';
+function rgbHex(c){ return '#' + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''); }
+// keepH — оттенок для серого, у которого своего нет
+function rgbHsv(c, keepH){
+  const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+  const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+  let h = keepH || 0;
+  if(d){
+    h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+    if(h < 0) h += 360;
+  }
+  return { h, s: mx ? d / mx : 0, v: mx };
 }
-function wheelPick(e){
-  const w = $('accWheel'), b = w.getBoundingClientRect();
-  const x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
-  accentCustom = {
-    h: Math.round((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360),
-    s: Math.round(Math.min(1, Math.hypot(x, y) / (b.width / 2)) * 100) / 100
+function rgbHsl(c, keepH){
+  const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  return { h: rgbHsv(c, keepH).h, s: d ? d / (1 - Math.abs(2 * l - 1)) : 0, l };
+}
+const hsvHex = c => rgbHex(hsvRgb(c.h, c.s, c.v));
+
+// контраст по WCAG
+function relLum(hex){
+  const c = hexRgb(hex).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+}
+function contrastOf(a, b){ const x = relLum(a), y = relLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+// цветной текст: рецепт готовых акцентов, а если не читается — дальше к белому / к чёрному, до 4.5:1
+function readableText(hex, dark, bg){
+  const to = dark ? '#FFFFFF' : '#000000';
+  let p = dark ? .78 : .55, text = mixHex(hex, to, p);
+  while(contrastOf(text, bg) < 4.5 && p > .02){ p -= .04; text = mixHex(hex, to, p); }
+  return text;
+}
+
+// запись цвета из поля → HSV; не разобрали — null
+function parseColor(fmt, str, keepH){
+  const n = (String(str).match(/-?\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.')));
+  const inR = (x, a, b) => isFinite(x) && x >= a && x <= b;
+  if(fmt === 'hex'){
+    let m = String(str).trim().replace(/^#/, '');
+    if(/^[0-9a-f]{3}$/i.test(m)) m = m.split('').map(c => c + c).join('');
+    return /^[0-9a-f]{6}$/i.test(m) ? rgbHsv(hexRgb('#' + m), keepH) : null;
+  }
+  if(fmt === 'rgb') return n.length === 3 && n.every(x => inR(x, 0, 255)) ? rgbHsv(n, keepH) : null;
+  if(fmt === 'cmyk'){
+    if(n.length !== 4 || !n.every(x => inR(x, 0, 100))) return null;
+    const k = n[3] / 100;
+    return rgbHsv(n.slice(0, 3).map(c => 255 * (1 - c / 100) * (1 - k)), keepH);
+  }
+  if(n.length !== 3 || !inR(n[0], 0, 360) || !inR(n[1], 0, 100) || !inR(n[2], 0, 100)) return null;
+  if(fmt === 'hsv') return { h: n[0], s: n[1] / 100, v: n[2] / 100 };
+  if(fmt === 'hsl') return rgbHsv(hexRgb(hslHex(n[0], n[1] / 100, n[2])), n[0]);
+  return null;
+}
+
+/*
+   Палитра в контейнере box. o.get() — текущий цвет (HSV), o.set(hsv, save):
+   save = false — цвет меняется на ходу (тянут кружок), true — выбор окончен,
+   его пора сохранить. Возвращает { paint } — перерисовать по o.get().
+*/
+const CPK_COPY_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"></rect><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"></path></svg>';
+function colorPicker(box, o){
+  if(!box) return { paint(){} };
+  box.innerHTML = '<div class="cpkHead"><b data-i18n="' + o.title + '"></b><span data-i18n="' + o.hint + '"></span></div>'
+    + '<div class="cpkTop" dir="ltr"><div class="cpkSw"></div><div class="cpkSv" role="slider" tabindex="0" data-aria="cpkSvAria"><i></i></div></div>'
+    + '<input class="cpkHue" type="range" min="0" max="360" step="1" dir="ltr" data-aria="cpkHueAria">'
+    + '<label class="cpkFld wide"><span>HEX</span><input data-fmt="hex" spellcheck="false" autocomplete="off" maxlength="7">'
+    + '<button class="cpkCopy" type="button" data-aria="copy">' + CPK_COPY_SVG + '</button></label>'
+    + '<div class="cpkRow">' + ['rgb', 'cmyk', 'hsv', 'hsl'].map(f =>
+        '<label class="cpkFld"><span>' + f.toUpperCase() + '</span><input data-fmt="' + f + '" spellcheck="false" autocomplete="off"></label>').join('') + '</div>';
+  const sv = box.querySelector('.cpkSv'), dot = sv.querySelector('i'), sw = box.querySelector('.cpkSw'), hue = box.querySelector('.cpkHue');
+  const fields = Array.prototype.slice.call(box.querySelectorAll('input[data-fmt]'));
+  const pct = x => Math.round(x * 100) + '%';
+
+  function paint(){
+    const c = o.get(), rgb = hsvRgb(c.h, c.s, c.v), hex = rgbHex(rgb), h = Math.round(c.h);
+    sv.style.background = 'linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#FFF,hsl(' + h + ',100%,50%))';
+    dot.style.left = (c.s * 100) + '%';
+    dot.style.top = ((1 - c.v) * 100) + '%';
+    sv.setAttribute('aria-valuetext', pct(c.s) + ', ' + pct(c.v));
+    sw.style.background = hex;
+    hue.value = h;
+    hue.style.setProperty('--cpkHue', 'hsl(' + h + ',100%,50%)');
+    const k = 1 - Math.max(rgb[0], rgb[1], rgb[2]) / 255;
+    const cmyk = k >= 1 ? [0, 0, 0, 1] : [0, 1, 2].map(i => (1 - rgb[i] / 255 - k) / (1 - k)).concat(k);
+    const hsl = rgbHsl(rgb, c.h);
+    const vals = {
+      hex,
+      rgb: rgb.join(', '),
+      cmyk: cmyk.map(pct).join(', '),
+      hsv: h + '°, ' + pct(c.s) + ', ' + pct(c.v),
+      hsl: Math.round(hsl.h) + '°, ' + pct(hsl.s) + ', ' + pct(hsl.l)
+    };
+    // поле, которое сейчас правят руками, не трогаем
+    fields.forEach(inp=>{ if(inp !== document.activeElement) inp.value = vals[inp.dataset.fmt]; });
+  }
+  const set = (c, save)=> o.set({ h: Math.max(0, Math.min(360, c.h)), s: Math.max(0, Math.min(1, c.s)), v: Math.max(0, Math.min(1, c.v)) }, save);
+
+  let drag = false;
+  const pick = e=>{
+    const b = sv.getBoundingClientRect();
+    set({ h: o.get().h, s: (e.clientX - b.left) / b.width, v: 1 - (e.clientY - b.top) / b.height }, false);
   };
+  const done = ()=>{ if(drag){ drag = false; set(o.get(), true); } };
+  sv.addEventListener('pointerdown', e=>{ drag = true; try{ sv.setPointerCapture(e.pointerId); }catch(x){} pick(e); });
+  sv.addEventListener('pointermove', e=>{ if(drag) pick(e); });
+  sv.addEventListener('pointerup', done);
+  sv.addEventListener('pointercancel', done);
+  // с клавиатуры: влево/вправо — насыщенность, вверх/вниз — яркость; с Shift — шагом крупнее
+  sv.addEventListener('keydown', e=>{
+    const d = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,1], ArrowDown:[0,-1] }[e.key];
+    if(!d) return;
+    e.preventDefault();
+    const st = e.shiftKey ? .1 : .02, c = o.get();
+    set({ h: c.h, s: c.s + d[0] * st, v: c.v + d[1] * st }, true);
+  });
+  hue.addEventListener('input', ()=>{ const c = o.get(); set({ h: +hue.value, s: c.s, v: c.v }, false); });
+  hue.addEventListener('change', ()=>set(o.get(), true));
+  // поля: применяем по Enter и при уходе из поля; не разобрали — возвращаем текущий цвет
+  fields.forEach(inp=>{
+    const apply = ()=>{
+      const x = parseColor(inp.dataset.fmt, inp.value, o.get().h);
+      if(x) set(x, true);
+      inp.blur();
+      paint();
+    };
+    inp.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); apply(); } });
+    inp.addEventListener('change', apply);
+    inp.addEventListener('blur', paint);
+  });
+  box.querySelector('.cpkCopy').addEventListener('click', ()=>{
+    const hex = hsvHex(o.get());
+    try{ navigator.clipboard.writeText(hex).then(()=>toast(t('copied'), 'good'), ()=>toast(hex)); }
+    catch(e){ toast(hex); }
+  });
+  return { paint };
+}
+
+/* ---- свой акцент ----
+   Цвет один для обеих тем, ровно тот, что выбран. Читаемость держат
+   производные (accentFor): надписи на кнопках — тёмные или белые, что
+   контрастнее, цветной текст подтягивается до 4.5:1 к фону. */
+let accentCustom = { h:30, s:.55, v:.89 };
+try{
+  const c = JSON.parse(localStorage.getItem('worddeck_accent_custom') || 'null');
+  if(c && isFinite(c.h) && isFinite(c.s) && isFinite(c.v)) accentCustom = { h:+c.h, s:+c.s, v:+c.v };
+  // прежний круг хранил оттенок и насыщенность, светлота была 72 % (тёмная тема)
+  else if(c && isFinite(c.h) && isFinite(c.s)) accentCustom = rgbHsv(hexRgb(hslHex(c.h, c.s, 72)), +c.h);
+}catch(e){}
+function customHex(){ return hsvHex(accentCustom); }
+function customAccent(){ const x = customHex(); return { k:'custom', d:x, l:x }; }
+function accentFor(hex){
+  const dark = theme === 'dark', inkDark = dark ? '#1A140C' : '#1C1814';
+  const ink = contrastOf(hex, inkDark) >= contrastOf(hex, '#FFFFFF') ? inkDark : '#FFFFFF';
+  const [r, g, b] = hexRgb(hex);
+  return { gold: hex, ink, text: readableText(hex, dark, themeBg()),
+           soft: dark ? 'rgba(' + r + ',' + g + ',' + b + ',.16)' : mixHex(hex, '#FFFFFF', .24) };
+}
+function setCustom(c, save){
+  accentCustom = c;
   accentKey = 'custom';
   applyAccent();
-  paintWheel();
+  accPk.paint();
+  if(!save) return;
+  try{
+    localStorage.setItem('worddeck_accent_custom', JSON.stringify(accentCustom));
+    localStorage.setItem('worddeck_accent', 'custom');
+  }catch(e){}
+  renderAppearance();
 }
-(function bindWheel(){
-  const w = $('accWheel'); if(!w) return;
-  let drag = false;
-  const save = ()=>{
-    try{
-      localStorage.setItem('worddeck_accent_custom', JSON.stringify(accentCustom));
-      localStorage.setItem('worddeck_accent', 'custom');
-    }catch(e){}
-    renderAppearance();
-  };
-  w.addEventListener('pointerdown', e=>{ drag = true; try{ w.setPointerCapture(e.pointerId); }catch(x){} wheelPick(e); });
-  w.addEventListener('pointermove', e=>{ if(drag) wheelPick(e); });
-  w.addEventListener('pointerup', ()=>{ if(drag){ drag = false; save(); } });
-  w.addEventListener('pointercancel', ()=>{ drag = false; });
-  // с клавиатуры: стрелки влево/вправо — оттенок, вверх/вниз — насыщенность
-  w.addEventListener('keydown', e=>{
-    const k = e.key;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(k) < 0) return;
-    e.preventDefault();
-    if(k === 'ArrowLeft')  accentCustom.h = (accentCustom.h + 350) % 360;
-    if(k === 'ArrowRight') accentCustom.h = (accentCustom.h + 10) % 360;
-    if(k === 'ArrowUp')    accentCustom.s = Math.min(1, accentCustom.s + .05);
-    if(k === 'ArrowDown')  accentCustom.s = Math.max(0, accentCustom.s - .05);
-    accentKey = 'custom'; applyAccent(); save();
-  });
-})();
+
+/* ---- свой фон ----
+   Тема «Свой»: фон всего приложения — выбранный цвет, а карточки, поля и
+   таб-бар выводятся из него теми же шагами, что в готовых темах. Основа —
+   тёмная или светлая тема, чей текст на этом фоне контрастнее: от неё
+   берутся текст, линии и всё, что зависит от data-theme. Готовая раскладка
+   переменных лежит и в worddeck_bg_vars — её ставит скрипт в <head> до
+   первой отрисовки, без вспышки темы по умолчанию. */
+let bgCustom = { h:30, s:.22, v:.11 };   // тёплый тёмный, как у тёмной темы
+try{
+  const c = JSON.parse(localStorage.getItem('worddeck_bg_custom') || 'null');
+  if(c && isFinite(c.h) && isFinite(c.s) && isFinite(c.v)) bgCustom = { h:+c.h, s:+c.s, v:+c.v };
+}catch(e){}
+const BG_VARS = ['--bg', '--bg-2', '--surf', '--surf-2', '--surf-3', '--tab', '--tabGlass', '--ink-2', '--ink-3'];
+/*
+   Вторичный и третичный текст — та же смесь текста с фоном, что в готовых
+   темах (73 % и 58 %), но не тусклее 4.5:1 и 3:1 к фону: на ярком
+   среднем фоне штатные серые почти пропадали.
+*/
+function inkOn(ink, bg, p, min){
+  let c = mixHex(ink, bg, p);
+  while(contrastOf(c, bg) < min && p < 1){ p = Math.min(1, p + .04); c = mixHex(ink, bg, p); }
+  return c;
+}
+function bgPalette(hex){
+  const darkInk = '#1C1814', lightInk = '#F7EFE0';
+  const rgba = (h, a)=>{ const [r, g, b] = hexRgb(h); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; };
+  if(contrastOf(hex, lightInk) >= contrastOf(hex, darkInk)){
+    const surf = mixHex(lightInk, hex, .07);
+    return { theme:'dark', vars:{ '--bg':hex, '--bg-2':mixHex(lightInk, hex, .035), '--surf':surf,
+      '--surf-2':mixHex(lightInk, hex, .11), '--surf-3':mixHex(lightInk, hex, .16), '--tab':rgba(surf, .92), '--tabGlass':rgba(surf, .72),
+      '--ink-2':inkOn(lightInk, hex, .73, 4.5), '--ink-3':inkOn(lightInk, hex, .58, 3) } };
+  }
+  return { theme:'light', vars:{ '--bg':hex, '--bg-2':mixHex(darkInk, hex, .03), '--surf':mixHex('#FFFFFF', hex, .7),
+    '--surf-2':mixHex(darkInk, hex, .035), '--surf-3':mixHex(darkInk, hex, .08), '--tab':rgba(hex, .92), '--tabGlass':rgba(hex, .74),
+    '--ink-2':inkOn(darkInk, hex, .7, 4.5), '--ink-3':inkOn(darkInk, hex, .6, 3) } };
+}
+function customBgHex(){ return hsvHex(bgCustom); }
+// фон, к которому подбирается читаемость цветного текста
+function themeBg(){ return themeChoice === 'custom' ? customBgHex() : (theme === 'dark' ? '#1B1815' : '#FAF6EF'); }
+function setBgCustom(c, save){
+  bgCustom = c;
+  setTheme('custom');
+  if(!save) return;
+  try{ localStorage.setItem('worddeck_bg_custom', JSON.stringify(bgCustom)); }catch(e){}
+  renderAppearance();
+}
+
+const accPk = colorPicker($('cpk'), { title:'accCustomTitle', hint:'accCustomHint', get:()=>accentCustom, set:setCustom });
+const bgPk = colorPicker($('bgPk'), { title:'bgCustomTitle', hint:'bgCustomHint', get:()=>bgCustom, set:setBgCustom });
+function paintPicker(){ accPk.paint(); }
 
 // своя тема генератора: пока в поле что-то написано, чипы не выбраны
 function onCustomTopic(){
