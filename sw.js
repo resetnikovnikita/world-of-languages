@@ -1,4 +1,4 @@
-const CACHE = 'worddeck-v5';
+const CACHE = 'worddeck-v6';
 
 // Оболочка приложения. Имена файлов должны совпадать с реальными,
 // иначе addAll упадёт целиком и service worker не установится.
@@ -6,6 +6,7 @@ const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './data/achievements.js',
   './icon192.png',
   './icon512.png',
   './icon512maskable.png',
@@ -57,6 +58,17 @@ self.addEventListener('fetch', e => {
           return r;
         })
         .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // фото достижений (40 штук) заранее не качаем: кладём в кэш при первом показе
+  if (url.origin === location.origin && url.pathname.includes('/assets/achievements/')) {
+    e.respondWith(
+      caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return r;
+      }))
     );
     return;
   }
