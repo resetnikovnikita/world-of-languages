@@ -3599,9 +3599,9 @@ function browserSpeak(text, langCode, btn, rate){
    «Не удалось озвучить», повтор по нажатию.
    ========================================================================= */
 const TTS_SLOW = 0.75;
-const WORD_CACHE = 'worddeck-tts-v3', WORD_CACHE_MAX = 400;
+const WORD_CACHE = 'worddeck-tts-v4', WORD_CACHE_MAX = 400;
 // записи прежних версий сохранены с треском в конце — сбрасываем
-try{ if('caches' in window){ caches.delete('worddeck-tts-v1'); caches.delete('worddeck-tts-v2'); } }catch(e){}
+try{ if('caches' in window){ caches.delete('worddeck-tts-v1'); caches.delete('worddeck-tts-v2'); caches.delete('worddeck-tts-v3'); } }catch(e){}
 const wordAudio = new Map();        // ключ → objectURL
 const wordAudioWait = new Map();    // ключ → запрос в пути
 let wordPlayer = null, wordPlayerPrimed = false, wordSeq = 0, ttsFnDownUntil = 0;
@@ -3645,12 +3645,28 @@ function cleanPcm(x, rate){
   const frames = Math.floor(x.length / win);
   if(frames < 8) return x;
   const env = new Float32Array(frames);
+  const voiced = new Uint8Array(frames);                       // гласный/звонкий звук: энергия внизу спектра
+  const tone = new Uint8Array(frames);                         // чистый высокий тон — так звучит писк
+  const minCross = Math.round(2 * 1200 * win / rate);          // переходов через ноль за окно при 1200 Гц
   let peak = 0;
   for(let f = 0; f < frames; f++){
-    let sum = 0;
-    for(let k = f * win, e = k + win; k < e; k++) sum += x[k] * x[k];
+    let sum = 0, cross = 0, lastAt = -1, gaps = 0, gSum = 0, gSq = 0;
+    for(let k = f * win, e = k + win; k < e; k++){
+      sum += x[k] * x[k];
+      if(k > f * win && (x[k] >= 0) !== (x[k - 1] >= 0)){
+        cross++;
+        if(lastAt >= 0){ const g = k - lastAt; gaps++; gSum += g; gSq += g * g; }
+        lastAt = k;
+      }
+    }
     env[f] = Math.sqrt(sum / win);
     if(env[f] > peak) peak = env[f];
+    voiced[f] = cross < minCross ? 1 : 0;
+    if(cross >= minCross && gaps > 3){
+      const mean = gSum / gaps, sd = Math.sqrt(Math.max(0, gSq / gaps - mean * mean));
+      // у тона переходы идут через равные промежутки, у шипящих — вразнобой
+      tone[f] = (sd / mean < 0.33 && mean >= 2.4) ? 1 : 0;
+    }
   }
   if(peak < 40) return x;                                      // запись пустая — не трогаем
   const thr = Math.max(60, peak * 0.06);
@@ -3663,18 +3679,29 @@ function cleanPcm(x, rate){
     if(!loud && start >= 0){ segs.push([start, f]); start = -1; }
   }
   if(!segs.length) return x;
-  // хвост: короткий всплеск (до 250 мс) после паузы от 350 мс — это не слово, а шум модели
+  /* хвост — не слово, а шум модели, если это:
+     — всплеск до 250 мс после паузы от 350 мс;
+     — после паузы от 180 мс: всплеск до 120 мс или кусок до 350 мс без единого
+       звонкого звука (пауза перед «t» в «met» короче, её это не задевает) */
   while(segs.length > 1){
     const last = segs[segs.length - 1], prev = segs[segs.length - 2];
-    if(last[0] - prev[1] >= 35 && last[1] - last[0] <= 25) segs.pop();
+    const gap = last[0] - prev[1], len = last[1] - last[0];
+    let v = 0;
+    for(let f = last[0]; f < last[1]; f++) v += voiced[f];
+    if((gap >= 35 && len <= 25) || (gap >= 18 && (len <= 12 || (len <= 35 && v < 2)))) segs.pop();
     else break;
   }
+  // писк, приклеенный вплотную к слову: чистый высокий тон в самом конце
+  const tail = segs[segs.length - 1];
+  let cut = tail[1];
+  while(cut > tail[0] && tone[cut - 1]) cut--;
+  if(tail[1] - cut >= 2 && tail[1] - cut <= 40 && cut - segs[0][0] >= 8) tail[1] = cut;
   const from = Math.max(0, segs[0][0] - 3) * win;              // 30 мс до первого звука
-  const to = Math.min(x.length, (segs[segs.length - 1][1] + 8) * win);   // 80 мс после последнего
+  const to = Math.min(x.length, (segs[segs.length - 1][1] + 5) * win);   // 50 мс после последнего
   const pad = Math.round(rate * 0.18);                         // тишина в конце
   const out = new Int16Array(to - from + pad);
   out.set(x.subarray(from, to));
-  const n = to - from, fin = Math.min(n, Math.round(rate * 0.012)), fout = Math.min(n, Math.round(rate * 0.05));
+  const n = to - from, fin = Math.min(n, Math.round(rate * 0.012)), fout = Math.min(n, Math.round(rate * 0.06));
   for(let k = 0; k < fin; k++) out[k] = Math.round(out[k] * k / fin);
   for(let k = 0; k < fout; k++) out[n - 1 - k] = Math.round(out[n - 1 - k] * k / fout);
   return out;
@@ -3707,7 +3734,9 @@ async function wordViaGemini(text){
   if(!ttsCandidates.length){ try{ await ensureModels(key); }catch(e){} }
   if(!ttsCandidates.length) throw aiError('nomodel');
   const voice = TTS_VOICES[Math.floor(Math.random() * TTS_VOICES.length)];
-  const r = await ttsSynthesize(text, voice);
+  // точка в конце: по ней модель слышит, что фраза кончилась, и не дописывает лишний звук
+  const say = /[.!?…。！？]\s*$/.test(text) ? text : text.trim() + '.';
+  const r = await ttsSynthesize(say, voice);
   return pcmWavBlob(r.data, r.rate);
 }
 
