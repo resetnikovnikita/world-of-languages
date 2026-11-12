@@ -3599,8 +3599,9 @@ function browserSpeak(text, langCode, btn, rate){
    «Не удалось озвучить», повтор по нажатию.
    ========================================================================= */
 const TTS_SLOW = 0.75;
-const WORD_CACHE = 'worddeck-tts-v2', WORD_CACHE_MAX = 400;
-try{ if('caches' in window) caches.delete('worddeck-tts-v1'); }catch(e){}   // старые записи — с треском в конце
+const WORD_CACHE = 'worddeck-tts-v3', WORD_CACHE_MAX = 400;
+// записи прежних версий сохранены с треском в конце — сбрасываем
+try{ if('caches' in window){ caches.delete('worddeck-tts-v1'); caches.delete('worddeck-tts-v2'); } }catch(e){}
 const wordAudio = new Map();        // ключ → objectURL
 const wordAudioWait = new Map();    // ключ → запрос в пути
 let wordPlayer = null, wordPlayerPrimed = false, wordSeq = 0, ttsFnDownUntil = 0;
@@ -3662,11 +3663,10 @@ function cleanPcm(x, rate){
     if(!loud && start >= 0){ segs.push([start, f]); start = -1; }
   }
   if(!segs.length) return x;
-  // хвост: совсем короткий всплеск (до 120 мс) после паузы от 450 мс — это не слово, а шум модели.
-  // Порог нарочно узкий: даже короткое слово вроде «met» звучит дольше и остаётся на месте
+  // хвост: короткий всплеск (до 250 мс) после паузы от 350 мс — это не слово, а шум модели
   while(segs.length > 1){
     const last = segs[segs.length - 1], prev = segs[segs.length - 2];
-    if(last[0] - prev[1] >= 45 && last[1] - last[0] <= 12) segs.pop();
+    if(last[0] - prev[1] >= 35 && last[1] - last[0] <= 25) segs.pop();
     else break;
   }
   const from = Math.max(0, segs[0][0] - 3) * win;              // 30 мс до первого звука
