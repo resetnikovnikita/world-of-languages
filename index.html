@@ -3599,9 +3599,9 @@ function browserSpeak(text, langCode, btn, rate){
    «Не удалось озвучить», повтор по нажатию.
    ========================================================================= */
 const TTS_SLOW = 0.75;
-const WORD_CACHE = 'worddeck-tts-v4', WORD_CACHE_MAX = 400;
+const WORD_CACHE = 'worddeck-tts-v5', WORD_CACHE_MAX = 400;
 // записи прежних версий сохранены с треском в конце — сбрасываем
-try{ if('caches' in window){ caches.delete('worddeck-tts-v1'); caches.delete('worddeck-tts-v2'); caches.delete('worddeck-tts-v3'); } }catch(e){}
+try{ if('caches' in window){ caches.delete('worddeck-tts-v1'); caches.delete('worddeck-tts-v2'); caches.delete('worddeck-tts-v3'); caches.delete('worddeck-tts-v4'); } }catch(e){}
 const wordAudio = new Map();        // ключ → objectURL
 const wordAudioWait = new Map();    // ключ → запрос в пути
 let wordPlayer = null, wordPlayerPrimed = false, wordSeq = 0, ttsFnDownUntil = 0;
@@ -3899,6 +3899,35 @@ const ttsCooldown = {};
 const TTS_COOLDOWN = { quota: 5 * 60e3, busy: 60e3, notfound: Infinity };
 function ttsResting(m){ return (ttsCooldown[m] || 0) > Date.now(); }
 
+/*
+   Новые голосовые модели отдают не сырой PCM, а готовый WAV-файл: заголовок,
+   звук и после него блок метаданных (подпись C2PA «создано ИИ»). Если читать
+   такой файл как сплошной звук, заголовок щёлкает в начале, а метаданные
+   пищат и трещат в конце. Поэтому из WAV берём только кусок «data».
+   Возвращает { data: base64 PCM, rate } или null, если это не WAV.
+*/
+function wavToPcm(b64){
+  let bin;
+  try{ bin = atob(b64); }catch(e){ return null; }
+  if(bin.length < 12 || bin.slice(0, 4) !== 'RIFF' || bin.slice(8, 12) !== 'WAVE') return null;
+  const u32 = p => (bin.charCodeAt(p) | (bin.charCodeAt(p + 1) << 8) | (bin.charCodeAt(p + 2) << 16) | (bin.charCodeAt(p + 3) << 24)) >>> 0;
+  const u16 = p => bin.charCodeAt(p) | (bin.charCodeAt(p + 1) << 8);
+  let rate = 24000, ch = 1, bits = 16, pcm = null;
+  for(let p = 12; p + 8 <= bin.length; ){
+    const id = bin.slice(p, p + 4), size = u32(p + 4), at = p + 8;
+    if(id === 'fmt ' && size >= 16){ ch = u16(at + 2) || 1; rate = u32(at + 4) || 24000; bits = u16(at + 14) || 16; }
+    else if(id === 'data'){ pcm = bin.slice(at, Math.min(bin.length, at + size)); break; }
+    p = at + size + (size & 1);
+  }
+  if(pcm === null || bits !== 16) return null;
+  if(ch > 1){                                                  // стерео — оставляем первый канал
+    let mono = '';
+    for(let k = 0; k + 1 < pcm.length; k += ch * 2) mono += pcm[k] + pcm[k + 1];
+    pcm = mono;
+  }
+  return { data: btoa(pcm), rate };
+}
+
 // текст → { data: base64 PCM, rate }
 async function ttsSynthesize(text, voice){
   const models = ttsCandidates.filter(m => !ttsResting(m)).slice(0, 2);
@@ -3939,10 +3968,13 @@ async function ttsSynthesize(text, voice){
       if(!audio.length) throw aiError('empty', r.status, model);
       const mt = String(audio[0].inlineData.mimeType || '');
       const rm = mt.match(/rate=(\d+)/i);
-      return {
-        data: audio.map(p => p.inlineData.data),
-        rate: rm ? parseInt(rm[1], 10) : 24000
-      };
+      let rate = rm ? parseInt(rm[1], 10) : 24000;
+      const chunks = audio.map(p => {
+        const w = wavToPcm(p.inlineData.data);
+        if(w){ rate = w.rate; return w.data; }
+        return p.inlineData.data;
+      });
+      return { data: chunks, rate };
     }catch(e){
       last = e;
       dlog('voice ' + model + ':', e);
