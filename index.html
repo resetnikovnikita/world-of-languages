@@ -3599,7 +3599,8 @@ function browserSpeak(text, langCode, btn, rate){
    «Не удалось озвучить», повтор по нажатию.
    ========================================================================= */
 const TTS_SLOW = 0.75;
-const WORD_CACHE = 'worddeck-tts-v1', WORD_CACHE_MAX = 400;
+const WORD_CACHE = 'worddeck-tts-v2', WORD_CACHE_MAX = 400;
+try{ if('caches' in window) caches.delete('worddeck-tts-v1'); }catch(e){}   // старые записи — с треском в конце
 const wordAudio = new Map();        // ключ → objectURL
 const wordAudioWait = new Map();    // ключ → запрос в пути
 let wordPlayer = null, wordPlayerPrimed = false, wordSeq = 0, ttsFnDownUntil = 0;
@@ -3627,18 +3628,75 @@ async function wordCachePut(lang, text, blob){
   }catch(e){}
 }
 
-// Gemini отдаёт сырой PCM (16 бит, моно) — заворачиваем в WAV, чтобы его играл обычный плеер
+/*
+   Gemini отдаёт сырой PCM (16 бит, моно) — заворачиваем в WAV, чтобы его
+   играл обычный плеер. По дороге чистим запись: на коротких словах модель
+   нередко дописывает в конец обрывок шума, а запись, оборванная не на
+   нуле, щёлкает. Поэтому:
+   — куски склеиваются по байтам и выравниваются до целого сэмпла (нечётный
+     байт сдвинул бы все следующие сэмплы и превратил речь в треск);
+   — короткий всплеск после паузы в самом конце отбрасывается;
+   — тишина по краям обрезается, края плавно гасятся;
+   — в конец добавляется немного тишины, чтобы плеер не обрывал звук.
+*/
+function cleanPcm(x, rate){
+  const win = Math.max(1, Math.round(rate * 0.01));           // окно 10 мс
+  const frames = Math.floor(x.length / win);
+  if(frames < 8) return x;
+  const env = new Float32Array(frames);
+  let peak = 0;
+  for(let f = 0; f < frames; f++){
+    let sum = 0;
+    for(let k = f * win, e = k + win; k < e; k++) sum += x[k] * x[k];
+    env[f] = Math.sqrt(sum / win);
+    if(env[f] > peak) peak = env[f];
+  }
+  if(peak < 40) return x;                                      // запись пустая — не трогаем
+  const thr = Math.max(60, peak * 0.06);
+  // отрезки речи, разделённые тишиной
+  const segs = [];
+  let start = -1;
+  for(let f = 0; f <= frames; f++){
+    const loud = f < frames && env[f] > thr;
+    if(loud && start < 0) start = f;
+    if(!loud && start >= 0){ segs.push([start, f]); start = -1; }
+  }
+  if(!segs.length) return x;
+  // хвост: совсем короткий всплеск (до 120 мс) после паузы от 450 мс — это не слово, а шум модели.
+  // Порог нарочно узкий: даже короткое слово вроде «met» звучит дольше и остаётся на месте
+  while(segs.length > 1){
+    const last = segs[segs.length - 1], prev = segs[segs.length - 2];
+    if(last[0] - prev[1] >= 45 && last[1] - last[0] <= 12) segs.pop();
+    else break;
+  }
+  const from = Math.max(0, segs[0][0] - 3) * win;              // 30 мс до первого звука
+  const to = Math.min(x.length, (segs[segs.length - 1][1] + 8) * win);   // 80 мс после последнего
+  const pad = Math.round(rate * 0.18);                         // тишина в конце
+  const out = new Int16Array(to - from + pad);
+  out.set(x.subarray(from, to));
+  const n = to - from, fin = Math.min(n, Math.round(rate * 0.012)), fout = Math.min(n, Math.round(rate * 0.05));
+  for(let k = 0; k < fin; k++) out[k] = Math.round(out[k] * k / fin);
+  for(let k = 0; k < fout; k++) out[n - 1 - k] = Math.round(out[n - 1 - k] * k / fout);
+  return out;
+}
 function pcmWavBlob(parts, rate){
   const bins = parts.map(b64 => atob(b64));
   const total = bins.reduce((n, b) => n + b.length, 0);
-  const buf = new ArrayBuffer(44 + total), dv = new DataView(buf), bytes = new Uint8Array(buf);
-  const str = (p, x)=>{ for(let i = 0; i < x.length; i++) dv.setUint8(p + i, x.charCodeAt(i)); };
-  str(0, 'RIFF'); dv.setUint32(4, 36 + total, true); str(8, 'WAVE');
+  const raw = new Uint8Array(total);
+  let o = 0;
+  bins.forEach(b=>{ for(let k = 0; k < b.length; k++) raw[o++] = b.charCodeAt(k); });
+  const count = total >> 1;                                    // целые сэмплы; лишний байт отбрасываем
+  const pcm = new Int16Array(count), rd = new DataView(raw.buffer);
+  for(let k = 0; k < count; k++) pcm[k] = rd.getInt16(k * 2, true);
+  const x = cleanPcm(pcm, rate);
+  const bytes = x.length * 2;
+  const buf = new ArrayBuffer(44 + bytes), dv = new DataView(buf);
+  const str = (p, v)=>{ for(let k = 0; k < v.length; k++) dv.setUint8(p + k, v.charCodeAt(k)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + bytes, true); str(8, 'WAVE');
   str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
   dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-  str(36, 'data'); dv.setUint32(40, total, true);
-  let o = 44;
-  bins.forEach(b=>{ for(let i = 0; i < b.length; i++) bytes[o++] = b.charCodeAt(i); });
+  str(36, 'data'); dv.setUint32(40, bytes, true);
+  for(let k = 0; k < x.length; k++) dv.setInt16(44 + k * 2, x[k], true);
   return new Blob([buf], { type:'audio/wav' });
 }
 
