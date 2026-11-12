@@ -3580,46 +3580,114 @@ function browserSpeak(text, langCode, btn, rate){
 }
 
 /* =========================================================================
-   Озвучка слов — Google Cloud Text-to-Speech
+   Озвучка слов — живой голос Google
 
-   Клиент ходит только в свою Edge Function `tts` (supabase/functions/tts):
-   ключ Google лежит в секрете GOOGLE_TTS_API_KEY и в браузер не попадает.
-   Функция хранит готовый звук в Supabase Storage (язык + голос + скорость
-   + текст) и второй раз отдаёт его оттуда, без запроса в Google. Здесь —
-   кэш в памяти на время сессии: повторное нажатие играет мгновенно.
+   Порядок такой:
+   1. Голосовая модель Gemini (*-tts*) по ключу самого пользователя — та
+      же, что читает ответы Тренера. Голос каждый раз случайный, из
+      TTS_VOICES: слова звучат разными голосами.
+   2. Если у ключа нет голосовой модели или кончился её лимит — серверная
+      функция `tts` (Google Cloud Text-to-Speech, ключ в секрете
+      GOOGLE_TTS_API_KEY; работает, только когда секрет задан).
+   3. И только если не ответили обе — встроенный голос браузера.
 
-   Скорости две: обычная и медленная (0.75). Пока звук грузится, кнопка
-   крутит индикатор. Нет сети — тост «Не удалось озвучить», повтор по
-   нажатию. Функция недоступна (не развёрнута, нет ключа) — минуту читает
-   встроенный голос, потом пробуем функцию снова.
+   Готовый звук хранится на устройстве (Cache API): слово синтезируется
+   один раз, дальше играет мгновенно и не тратит лимит ключа. Плюс кэш в
+   памяти на время сессии. Скорости две — обычная и медленная (0.75):
+   это одна и та же запись, медленную делает плеер, без потери высоты.
+   Пока звук грузится, кнопка крутит индикатор; нет сети — тост
+   «Не удалось озвучить», повтор по нажатию.
    ========================================================================= */
 const TTS_SLOW = 0.75;
+const WORD_CACHE = 'worddeck-tts-v1', WORD_CACHE_MAX = 400;
 const wordAudio = new Map();        // ключ → objectURL
 const wordAudioWait = new Map();    // ключ → запрос в пути
 let wordPlayer = null, wordPlayerPrimed = false, wordSeq = 0, ttsFnDownUntil = 0;
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+const ttsErr = code => { const e = new Error('tts ' + code); e.code = code; return e; };
 
-async function fetchWordAudio(text, lang, rate){
-  const key = lang + '|' + rate + '|' + text;
+// кэш на устройстве: адрес условный, нужен только как ключ записи
+function wordCacheUrl(lang, text){ return location.origin + '/__tts/' + encodeURIComponent(lang) + '/' + encodeURIComponent(text); }
+async function wordCacheGet(lang, text){
+  try{
+    if(!('caches' in window)) return null;
+    const c = await caches.open(WORD_CACHE);
+    const hit = await c.match(wordCacheUrl(lang, text));
+    return hit ? await hit.blob() : null;
+  }catch(e){ return null; }
+}
+async function wordCachePut(lang, text, blob){
+  try{
+    if(!('caches' in window)) return;
+    const c = await caches.open(WORD_CACHE);
+    await c.put(wordCacheUrl(lang, text), new Response(blob, { headers:{ 'Content-Type': blob.type || 'audio/wav' } }));
+    // старые записи вытесняются: кэш не должен расти без конца
+    const keys = await c.keys();
+    if(keys.length > WORD_CACHE_MAX) await Promise.all(keys.slice(0, keys.length - WORD_CACHE_MAX + 40).map(k => c.delete(k)));
+  }catch(e){}
+}
+
+// Gemini отдаёт сырой PCM (16 бит, моно) — заворачиваем в WAV, чтобы его играл обычный плеер
+function pcmWavBlob(parts, rate){
+  const bins = parts.map(b64 => atob(b64));
+  const total = bins.reduce((n, b) => n + b.length, 0);
+  const buf = new ArrayBuffer(44 + total), dv = new DataView(buf), bytes = new Uint8Array(buf);
+  const str = (p, x)=>{ for(let i = 0; i < x.length; i++) dv.setUint8(p + i, x.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + total, true); str(8, 'WAVE');
+  str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  str(36, 'data'); dv.setUint32(40, total, true);
+  let o = 44;
+  bins.forEach(b=>{ for(let i = 0; i < b.length; i++) bytes[o++] = b.charCodeAt(i); });
+  return new Blob([buf], { type:'audio/wav' });
+}
+
+// 1. голосовая модель Gemini по ключу пользователя, голос случайный
+async function wordViaGemini(text){
+  const key = getKey();
+  if(!key) throw aiError('key', 0, 'no key');
+  if(!ttsCandidates.length){ try{ await ensureModels(key); }catch(e){} }
+  if(!ttsCandidates.length) throw aiError('nomodel');
+  const voice = TTS_VOICES[Math.floor(Math.random() * TTS_VOICES.length)];
+  const r = await ttsSynthesize(text, voice);
+  return pcmWavBlob(r.data, r.rate);
+}
+
+// 2. серверная функция (Google Cloud TTS); после отказа минуту её не трогаем
+async function wordViaFunction(text, lang){
+  if(Date.now() < ttsFnDownUntil) throw ttsErr('down');
+  let res;
+  try{
+    res = await fetch(SUPABASE_URL + '/functions/v1/tts', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'apikey': SUPABASE_ANON_KEY,
+                'Authorization':'Bearer ' + ((session && session.access_token) || SUPABASE_ANON_KEY) },
+      body: JSON.stringify({ text, lang, rate: 1 })
+    });
+  }catch(e){
+    throw ttsErr(navigator.onLine === false ? 'network' : 'down');
+  }
+  if(!res.ok){ ttsFnDownUntil = Date.now() + 60e3; throw ttsErr('down'); }
+  const blob = await res.blob();
+  if(!blob.size) throw ttsErr('down');
+  return blob;
+}
+
+async function fetchWordAudio(text, lang){
+  const key = lang + '|' + text;
   if(wordAudio.has(key)) return wordAudio.get(key);
   if(wordAudioWait.has(key)) return wordAudioWait.get(key);
   const p = (async ()=>{
-    const fail = code => { const e = new Error('tts ' + code); e.code = code; return e; };
-    let res;
-    try{
-      res = await fetch(SUPABASE_URL + '/functions/v1/tts', {
-        method:'POST',
-        headers:{ 'Content-Type':'application/json', 'apikey': SUPABASE_ANON_KEY,
-                  'Authorization':'Bearer ' + ((session && session.access_token) || SUPABASE_ANON_KEY) },
-        body: JSON.stringify({ text, lang, rate })
-      });
-    }catch(e){
-      // неразвёрнутая функция отвечает без CORS-заголовков — для браузера это тоже «сеть»
-      throw fail(navigator.onLine === false ? 'network' : 'down');
+    let blob = await wordCacheGet(lang, text);
+    if(!blob){
+      if(navigator.onLine === false) throw ttsErr('network');
+      try{ blob = await wordViaGemini(text); }
+      catch(e){
+        dlog('word tts gemini:', e && e.code, e && (e.detail || e.message));
+        blob = await wordViaFunction(text, lang);
+      }
+      wordCachePut(lang, text, blob);
     }
-    if(!res.ok) throw fail('down');
-    const blob = await res.blob();
-    if(!blob.size) throw fail('down');
     const url = URL.createObjectURL(blob);
     if(wordAudio.size >= 300){
       const first = wordAudio.keys().next().value;
@@ -3648,11 +3716,8 @@ async function speakWord(text, langCode, btn, rate){
   const my = ++wordSeq;
   stopWordAudio();
   const isSpk = !!(btn && btn.classList.contains('spkBtn'));
+  // встроенный голос — последний запасной вариант, когда не ответили ни Gemini, ни серверная функция
   const viaBrowser = ()=>{ browserSpeak(text, lang, isSpk ? btn : null, r === 1 ? 0.92 : 0.7); achMark('audio'); };
-  if(Date.now() < ttsFnDownUntil){
-    if(canSpeak()) viaBrowser(); else toast(t('ttsFail'), 'bad');
-    return;
-  }
   // один общий плеер, «разбуженный» в жесте пользователя: иначе iOS не даст
   // запустить звук после ожидания сети
   if(!wordPlayer) wordPlayer = new Audio();
@@ -3662,13 +3727,17 @@ async function speakWord(text, langCode, btn, rate){
   }
   if(btn) btn.classList.add('loading');
   try{
-    const url = await fetchWordAudio(text, lang, r);
+    const url = await fetchWordAudio(text, lang);
     if(btn) btn.classList.remove('loading');
     if(my !== wordSeq) return;          // пока грузилось, нажали другое слово
     const a = wordPlayer;
     const off = ()=>{ if(btn) btn.classList.remove('playing'); };
     a.onended = off; a.onerror = off; a.onpause = off;
     a.src = url;
+    // медленно — та же запись на 0.75 скорости; высота голоса сохраняется
+    try{ a.preservesPitch = true; }catch(e){}
+    a.defaultPlaybackRate = r;
+    a.playbackRate = r;
     if(isSpk) btn.classList.add('playing');
     await a.play();
     achMark('audio');
@@ -3676,10 +3745,7 @@ async function speakWord(text, langCode, btn, rate){
     if(btn) btn.classList.remove('loading', 'playing');
     if(my !== wordSeq) return;
     if(e && e.name === 'AbortError') return;      // звук перебили новым нажатием
-    if(e && e.code === 'down'){
-      ttsFnDownUntil = Date.now() + 60e3;
-      if(canSpeak()){ viaBrowser(); return; }
-    }
+    if(e && e.code === 'down' && canSpeak()){ viaBrowser(); return; }
     console.warn('tts:', e);
     toast(t('ttsFail'), 'bad');
   }

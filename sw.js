@@ -1,4 +1,4 @@
-const CACHE = 'worddeck-v6';
+const CACHE = 'worddeck-v7';
 
 // Оболочка приложения. Имена файлов должны совпадать с реальными,
 // иначе addAll упадёт целиком и service worker не установится.
@@ -34,7 +34,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      // кэш озвучки слов (worddeck-tts-*) не трогаем: он общий для всех версий приложения
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && !k.startsWith('worddeck-tts')).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
