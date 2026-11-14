@@ -6480,8 +6480,8 @@ function achDay(kind){
 }
 // «Сова» и «Ранняя пташка» — по часу занятия
 function achHour(){
-  achHour();
-  achDay('lesson');
+  const hr = new Date().getHours();
+  if(hr >= 23 || hr < 4) achMark('night');
   if(hr >= 4 && hr < 8) achMark('early');
 }
 function levelsDone(){
@@ -10269,8 +10269,7 @@ async function applyLessonResult(lesson, words){
   const mastery = Math.max(0, Math.min(100, parseInt(lesson.mastery, 10) || 0));
   // урок закрыт — мини-плеер больше не нужен; поздний урок — медаль «Ночная сова»
   endLessonState();
-  const hr = new Date().getHours();
-  if(hr >= 23 || hr < 4) achMark('night');
+  try{ achHour(); achDay('lesson'); }catch(e){ console.warn('ach:', e); }
 
   await sbTry(sb.from('lesson_history').insert({
     user_id: uid, target_lang: settings.target_lang, level: settings.level,
@@ -12171,11 +12170,14 @@ async function finishSession(){
     conf.appendChild(c);
   }
   done.insertBefore(conf, done.firstChild);
-  achBump('sessions');
-  if(!hard.length) achBump('perfect');
-  if(gs.t0 && Date.now() - gs.t0 < 180e3) achMark('fast');
-  achDay('cards');
-  achHour();
+  // учёт медалей не должен мешать главному — записи прогресса слов ниже
+  try{
+    achBump('sessions');
+    if(!hard.length) achBump('perfect');
+    if(gs.t0 && Date.now() - gs.t0 < 180e3) achMark('fast');
+    achDay('cards');
+    achHour();
+  }catch(e){ console.warn('ach:', e); }
 
   let failed = 0;
   for(const w of gs.words){
@@ -12184,7 +12186,7 @@ async function finishSession(){
     const res = await sbTry(sb.from('words_progress').update(sm2(w, q)).eq('id', w.id));
     if(res.error) failed++;
   }
-  if(failed) console.warn('карточек не сохранено:', failed);
+  if(failed){ console.warn('карточек не сохранено:', failed); toast(t('errSave'), 'bad'); }
   deckLoaded = false;
   sessionLocked = false;
   await addXp(bonus);
