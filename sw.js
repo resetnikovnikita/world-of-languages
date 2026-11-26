@@ -1,4 +1,4 @@
-const CACHE = 'worddeck-v8';
+const CACHE = 'worddeck-v9';
 
 // Оболочка приложения. Имена файлов должны совпадать с реальными,
 // иначе addAll упадёт целиком и service worker не установится.
@@ -7,6 +7,7 @@ const ASSETS = [
   './index.html',
   './manifest.json',
   './data/achievements.js',
+  './data/lessons-en.js',
   './icon192.png',
   './icon512.png',
   './icon512maskable.png',

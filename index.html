@@ -30,6 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Onest:wght@400..800&display=swap" rel="stylesheet">
 <!-- 40 достижений и условия их получения -->
 <script src="data/achievements.js"></script>
+<script src="data/lessons-en.js"></script>
 <script>
 /* облегчённый режим ставится до первой отрисовки — иначе слабый телефон
    успеет нарисовать тяжёлый вариант и только потом переключится */
@@ -170,7 +171,7 @@ html.noGrain #app::after{display:none}
 */
 @media (min-width:760px) and (max-width:899px) and (min-height:900px){ #app{--frameTop:50px;--frameTopTeach:7px} }
 #s-device>.scroll,#s-auth>.scroll,#s-gate>.scroll,#s-home>.scroll,#s-path>.scroll,#s-cards>.scroll,#s-profile>.scroll{padding-top:var(--frameTop,0px)}
-.screen>.topBar:first-child,#s-game>:first-child{margin-top:var(--frameTop,0px)}
+.screen>.topBar:first-child,#s-game>:first-child,#s-lesson>:first-child{margin-top:var(--frameTop,0px)}
 .screen>.tgHead:first-child{margin-top:var(--frameTopTeach,0px)}
 /* полосы прокрутки не показываем: на десктопе светлая полоса резала
    колонку и залезала на элементы, а колесо и тачпад работают и без неё */
@@ -865,6 +866,82 @@ html[dir=rtl] .toggle.on i{transform:translateX(-20px)}
   font:600 14px/1.2 var(--f);color:var(--ink);max-width:100%;overflow-wrap:break-word}
 .asmTile.in{background:var(--gold-soft);border-color:var(--gold)}
 
+/* ---------- урок школы: теория → тест → итог ---------- */
+.lsHead{display:flex;align-items:center;gap:12px;padding:8px 16px 0 8px;flex:none}
+.lsHead .lsStage{font-weight:600;font-size:12.5px;white-space:nowrap}
+.lsCol{width:100%;max-width:680px;margin:0 auto;padding:18px 20px 0}
+.lsTitle{font:800 26px/1.12 var(--f);letter-spacing:-.02em;color:var(--ink);margin:8px 0 6px;text-wrap:pretty}
+.lsFoot{flex:none;width:100%;max-width:680px;margin:0 auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.lsFoot .hint{text-align:center;margin:0 0 8px}
+.ls-h{font:800 19px/1.25 var(--f);color:var(--ink);margin:26px 0 8px;letter-spacing:-.01em}
+.ls-h.sub{font-size:16px;margin:20px 0 6px}
+.ls-p,.ls-list{font:400 15.5px/1.6 var(--f);color:var(--ink);margin:0 0 12px;overflow-wrap:anywhere}
+.ls-list{padding-inline-start:22px}
+.ls-list li{margin-bottom:6px}
+.ls-p b,.ls-list b,.ls-tip b,.ls-ex b,.ls-trap b,.ls-table b{font-weight:800}
+.lsRich mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:5px}
+.lsRich code{font:600 .92em/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surf-2);padding:1px 6px;border-radius:7px}
+.lsRich u{text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.lsRich s{color:var(--ink-3)}
+.ls-tip{display:flex;gap:12px;align-items:flex-start;background:var(--gold-soft);border-radius:var(--rad-m);padding:14px 16px;margin:4px 0 14px;font:500 14.5px/1.55 var(--f);color:var(--ink)}
+.ls-tip .e{font-size:20px;line-height:1.2;flex:none}
+.ls-formula{background:var(--surf);border:1px solid var(--line);border-radius:var(--rad-m);padding:12px 14px;margin:4px 0 14px;display:flex;flex-direction:column;gap:8px}
+.ls-formula .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ls-formula .sg{width:26px;height:26px;border-radius:99px;background:var(--surf-2);display:inline-flex;align-items:center;justify-content:center;font:800 14px/1 var(--f);color:var(--ink);flex:none}
+.ls-formula .ch{padding:6px 11px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--gold);font:700 14px/1.25 var(--f);color:var(--ink)}
+.ls-formula .j{color:var(--ink-3);font:700 14px/1 var(--f)}
+.ls-table{overflow-x:auto;margin:4px 0 14px;border:1px solid var(--line);border-radius:var(--rad-m);background:var(--surf)}
+.ls-table table{border-collapse:collapse;width:100%;font:400 14px/1.45 var(--f);color:var(--ink)}
+.ls-table th,.ls-table td{padding:9px 12px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line);min-width:84px}
+.ls-table th{background:var(--surf-2);font-weight:700;font-size:13px}
+.ls-table tr:last-child td{border-bottom:0}
+.ls-ex{display:flex;flex-direction:column;gap:8px;margin:4px 0 14px}
+.ls-ex .it{display:flex;gap:10px;align-items:flex-start;background:var(--surf);border:1px solid var(--line);border-radius:var(--rad-m);padding:10px 12px}
+.ls-ex .it.bad{background:var(--errSoft);border-color:transparent}
+.ls-ex .it.good{background:var(--sage-soft);border-color:transparent}
+.ls-ex .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ls-ex .en{font:600 15.5px/1.45 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.ls-ex .ru{font:400 13.5px/1.4 var(--f);color:var(--ink-2)}
+.ls-ex .nt{font:400 12.5px/1.4 var(--f);color:var(--ink-3)}
+.ls-ex .bt{display:flex;gap:6px;flex:none}
+.ls-ex .spkBtn,.ls-trap .spkBtn,.lsCheat .spkBtn{width:44px;height:44px}
+.ls-slow{min-width:44px;height:44px;padding:0 8px;border-radius:99px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font:700 12px/1 var(--f);cursor:pointer}
+.ls-trap{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
+.ls-trap .it{border-radius:var(--rad-m);overflow:hidden;border:1px solid var(--line);background:var(--surf)}
+.ls-trap .bd,.ls-trap .gd{display:flex;gap:10px;align-items:center;padding:10px 12px;font:600 15px/1.4 var(--f);color:var(--ink)}
+.ls-trap .bd{background:var(--errSoft);text-decoration:line-through;text-decoration-color:var(--terra)}
+.ls-trap .gd{background:var(--sage-soft)}
+.ls-trap .gd span,.ls-trap .bd span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ls-trap .wy{padding:8px 12px 11px;font:400 13.5px/1.45 var(--f);color:var(--ink-2)}
+.ls-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.ls-compare>div{background:var(--surf);border:1px solid var(--line);border-radius:var(--rad-m);padding:12px 14px;font:400 14px/1.5 var(--f)}
+.ls-check{background:var(--surf);border:1.5px dashed var(--gold);border-radius:var(--rad-m);padding:14px;margin:8px 0 18px}
+.ls-check .q{font:700 15px/1.4 var(--f);color:var(--ink);margin:6px 0 10px}
+.ls-check .optionBtn{min-height:48px;font-size:15px}
+.ls-check .why{margin-top:10px}
+.lsQ{display:flex;flex-direction:column;gap:10px}
+.lsQ .bigCard{min-height:170px}
+.lsQ .bigCard .word{font-size:24px;line-height:1.25}
+.lsQ .bigCard .word:focus{outline:none}
+.ls-blank{display:inline-block;min-width:64px;border-bottom:3px solid var(--gold);text-align:center;padding:0 4px;color:var(--gold-text)}
+.ls-words{display:flex;flex-wrap:wrap;gap:8px}
+.ls-words .asmTile{min-height:44px}
+.ls-words .asmTile.wrong{background:var(--errSoft);border-color:var(--terra)}
+.ls-words .asmTile.right{background:var(--sage-soft);border-color:var(--sage)}
+.lsStars{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.lsStars i{font-style:normal;font-size:46px;line-height:1;color:var(--surf-3);transition:transform .3s,color .3s}
+.lsStars i.on{color:var(--gold);animation:lsStar .45s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes lsStar{from{transform:scale(.3) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.lsCheat{text-align:start;margin-top:20px;min-height:0}
+.lsCheat .txt{font:500 15px/1.55 var(--f);color:var(--ink);margin-top:10px}
+.lsCheat .ex{margin-top:14px;display:flex;gap:10px;align-items:center}
+.lsCheat .ex b{display:block;font:700 15.5px/1.4 var(--f)}
+.lsLoading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.lsLoading img{width:150px;animation:lsBob 1.6s ease-in-out infinite}
+@keyframes lsBob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.lsLoading img,.lsStars i.on{animation:none}}
+html.lite .lsLoading img,html.lite .lsStars i.on{animation:none}
+
 /* ---------- генератор ---------- */
 .genGroupHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 2px 8px}
 .genGroupHead:first-child{margin-top:0}
@@ -1533,8 +1610,8 @@ html[data-style="2"] #fx i.star{display:block;background:var(--star);animation:t
 @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
 html[data-style="2"] #app::after,html[data-style="3"] #app::after{display:none}
 html[data-style="2"] .glow,html[data-style="3"] .glow{display:none}
-html[data-style="2"] #s-game,html[data-style="2"] #s-avatar,html[data-style="2"] #s-teacher,
-html[data-style="3"] #s-game,html[data-style="3"] #s-avatar,html[data-style="3"] #s-teacher{background:transparent!important}
+html[data-style="2"] #s-game,html[data-style="2"] #s-lesson,html[data-style="2"] #s-avatar,html[data-style="2"] #s-teacher,
+html[data-style="3"] #s-game,html[data-style="3"] #s-lesson,html[data-style="3"] #s-avatar,html[data-style="3"] #s-teacher{background:transparent!important}
 
 /* объёмные кнопки: тень-«ступенька», нажатие утапливает кнопку */
 html[data-style="2"] :is(.btn,.btnGold,.btnGhost,.pCta,.twoBtns button,.chipEq){border-radius:18px;font-weight:800}
@@ -2036,6 +2113,9 @@ html.lite[data-style="3"] #sheet,html.lite[data-style="3"] .toast{background:var
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
         </button>
       </div>
+
+      <!-- английский: предложение начать путь со школьной программы A1 -->
+      <div id="pathSchool" class="cardSoft hidden" style="margin:18px 22px 0"></div>
 
       <div id="pathEmptyBox" class="hidden" style="text-align:center;padding:30px 30px 0">
         <img src="assets/beaver-backpack.png" alt="" style="width:150px">
@@ -2544,6 +2624,28 @@ html.lite[data-style="3"] #sheet,html.lite[data-style="3"] .toast{background:var
     <div class="scroll hidden" id="gameDone" style="padding:0 30px;text-align:center"></div>
   </section>
 
+  <!-- ===================== УРОК ШКОЛЫ (полноэкранно) ===================== -->
+  <section class="screen" id="s-lesson" style="background:var(--bg)">
+    <div class="lsHead">
+      <button class="iconBtn" onclick="lsClose()" data-aria="ariaClose">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+      <span class="bars" id="lsBars"></span>
+      <span class="dim lsStage" id="lsStage"></span>
+    </div>
+    <div class="lsLoading hidden" id="lsLoading">
+      <img src="assets/beaver-teacher.png" alt="">
+      <p class="sub" style="margin:16px 0 0" id="lsLoadingTxt"></p>
+    </div>
+    <div class="scroll hidden" id="lsTheory"><div class="lsCol lsRich" id="lsTheoryBody"></div><div style="height:20px"></div></div>
+    <div class="scroll hidden" id="lsQuiz"><div class="lsCol lsQ lsRich" id="lsQuizBody"></div><div style="height:20px"></div></div>
+    <div class="scroll hidden" id="lsDone"><div class="lsCol lsRich" id="lsDoneBody" style="text-align:center"></div></div>
+    <div class="lsFoot hidden" id="lsFoot">
+      <div class="fb" id="lsFb" role="status" aria-live="polite"></div>
+      <div id="lsActions" class="row2"></div>
+    </div>
+  </section>
+
   <!-- ========================= ВЫБОР АВАТАРКИ ========================= -->
   <section class="screen" id="s-avatar" style="background:var(--bg)">
     <div class="topBar back" style="justify-content:space-between;padding-right:16px">
@@ -2717,7 +2819,8 @@ function setUserModel(name){
 // выбор человека, если он ещё доступен у ключа; иначе первая по сортировке
 function pickModel(){
   if(userModel && candidates.indexOf(userModel) >= 0) return userModel;
-  return candidates[0] || null;
+  const auto = candidates.filter(m => modelTier(m) <= AUTO_MAX_TIER && !isPaidOnly(m));
+  return leadModel() || auto[0] || candidates[0] || null;
 }
 let candidates = [];
 // голосовые модели (*-tts*) — отдельно от текстовых, только для озвучки тренера
@@ -2884,10 +2987,33 @@ let genTopic = 'random';
 const GEN_LEVELS = ['A1','A2','B1','B2','C1','C2'];
 let genLevel = '';
 try{ genLevel = localStorage.getItem('worddeck_gen_level') || ''; }catch(e){}
+/*
+   Уровень слов по умолчанию — уровень текущей темы пути: путь двигается
+   уроками с тестами, поэтому он ближе к правде, чем уровень из анкеты.
+   Явный выбор в генераторе сильнее.
+*/
+function autoWordLevel(){
+  // syllabus объявлен ниже по файлу: до его инициализации обращение бросает ошибку
+  let cur = null;
+  try{ cur = syllabus.find(x => x.status === 'current') || null; }catch(e){}
+  return (cur && cur.level) || settings.level || 'A2';
+}
+function wordLevel(){
+  return genLevel && genLevel !== 'random' ? genLevel : autoWordLevel();
+}
 function genLevelLabel(){
   if(genLevel === 'random') return t('genLevelRandom');
-  return genLevel || settings.level || 'A2';
+  return wordLevel();
 }
+// что значит уровень для подбора слов: без этого модель давала «A1» слова уровня B1
+const CEFR_WORDS = {
+  A1: 'absolute beginner: only very high-frequency everyday words from the first ~1000 (family, food, home, time, weather, body, colours, numbers, basic verbs like go, eat, like, want); short and concrete, no idioms, no phrasal verbs, no rare synonyms. Phrases: 2-5 words using only present simple, to be or can',
+  A2: 'elementary: common everyday words from the first ~2000, simple common phrasal verbs (get up, look for); phrases up to 6 words in present, past simple or future',
+  B1: 'intermediate: everyday and work vocabulary, common phrasal verbs and collocations, words for opinions and feelings',
+  B2: 'upper-intermediate: precise vocabulary, idiomatic collocations, phrasal verbs with several meanings, abstract topics',
+  C1: 'advanced: nuanced and idiomatic vocabulary, formal and informal register, less frequent but natural words',
+  C2: 'proficient: rare, precise and idiomatic vocabulary a well-read native uses'
+};
 
 // позы бобра — порядок совпадает с сеткой в макете
 const POSES = ['thumbsup','arms-crossed','teacher','wave','laptop',
@@ -3339,6 +3465,40 @@ ar:{gameSay:"انطقها بصوت عالٍ",sayTap:"اضغط على الميك�
 tr:{gameSay:"Sesli söyle",sayTap:"Mikrofona dokun ve söyle",sayListening:"Dinliyorum… bitince dokun",sayChecking:"Kontrol ediliyor…",sayGreat:"Harika!",sayGood:"İyi.",sayAlmost:"Az kaldı.",sayAgain:"Tekrar dene.",sayNoSpeech:"Duyamadım. Mikrofona dokun ve tekrar söyle.",saySkip:"Geç",sayNoMic:"Mikrofona erişim yok — telaffuz atlanıyor",sayFail:"Kontrol edilemedi. Tekrar dene.",sayHeard:"Duyulan: {text}",ariaSayMic:"Telaffuzunu kaydet"}
 };
 Object.keys(I18N_EXT23).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT23[code]); });
+
+// автоподбор моделей по классам: подписи в выборе модели и тосты
+const I18N_EXT24 = {
+en:{modelNote:"Now answering: {model}. Automatic starts with Gemini 4 Hydrogen and waits up to 10 seconds; if it's silent, Flash answers, then Pro. The lightweight Lite answers only when the others are busy.",modelLiteFallback:"Google's main models are overloaded right now — a lightweight one is answering. This is temporary.",modelPaidOnly:"(not available on a free key)",modelExperimental:"(experimental)",modelFreeTierNote:"Your key is on the free tier: Pro and most Gemini 4 models are unavailable, Flash and Hydrogen are sometimes overloaded. A Google AI Pro subscription doesn't affect the key — billing must be enabled in AI Studio."},
+ru:{modelNote:"Сейчас отвечает: {model}. «Автоматически» начинает с Gemini 4 Hydrogen и ждёт её до 10 секунд; если молчит — отвечает Flash, потом Pro. Облегчённая Lite — только если остальные заняты.",modelLiteFallback:"Основные модели Google сейчас перегружены — отвечает облегчённая. Это временно.",modelPaidOnly:"(недоступна на бесплатном ключе)",modelExperimental:"(экспериментальная)",modelFreeTierNote:"Ключ на бесплатном уровне: Pro и большинство моделей Gemini 4 недоступны, Flash и Hydrogen иногда перегружены. Подписка Google AI Pro на ключ не влияет — нужен биллинг в AI Studio."},
+es:{modelNote:"Responde ahora: {model}. «Automático» empieza con Gemini 4 Hydrogen y la espera hasta 10 segundos; si no responde, contesta Flash y luego Pro. El ligero Lite solo responde si los demás están ocupados.",modelLiteFallback:"Los modelos principales de Google están saturados ahora — responde uno ligero. Es temporal.",modelPaidOnly:"(no disponible con clave gratuita)",modelExperimental:"(experimental)",modelFreeTierNote:"Tu clave está en el nivel gratuito: Pro y la mayoría de los modelos Gemini 4 no están disponibles; Flash e Hydrogen a veces están saturados. La suscripción Google AI Pro no afecta a la clave: hay que activar la facturación en AI Studio."},
+fr:{modelNote:"Répond actuellement : {model}. « Automatique » commence par Gemini 4 Hydrogen et l'attend jusqu'à 10 secondes ; sinon Flash répond, puis Pro. Le modèle léger Lite ne répond que si les autres sont occupés.",modelLiteFallback:"Les principaux modèles de Google sont surchargés en ce moment — un modèle léger répond. C'est temporaire.",modelPaidOnly:"(indisponible avec une clé gratuite)",modelExperimental:"(expérimental)",modelFreeTierNote:"Ta clé est au niveau gratuit : Pro et la plupart des modèles Gemini 4 sont indisponibles, Flash et Hydrogen sont parfois surchargés. L'abonnement Google AI Pro n'agit pas sur la clé — il faut activer la facturation dans AI Studio."},
+de:{modelNote:"Antwortet gerade: {model}. «Automatisch» beginnt mit Gemini 4 Hydrogen und wartet bis zu 10 Sekunden; schweigt es, antwortet Flash, danach Pro. Das leichte Lite antwortet nur, wenn die anderen ausgelastet sind.",modelLiteFallback:"Die Hauptmodelle von Google sind gerade überlastet — ein leichtes Modell antwortet. Das ist vorübergehend.",modelPaidOnly:"(mit kostenlosem Schlüssel nicht verfügbar)",modelExperimental:"(experimentell)",modelFreeTierNote:"Dein Schlüssel ist im kostenlosen Tarif: Pro und die meisten Gemini-4-Modelle sind nicht verfügbar, Flash und Hydrogen sind manchmal überlastet. Ein Google-AI-Pro-Abo wirkt sich nicht auf den Schlüssel aus — dafür muss in AI Studio die Abrechnung aktiviert sein."},
+it:{modelNote:"Ora risponde: {model}. «Automatico» parte da Gemini 4 Hydrogen e lo aspetta fino a 10 secondi; se tace, risponde Flash, poi Pro. Il leggero Lite risponde solo se gli altri sono occupati.",modelLiteFallback:"I modelli principali di Google ora sono sovraccarichi — risponde uno leggero. È temporaneo.",modelPaidOnly:"(non disponibile con chiave gratuita)",modelExperimental:"(sperimentale)",modelFreeTierNote:"La tua chiave è nel livello gratuito: Pro e la maggior parte dei modelli Gemini 4 non sono disponibili, Flash e Hydrogen a volte sono sovraccarichi. L'abbonamento Google AI Pro non influisce sulla chiave: serve attivare la fatturazione in AI Studio."},
+pt:{modelNote:"Respondendo agora: {model}. «Automático» começa pelo Gemini 4 Hydrogen e espera até 10 segundos; se ele não responder, responde o Flash, depois o Pro. O leve Lite só responde se os outros estiverem ocupados.",modelLiteFallback:"Os principais modelos do Google estão sobrecarregados agora — um modelo leve está respondendo. É temporário.",modelPaidOnly:"(indisponível com chave gratuita)",modelExperimental:"(experimental)",modelFreeTierNote:"Sua chave está no nível gratuito: Pro e a maioria dos modelos Gemini 4 não estão disponíveis; Flash e Hydrogen às vezes ficam sobrecarregados. A assinatura Google AI Pro não afeta a chave — é preciso ativar o faturamento no AI Studio."},
+zh:{modelNote:"当前回答：{model}。「自动」先用 Gemini 4 Hydrogen，最多等 10 秒；没有回应就由 Flash 回答，其次是 Pro。轻量版 Lite 只在其他模型繁忙时回答。",modelLiteFallback:"Google 主力模型目前负载过高——由轻量模型回答。这是暂时的。",modelPaidOnly:"（免费密钥不可用）",modelExperimental:"（实验性）",modelFreeTierNote:"你的密钥属于免费层级：Pro 和大多数 Gemini 4 模型不可用，Flash 和 Hydrogen 有时会过载。Google AI Pro 订阅不影响密钥——需要在 AI Studio 中开通结算。"},
+ja:{modelNote:"現在の応答：{model}。「自動」はまず Gemini 4 Hydrogen を最大 10 秒待ちます。応答がなければ Flash、次に Pro が答えます。軽量版 Lite はほかが混雑しているときだけ応答します。",modelLiteFallback:"Google の主要モデルが現在混雑しています。軽量モデルが応答します。一時的なものです。",modelPaidOnly:"（無料キーでは利用不可）",modelExperimental:"（試験版）",modelFreeTierNote:"このキーは無料枠です：Pro と大半の Gemini 4 モデルは使えず、Flash と Hydrogen はときどき混雑します。Google AI Pro のサブスクリプションはキーに影響しません。AI Studio で課金を有効にする必要があります。"},
+ko:{modelNote:"현재 응답: {model}. 「자동」은 Gemini 4 Hydrogen부터 시작해 최대 10초 기다립니다. 응답이 없으면 Flash, 그다음 Pro가 답합니다. 경량 Lite는 다른 모델이 바쁠 때만 응답합니다.",modelLiteFallback:"지금 Google 주요 모델이 과부하 상태입니다 — 경량 모델이 응답합니다. 일시적인 현상입니다.",modelPaidOnly:"(무료 키로는 사용 불가)",modelExperimental:"(실험용)",modelFreeTierNote:"키가 무료 등급입니다: Pro와 대부분의 Gemini 4 모델은 사용할 수 없고 Flash와 Hydrogen은 가끔 과부하됩니다. Google AI Pro 구독은 키에 영향을 주지 않습니다 — AI Studio에서 결제를 켜야 합니다."},
+ar:{modelNote:"يجيب الآن: {model}. «تلقائي» يبدأ بـ Gemini 4 Hydrogen وينتظره حتى 10 ثوانٍ؛ إن لم يُجب يجيب Flash ثم Pro. ولا يجيب النموذج الخفيف Lite إلا إذا كانت البقية مشغولة.",modelLiteFallback:"نماذج Google الرئيسية مزدحمة الآن — يجيب نموذج خفيف. هذا مؤقت.",modelPaidOnly:"(غير متاح بالمفتاح المجاني)",modelExperimental:"(تجريبي)",modelFreeTierNote:"مفتاحك في المستوى المجاني: Pro ومعظم نماذج Gemini 4 غير متاحة، وFlash وHydrogen مزدحمان أحيانًا. اشتراك Google AI Pro لا يؤثر في المفتاح — يجب تفعيل الفوترة في AI Studio."},
+tr:{modelNote:"Şu an yanıtlayan: {model}. «Otomatik» Gemini 4 Hydrogen ile başlar ve 10 saniyeye kadar bekler; yanıt gelmezse Flash, ardından Pro yanıtlar. Hafif Lite yalnızca diğerleri meşgulken yanıtlar.",modelLiteFallback:"Google'ın ana modelleri şu an aşırı yoğun — hafif bir model yanıtlıyor. Bu geçici.",modelPaidOnly:"(ücretsiz anahtarla kullanılamaz)",modelExperimental:"(deneysel)",modelFreeTierNote:"Anahtarın ücretsiz katmanda: Pro ve çoğu Gemini 4 modeli kullanılamaz, Flash ve Hydrogen bazen aşırı yoğun olur. Google AI Pro aboneliği anahtarı etkilemez — AI Studio'da faturalandırmayı açman gerekir."}
+};
+Object.keys(I18N_EXT24).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT24[code]); });
+
+// урок школы и школьная программа A1
+const I18N_EXT25 = {
+ru:{lsWithTeacher:"Разобрать с учителем",lsNeedKey:"Для этой темы урок готовит учитель — подключи ключ Gemini",lsPreparing:"Учитель готовит урок…",lsGenFail:"Не получилось подготовить урок",lsTheory:"Теория",lsToQuiz:"Я изучил — к тесту",lsToQuizHint:"Дочитай теорию до конца — тогда откроется тест",lsCheckTitle:"Проверь себя",lsRightIs:"Правильно:",lsQuizStage:"Тест · {n} из {total}",lsTypeChoice:"Выбери ответ",lsTypeFill:"Вставь слово",lsTypeBuild:"Собери фразу",lsTypeFix:"Найди ошибку",lsTypeType:"Напиши",lsTypeListen:"Послушай и выбери",lsFixTap:"Нажми на неверное слово",lsTypePh:"Напиши ответ",lsNext:"Дальше",lsDoneStage:"Итог",lsStarsLbl:"{n} из 3 звёзд",lsFirstTry:"Верно с первой попытки: {n} из {total}",lsCheat:"Шпаргалка",lsNextTopic:"Следующая тема",lsToPath:"На путь",lsRetry:"Пройти тест ещё раз",lsExitTitle:"Выйти из теста?",lsExitBody:"Прогресс теста не сохранится.",lsExitYes:"Выйти",lsExitNo:"Остаться",schoolEyebrow:"Школьная программа A1",schoolOfferText:"18 уроков A1 с подробной теорией и тестами. Начни путь с них — так уровень будет честным.",schoolNotNow:"Не сейчас",schoolStart:"Начать с A1",schoolSheetBody:"В начало пути встанут 18 уроков A1. Прежние темы A1 они заменят, остальные темы останутся после них и откроются по порядку — отметки «пройдено» у них снимутся. История уроков сохранится, а прежний план можно вернуть в «Истории плана». Уровень в профиле станет A1.",schoolReason:"Школьная программа A1: 18 уроков с теорией и тестами"},
+en:{lsWithTeacher:"Go over it with the teacher",lsNeedKey:"The teacher prepares lessons for this topic — connect a Gemini key",lsPreparing:"The teacher is preparing the lesson…",lsGenFail:"Couldn't prepare the lesson",lsTheory:"Theory",lsToQuiz:"I've studied it — to the test",lsToQuizHint:"Read the theory to the end to unlock the test",lsCheckTitle:"Check yourself",lsRightIs:"Correct:",lsQuizStage:"Test · {n} of {total}",lsTypeChoice:"Choose the answer",lsTypeFill:"Fill the gap",lsTypeBuild:"Build the phrase",lsTypeFix:"Find the mistake",lsTypeType:"Type it",lsTypeListen:"Listen and choose",lsFixTap:"Tap the wrong word",lsTypePh:"Type your answer",lsNext:"Next",lsDoneStage:"Result",lsStarsLbl:"{n} of 3 stars",lsFirstTry:"Right on the first try: {n} of {total}",lsCheat:"Cheat sheet",lsNextTopic:"Next topic",lsToPath:"Back to the path",lsRetry:"Take the test again",lsExitTitle:"Leave the test?",lsExitBody:"Test progress won't be saved.",lsExitYes:"Leave",lsExitNo:"Stay",schoolEyebrow:"School program A1",schoolOfferText:"18 A1 lessons with detailed theory and tests. Start your path with them — your level will be honest.",schoolNotNow:"Not now",schoolStart:"Start with A1",schoolSheetBody:"18 A1 lessons will go to the start of your path. They replace the old A1 topics; the other topics stay after them and open in order, and their \"passed\" marks are cleared. Lesson history is kept, and the old plan can be restored from \"Plan history\". Your profile level becomes A1.",schoolReason:"School program A1: 18 lessons with theory and tests"},
+es:{lsWithTeacher:"Repasarlo con el profesor",lsNeedKey:"El profesor prepara la lección de este tema: conecta una clave de Gemini",lsPreparing:"El profesor está preparando la lección…",lsGenFail:"No se pudo preparar la lección",lsTheory:"Teoría",lsToQuiz:"Ya lo estudié — al test",lsToQuizHint:"Lee la teoría hasta el final para abrir el test",lsCheckTitle:"Compruébalo",lsRightIs:"Correcto:",lsQuizStage:"Test · {n} de {total}",lsTypeChoice:"Elige la respuesta",lsTypeFill:"Completa el hueco",lsTypeBuild:"Arma la frase",lsTypeFix:"Encuentra el error",lsTypeType:"Escríbelo",lsTypeListen:"Escucha y elige",lsFixTap:"Toca la palabra incorrecta",lsTypePh:"Escribe tu respuesta",lsNext:"Siguiente",lsDoneStage:"Resultado",lsStarsLbl:"{n} de 3 estrellas",lsFirstTry:"Bien a la primera: {n} de {total}",lsCheat:"Chuleta",lsNextTopic:"Siguiente tema",lsToPath:"Al camino",lsRetry:"Repetir el test",lsExitTitle:"¿Salir del test?",lsExitBody:"El progreso del test no se guardará.",lsExitYes:"Salir",lsExitNo:"Quedarme",schoolEyebrow:"Programa escolar A1",schoolOfferText:"18 lecciones A1 con teoría detallada y tests. Empieza tu camino con ellas: así tu nivel será real.",schoolNotNow:"Ahora no",schoolStart:"Empezar con A1",schoolSheetBody:"Al inicio del camino se pondrán 18 lecciones A1. Sustituyen los temas A1 anteriores; el resto se queda detrás y se abre en orden, y se quitan sus marcas de «superado». El historial de lecciones se conserva y el plan anterior se puede recuperar en «Historial del plan». Tu nivel en el perfil pasa a A1.",schoolReason:"Programa escolar A1: 18 lecciones con teoría y tests"},
+fr:{lsWithTeacher:"Revoir avec le professeur",lsNeedKey:"Le professeur prépare la leçon de ce thème — connecte une clé Gemini",lsPreparing:"Le professeur prépare la leçon…",lsGenFail:"Impossible de préparer la leçon",lsTheory:"Théorie",lsToQuiz:"J'ai étudié — au test",lsToQuizHint:"Lis la théorie jusqu’au bout pour ouvrir le test",lsCheckTitle:"Vérifie-toi",lsRightIs:"Correct :",lsQuizStage:"Test · {n} sur {total}",lsTypeChoice:"Choisis la réponse",lsTypeFill:"Complète le trou",lsTypeBuild:"Construis la phrase",lsTypeFix:"Trouve l’erreur",lsTypeType:"Écris-le",lsTypeListen:"Écoute et choisis",lsFixTap:"Touche le mot faux",lsTypePh:"Écris ta réponse",lsNext:"Suivant",lsDoneStage:"Résultat",lsStarsLbl:"{n} étoiles sur 3",lsFirstTry:"Juste du premier coup : {n} sur {total}",lsCheat:"Antisèche",lsNextTopic:"Thème suivant",lsToPath:"Vers le parcours",lsRetry:"Refaire le test",lsExitTitle:"Quitter le test ?",lsExitBody:"La progression du test ne sera pas enregistrée.",lsExitYes:"Quitter",lsExitNo:"Rester",schoolEyebrow:"Programme scolaire A1",schoolOfferText:"18 leçons A1 avec théorie détaillée et tests. Commence ton parcours par elles : ton niveau sera honnête.",schoolNotNow:"Pas maintenant",schoolStart:"Commencer par A1",schoolSheetBody:"18 leçons A1 seront placées au début du parcours. Elles remplacent les anciens thèmes A1 ; les autres thèmes restent après et s’ouvrent dans l’ordre, leurs marques « réussi » sont retirées. L’historique des leçons est conservé et l’ancien plan peut être restauré dans « Historique du plan ». Ton niveau passe à A1.",schoolReason:"Programme scolaire A1 : 18 leçons avec théorie et tests"},
+de:{lsWithTeacher:"Mit dem Lehrer durchgehen",lsNeedKey:"Für dieses Thema bereitet der Lehrer die Lektion vor — verbinde einen Gemini-Schlüssel",lsPreparing:"Der Lehrer bereitet die Lektion vor…",lsGenFail:"Die Lektion konnte nicht vorbereitet werden",lsTheory:"Theorie",lsToQuiz:"Gelernt — zum Test",lsToQuizHint:"Lies die Theorie bis zum Ende, dann öffnet sich der Test",lsCheckTitle:"Prüf dich",lsRightIs:"Richtig:",lsQuizStage:"Test · {n} von {total}",lsTypeChoice:"Wähle die Antwort",lsTypeFill:"Fülle die Lücke",lsTypeBuild:"Baue den Satz",lsTypeFix:"Finde den Fehler",lsTypeType:"Schreib es",lsTypeListen:"Hör zu und wähle",lsFixTap:"Tippe auf das falsche Wort",lsTypePh:"Schreib deine Antwort",lsNext:"Weiter",lsDoneStage:"Ergebnis",lsStarsLbl:"{n} von 3 Sternen",lsFirstTry:"Beim ersten Versuch richtig: {n} von {total}",lsCheat:"Spickzettel",lsNextTopic:"Nächstes Thema",lsToPath:"Zum Lernpfad",lsRetry:"Test wiederholen",lsExitTitle:"Test verlassen?",lsExitBody:"Der Testfortschritt wird nicht gespeichert.",lsExitYes:"Verlassen",lsExitNo:"Bleiben",schoolEyebrow:"Schulprogramm A1",schoolOfferText:"18 A1-Lektionen mit ausführlicher Theorie und Tests. Beginne deinen Pfad damit — so ist dein Niveau ehrlich.",schoolNotNow:"Nicht jetzt",schoolStart:"Mit A1 beginnen",schoolSheetBody:"An den Anfang des Pfads kommen 18 A1-Lektionen. Sie ersetzen die bisherigen A1-Themen; die übrigen Themen bleiben danach und öffnen sich der Reihe nach, ihre „bestanden“-Markierungen werden entfernt. Der Lektionsverlauf bleibt, und der alte Plan lässt sich im „Planverlauf“ wiederherstellen. Dein Niveau wird A1.",schoolReason:"Schulprogramm A1: 18 Lektionen mit Theorie und Tests"},
+it:{lsWithTeacher:"Ripassarlo con l'insegnante",lsNeedKey:"Per questo tema la lezione la prepara l’insegnante: collega una chiave Gemini",lsPreparing:"L’insegnante sta preparando la lezione…",lsGenFail:"Non è stato possibile preparare la lezione",lsTheory:"Teoria",lsToQuiz:"Ho studiato — al test",lsToQuizHint:"Leggi la teoria fino in fondo per aprire il test",lsCheckTitle:"Mettiti alla prova",lsRightIs:"Giusto:",lsQuizStage:"Test · {n} di {total}",lsTypeChoice:"Scegli la risposta",lsTypeFill:"Completa lo spazio",lsTypeBuild:"Componi la frase",lsTypeFix:"Trova l’errore",lsTypeType:"Scrivilo",lsTypeListen:"Ascolta e scegli",lsFixTap:"Tocca la parola sbagliata",lsTypePh:"Scrivi la risposta",lsNext:"Avanti",lsDoneStage:"Risultato",lsStarsLbl:"{n} stelle su 3",lsFirstTry:"Giuste al primo colpo: {n} su {total}",lsCheat:"Riassunto",lsNextTopic:"Tema successivo",lsToPath:"Al percorso",lsRetry:"Rifai il test",lsExitTitle:"Uscire dal test?",lsExitBody:"I progressi del test non verranno salvati.",lsExitYes:"Esci",lsExitNo:"Resta",schoolEyebrow:"Programma scolastico A1",schoolOfferText:"18 lezioni A1 con teoria dettagliata e test. Inizia il percorso da qui: il tuo livello sarà onesto.",schoolNotNow:"Non ora",schoolStart:"Inizia da A1",schoolSheetBody:"All’inizio del percorso andranno 18 lezioni A1. Sostituiscono i vecchi temi A1; gli altri temi restano dopo e si aprono in ordine, e i loro segni «superato» vengono tolti. La cronologia delle lezioni resta e il vecchio piano si può ripristinare da «Cronologia del piano». Il tuo livello diventa A1.",schoolReason:"Programma scolastico A1: 18 lezioni con teoria e test"},
+pt:{lsWithTeacher:"Revisar com o professor",lsNeedKey:"O professor prepara a aula deste tema — conecte uma chave Gemini",lsPreparing:"O professor está preparando a aula…",lsGenFail:"Não foi possível preparar a aula",lsTheory:"Teoria",lsToQuiz:"Estudei — ao teste",lsToQuizHint:"Leia a teoria até o fim para abrir o teste",lsCheckTitle:"Teste-se",lsRightIs:"Correto:",lsQuizStage:"Teste · {n} de {total}",lsTypeChoice:"Escolha a resposta",lsTypeFill:"Complete a lacuna",lsTypeBuild:"Monte a frase",lsTypeFix:"Encontre o erro",lsTypeType:"Escreva",lsTypeListen:"Ouça e escolha",lsFixTap:"Toque na palavra errada",lsTypePh:"Escreva sua resposta",lsNext:"Próximo",lsDoneStage:"Resultado",lsStarsLbl:"{n} de 3 estrelas",lsFirstTry:"Certas de primeira: {n} de {total}",lsCheat:"Resumo",lsNextTopic:"Próximo tema",lsToPath:"Para a trilha",lsRetry:"Refazer o teste",lsExitTitle:"Sair do teste?",lsExitBody:"O progresso do teste não será salvo.",lsExitYes:"Sair",lsExitNo:"Ficar",schoolEyebrow:"Programa escolar A1",schoolOfferText:"18 aulas A1 com teoria detalhada e testes. Comece sua trilha por elas — assim seu nível será real.",schoolNotNow:"Agora não",schoolStart:"Começar pelo A1",schoolSheetBody:"No início da trilha entram 18 aulas A1. Elas substituem os temas A1 antigos; os demais ficam depois e abrem em ordem, e suas marcas de «concluído» são removidas. O histórico de aulas fica salvo e o plano antigo pode ser restaurado no «Histórico do plano». Seu nível passa a A1.",schoolReason:"Programa escolar A1: 18 aulas com teoria e testes"},
+zh:{lsWithTeacher:"和老师一起讲解",lsNeedKey:"这个主题的课由老师准备——请连接 Gemini 密钥",lsPreparing:"老师正在准备课程…",lsGenFail:"未能准备课程",lsTheory:"理论",lsToQuiz:"学完了——去测验",lsToQuizHint:"读完理论才能开始测验",lsCheckTitle:"自我检查",lsRightIs:"正确答案：",lsQuizStage:"测验 · {n} / {total}",lsTypeChoice:"选择答案",lsTypeFill:"填空",lsTypeBuild:"组句",lsTypeFix:"找错误",lsTypeType:"写出来",lsTypeListen:"听后选择",lsFixTap:"点击错误的词",lsTypePh:"写下答案",lsNext:"下一题",lsDoneStage:"结果",lsStarsLbl:"3 颗星中的 {n} 颗",lsFirstTry:"一次答对：{n} / {total}",lsCheat:"小抄",lsNextTopic:"下一个主题",lsToPath:"回到路径",lsRetry:"再做一次测验",lsExitTitle:"退出测验？",lsExitBody:"测验进度不会保存。",lsExitYes:"退出",lsExitNo:"留下",schoolEyebrow:"A1 学校课程",schoolOfferText:"18 节 A1 课，配有详细理论和测验。从这里开始你的路径，水平才真实。",schoolNotNow:"暂不",schoolStart:"从 A1 开始",schoolSheetBody:"路径开头将加入 18 节 A1 课。它们替换原有的 A1 主题；其余主题排在后面并按顺序解锁，它们的「已完成」标记会被清除。课程历史会保留，旧计划可在「计划历史」中恢复。个人资料中的水平变为 A1。",schoolReason:"A1 学校课程：18 节带理论和测验的课"},
+ja:{lsWithTeacher:"先生と一緒に確認する",lsNeedKey:"このトピックのレッスンは先生が作ります。Gemini キーを接続してください",lsPreparing:"先生がレッスンを準備しています…",lsGenFail:"レッスンを準備できませんでした",lsTheory:"理論",lsToQuiz:"学んだ — テストへ",lsToQuizHint:"理論を最後まで読むとテストが開きます",lsCheckTitle:"確認しよう",lsRightIs:"正解：",lsQuizStage:"テスト · {n} / {total}",lsTypeChoice:"答えを選ぶ",lsTypeFill:"空欄を埋める",lsTypeBuild:"文を組み立てる",lsTypeFix:"間違いを探す",lsTypeType:"書く",lsTypeListen:"聞いて選ぶ",lsFixTap:"間違った単語をタップ",lsTypePh:"答えを書く",lsNext:"次へ",lsDoneStage:"結果",lsStarsLbl:"星 3 つ中 {n} つ",lsFirstTry:"一回目で正解：{n} / {total}",lsCheat:"まとめ",lsNextTopic:"次のトピック",lsToPath:"パスへ",lsRetry:"もう一度テスト",lsExitTitle:"テストを終了しますか？",lsExitBody:"テストの進行状況は保存されません。",lsExitYes:"終了",lsExitNo:"続ける",schoolEyebrow:"A1 スクールプログラム",schoolOfferText:"詳しい理論とテスト付きの A1 レッスン 18 回。ここからパスを始めれば、レベルが正確になります。",schoolNotNow:"今はしない",schoolStart:"A1 から始める",schoolSheetBody:"パスの最初に A1 レッスン 18 回が入ります。以前の A1 トピックは置き換えられ、ほかのトピックはその後ろに残って順番に開き、「完了」の印は外れます。レッスン履歴は残り、以前のプランは「プラン履歴」から戻せます。プロフィールのレベルは A1 になります。",schoolReason:"A1 スクールプログラム：理論とテスト付きの 18 レッスン"},
+ko:{lsWithTeacher:"선생님과 함께 살펴보기",lsNeedKey:"이 주제의 수업은 선생님이 준비합니다 — Gemini 키를 연결하세요",lsPreparing:"선생님이 수업을 준비하고 있어요…",lsGenFail:"수업을 준비하지 못했어요",lsTheory:"이론",lsToQuiz:"다 공부했어요 — 테스트로",lsToQuizHint:"이론을 끝까지 읽으면 테스트가 열려요",lsCheckTitle:"스스로 확인",lsRightIs:"정답:",lsQuizStage:"테스트 · {n} / {total}",lsTypeChoice:"답 고르기",lsTypeFill:"빈칸 채우기",lsTypeBuild:"문장 만들기",lsTypeFix:"틀린 곳 찾기",lsTypeType:"써 보기",lsTypeListen:"듣고 고르기",lsFixTap:"틀린 단어를 누르세요",lsTypePh:"답을 쓰세요",lsNext:"다음",lsDoneStage:"결과",lsStarsLbl:"별 3개 중 {n}개",lsFirstTry:"첫 시도에 맞힘: {n} / {total}",lsCheat:"요약 노트",lsNextTopic:"다음 주제",lsToPath:"학습 경로로",lsRetry:"테스트 다시 하기",lsExitTitle:"테스트를 나갈까요?",lsExitBody:"테스트 진행 상황은 저장되지 않아요.",lsExitYes:"나가기",lsExitNo:"남기",schoolEyebrow:"A1 학교 과정",schoolOfferText:"자세한 이론과 테스트가 있는 A1 수업 18개. 여기서 경로를 시작하면 레벨이 정확해져요.",schoolNotNow:"나중에",schoolStart:"A1부터 시작",schoolSheetBody:"경로 맨 앞에 A1 수업 18개가 들어갑니다. 기존 A1 주제를 대신하고, 나머지 주제는 그 뒤에 남아 차례대로 열리며 「완료」 표시는 지워져요. 수업 기록은 남고, 이전 계획은 「계획 기록」에서 되돌릴 수 있어요. 프로필 레벨은 A1이 됩니다.",schoolReason:"A1 학교 과정: 이론과 테스트가 있는 수업 18개"},
+ar:{lsWithTeacher:"راجعه مع المعلّم",lsNeedKey:"المعلّم يُعدّ درس هذا الموضوع — اربط مفتاح Gemini",lsPreparing:"المعلّم يُعدّ الدرس…",lsGenFail:"تعذّر إعداد الدرس",lsTheory:"النظرية",lsToQuiz:"درستُ — إلى الاختبار",lsToQuizHint:"اقرأ النظرية حتى النهاية ليُفتح الاختبار",lsCheckTitle:"اختبر نفسك",lsRightIs:"الصحيح:",lsQuizStage:"اختبار · {n} من {total}",lsTypeChoice:"اختر الإجابة",lsTypeFill:"املأ الفراغ",lsTypeBuild:"رتّب الجملة",lsTypeFix:"اعثر على الخطأ",lsTypeType:"اكتبها",lsTypeListen:"استمع واختر",lsFixTap:"اضغط على الكلمة الخاطئة",lsTypePh:"اكتب إجابتك",lsNext:"التالي",lsDoneStage:"النتيجة",lsStarsLbl:"{n} من 3 نجوم",lsFirstTry:"صحيح من المحاولة الأولى: {n} من {total}",lsCheat:"ملخّص",lsNextTopic:"الموضوع التالي",lsToPath:"إلى المسار",lsRetry:"أعد الاختبار",lsExitTitle:"الخروج من الاختبار؟",lsExitBody:"لن يُحفظ تقدّم الاختبار.",lsExitYes:"خروج",lsExitNo:"البقاء",schoolEyebrow:"برنامج المدرسة A1",schoolOfferText:"18 درسًا من مستوى A1 مع شرح مفصّل واختبارات. ابدأ مسارك بها ليكون مستواك حقيقيًا.",schoolNotNow:"ليس الآن",schoolStart:"ابدأ من A1",schoolSheetBody:"ستوضع 18 درسًا من A1 في بداية المسار. تحلّ محل موضوعات A1 السابقة، وتبقى بقية الموضوعات بعدها وتُفتح بالترتيب مع إزالة علامة «مُنجز» عنها. يبقى سجل الدروس، ويمكن استعادة الخطة السابقة من «سجل الخطة». يصبح مستواك في الملف A1.",schoolReason:"برنامج المدرسة A1: 18 درسًا مع شرح واختبارات"},
+tr:{lsWithTeacher:"Öğretmenle birlikte çalış",lsNeedKey:"Bu konunun dersini öğretmen hazırlar — bir Gemini anahtarı bağla",lsPreparing:"Öğretmen dersi hazırlıyor…",lsGenFail:"Ders hazırlanamadı",lsTheory:"Teori",lsToQuiz:"Çalıştım — teste geç",lsToQuizHint:"Testi açmak için teoriyi sonuna kadar oku",lsCheckTitle:"Kendini dene",lsRightIs:"Doğrusu:",lsQuizStage:"Test · {n} / {total}",lsTypeChoice:"Cevabı seç",lsTypeFill:"Boşluğu doldur",lsTypeBuild:"Cümleyi kur",lsTypeFix:"Hatayı bul",lsTypeType:"Yaz",lsTypeListen:"Dinle ve seç",lsFixTap:"Yanlış kelimeye dokun",lsTypePh:"Cevabını yaz",lsNext:"İleri",lsDoneStage:"Sonuç",lsStarsLbl:"3 yıldızdan {n}",lsFirstTry:"İlk denemede doğru: {n} / {total}",lsCheat:"Kopya kâğıdı",lsNextTopic:"Sonraki konu",lsToPath:"Yola dön",lsRetry:"Testi tekrar çöz",lsExitTitle:"Testten çıkılsın mı?",lsExitBody:"Test ilerlemesi kaydedilmeyecek.",lsExitYes:"Çık",lsExitNo:"Kal",schoolEyebrow:"A1 okul programı",schoolOfferText:"Ayrıntılı teori ve testlerle 18 A1 dersi. Yoluna bunlarla başla — seviyen gerçekçi olsun.",schoolNotNow:"Şimdi değil",schoolStart:"A1 ile başla",schoolSheetBody:"Yolun başına 18 A1 dersi gelecek. Eski A1 konularının yerini alırlar; diğer konular arkada kalır ve sırayla açılır, «geçildi» işaretleri kaldırılır. Ders geçmişi korunur, eski plan «Plan geçmişi»nden geri yüklenebilir. Profildeki seviyen A1 olur.",schoolReason:"A1 okul programı: teori ve testlerle 18 ders"}
+};
+Object.keys(I18N_EXT25).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT25[code]); });
 
 
 
@@ -5281,12 +5441,12 @@ function applyI18n(){
    Экраны и вкладки
    ========================================================================= */
 const SCREENS = ['s-device','s-auth','s-gate','s-onb','s-style','s-home','s-path','s-teacher','s-cards','s-profile','s-game','s-avatar',
-                 's-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements'];
+                 's-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements','s-lesson'];
 // с нижним таб-баром на телефоне
 const TABBED  = ['s-home','s-path','s-teacher','s-cards','s-profile'];
 // вложенные экраны: на телефоне — с кнопкой «Назад» и без таб-бара,
 // на десктопе боковое меню остаётся (Друзья и Ранги там — пункты меню)
-const SUBS    = ['s-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements'];
+const SUBS    = ['s-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements','s-lesson'];
 const MAIN_TABS = ['home','path','teacher','cards','profile','friends','ranks'];
 
 const desktopMq = window.matchMedia ? window.matchMedia('(min-width:900px)') : null;
@@ -5677,7 +5837,7 @@ function openGenLevelSheet(){
     const row = document.createElement('div');
     row.className = 'chipRow';
     box.appendChild(row);
-    const items = [{ v:'', n:t('genLevelAuto') + ' · ' + (settings.level || 'A2') }]
+    const items = [{ v:'', n:t('genLevelAuto') + ' · ' + autoWordLevel() }]
       .concat(GEN_LEVELS.map(l=>({ v:l, n:l })))
       .concat([{ v:'random', n:t('genLevelRandom') }]);
     const paint = ()=>{
@@ -5877,13 +6037,20 @@ function paintModelPick(){
   const sel = $('modelPick');
   if(!sel) return;
   sel.innerHTML = '';
+  // «Авто» подписывается моделью, которая реально ответила последней
+  let last = '';
+  try{ last = localStorage.getItem('worddeck_model_last') || ''; }catch(e){}
+  if(candidates.indexOf(last) < 0) last = '';
+  const autoName = last || (candidates.filter(m => modelTier(m) <= AUTO_MAX_TIER && !isPaidOnly(m))[0] || '');
   const auto = document.createElement('option');
   auto.value = '';
-  auto.textContent = t('modelAuto') + (candidates.length ? ' · ' + (candidates[0] || '') : '');
+  auto.textContent = t('modelAuto') + (autoName ? ' · ' + autoName : '');
   sel.appendChild(auto);
   candidates.forEach(n=>{
     const o = document.createElement('option');
-    o.value = n; o.textContent = n;
+    o.value = n;
+    o.textContent = n + (isPaidOnly(n) ? ' ' + t('modelPaidOnly')
+                         : (modelTier(n) === 9 && !/hydrogen/i.test(n)) ? ' ' + t('modelExperimental') : '');
     sel.appendChild(o);
   });
   sel.value = (userModel && candidates.indexOf(userModel) >= 0) ? userModel : '';
@@ -5892,6 +6059,17 @@ function paintModelPick(){
     note.textContent = candidates.length
       ? t('modelNote', { model: workingModel || '—' })
       : t('modelNoList');
+    // ключ на бесплатном уровне: объясняем, почему часть моделей недоступна
+    let free = $('modelFreeNote');
+    if(!free){
+      free = document.createElement('p');
+      free.id = 'modelFreeNote'; free.className = 'dim';
+      free.style.margin = '8px 0 0';
+      note.parentNode.insertBefore(free, note.nextSibling);
+    }
+    const anyPaid = candidates.some(isPaidOnly);
+    free.textContent = anyPaid ? t('modelFreeTierNote') : '';
+    free.classList.toggle('hidden', !anyPaid);
   }
 }
 
@@ -6320,6 +6498,9 @@ function renderHome(){
 function heroAction(){
   if($('homeHeroBtn').dataset.mode === 'path'){ switchTab('path'); return; }
   if(lessonState){ resumeLesson(); return; }
+  // урок дня — экран урока школы; без ключа и без готового урока — как раньше, к Тренеру
+  const cur = currentTopic();
+  if(cur && schoolLessonReady(cur)){ openSchoolLesson(cur.idx); return; }
   switchTab('teacher');
   startLesson();
 }
@@ -6802,7 +6983,8 @@ const WEAK_NAMES = { ru:{
   'tones':'Тоны', 'prepositions':'Предлоги', 'tenses':'Времена', 'verb tenses':'Времена глаголов', 'irregular verbs':'Неправильные глаголы',
   'pronunciation':'Произношение', 'spelling':'Орфография', 'plural':'Множественное число', 'plurals':'Множественное число', 'gender':'Род',
   'pronouns':'Местоимения', 'vocabulary':'Лексика', 'agreement':'Согласование', 'past simple':'Past Simple', 'questions':'Вопросы', 'negation':'Отрицание',
-  'modal verbs':'Модальные глаголы', 'adjectives':'Прилагательные', 'punctuation':'Пунктуация', 'particles':'Частицы'
+  'modal verbs':'Модальные глаголы', 'adjectives':'Прилагательные', 'punctuation':'Пунктуация', 'particles':'Частицы',
+  'to be':'Глагол to be', 'do/does':'Do / does', 'present simple':'Present Simple', 'state verbs':'Глаголы состояния', 'present continuous':'Present Continuous', 'there is/are':'There is / are', 'can':'Can', 'imperative':'Повелительное наклонение', 'countable nouns':'Исчисляемые и неисчисляемые', 'some/any':'Some / any', 'much/many':'Much / many', 'real-life phrases':'Фразы для жизни', 'future':'Будущее время'
 } };
 function weakTitle(tag){
   const k = String(tag || '').toLowerCase().trim();
@@ -7010,8 +7192,10 @@ function loadLessonState(){
   if(lessonState && lessonState.date < addDaysISO(-1)) endLessonState();
 }
 function saveLessonState(){ try{ localStorage.setItem(lessonKey(), JSON.stringify(lessonState)); }catch(e){} }
-function startLessonState(title, idx){
+// kind: 'school' — урок школы (экран урока); без kind — урок у Тренера, как раньше
+function startLessonState(title, idx, kind){
   lessonState = { title: String(title || t('btnLesson')).slice(0, 120), idx: idx == null ? null : idx, date: todayISO(), replies: 0 };
+  if(kind) lessonState.kind = kind;
   saveLessonState(); paintMiniPlayer();
 }
 function bumpLessonState(){ if(lessonState){ lessonState.replies++; lessonState.date = todayISO(); saveLessonState(); } }
@@ -7032,7 +7216,10 @@ function paintMiniPlayer(){
   $('miniSub').textContent = t('miniSteps', { n: step, total: 5 });
   $('miniBar').style.width = Math.round(step / 5 * 100) + '%';
 }
-function resumeLesson(){ switchTab('teacher'); }
+function resumeLesson(){
+  if(lessonState && lessonState.kind === 'school' && lessonState.idx != null){ openSchoolLesson(lessonState.idx); return; }
+  switchTab('teacher');
+}
 
 async function loadCounts(){
   if(!session || !settings.target_lang) return;
@@ -7856,7 +8043,7 @@ function isNetworkError(e){
 function friendlyError(err){
   const c = err && err.code;
   if(c === 'key')     return 'errKeyInvalid';
-  if(c === 'quota')   return 'errQuota';
+  if(c === 'quota' || c === 'paidonly') return 'errQuota';
   if(c === 'busy')    return 'errModelBusy';
   if(c === 'blocked') return 'errBlocked';
   if(c === 'timeout') return 'errTimeout';
@@ -7997,9 +8184,45 @@ async function geminiSend(url, o, signal){
 }
 
 async function geminiHttpError(r){
-  let msg = '';
-  try{ const j = await r.json(); msg = (j.error && (j.error.message || j.error.status)) || ''; }catch(e){}
-  return aiError(classifyAi(r.status, msg), r.status, msg);
+  let msg = '', details = null;
+  try{
+    const j = await r.json();
+    msg = (j.error && (j.error.message || j.error.status)) || '';
+    details = (j.error && j.error.details) || null;
+  }catch(e){}
+  return withDetails(aiError(classifyAi(r.status, msg), r.status, msg), details);
+}
+
+/*
+   429 бывает двух видов, и путать их дорого.
+   — Обычный лимит: запросов в минуту или в сутки. Через RetryInfo.retryDelay
+     модель снова отвечает.
+   — Модель закрыта для бесплатного ключа совсем: QuotaFailure с квотой
+     *FreeTier* и «limit: 0» в тексте (так отвечают pro и gemini-4-* без
+     биллинга). Ждать бесполезно — это код paidonly, сутки паузы и отметка
+     paidOnly в modelCaps, чтобы автоподбор больше на неё не тратился.
+*/
+function quotaInfo(details, msg){
+  const list = Array.isArray(details) ? details : [];
+  const type = x => String((x && x['@type']) || '');
+  const qf = list.find(x => /QuotaFailure/.test(type(x)));
+  const free = !!qf && (qf.violations || []).some(v => /FreeTier/i.test(String(v.quotaId || '')));
+  const ri = list.find(x => /RetryInfo/.test(type(x)));
+  let retryMs = 0;
+  if(ri && ri.retryDelay){
+    const m = String(ri.retryDelay).match(/([\d.]+)\s*s/);
+    if(m) retryMs = Math.round(parseFloat(m[1]) * 1000);
+  }
+  return { paidOnly: free && /limit:\s*0(?!\d)/.test(String(msg || '')), retryMs };
+}
+function withDetails(e, details){
+  e.details = details || null;
+  if(e.code === 'quota'){
+    const q = quotaInfo(details, e.detail);
+    if(q.paidOnly) e.code = 'paidonly';
+    e.retryMs = q.retryMs;
+  }
+  return e;
 }
 
 // текст ответа без «мыслей»; пустой ответ из-за фильтров — отдельная ошибка
@@ -8040,7 +8263,7 @@ async function readStream(r, onChunk, bump){
       if(!js || js === '[DONE]') continue;
       let d = null;
       try{ d = JSON.parse(js); }catch(e){ continue; }
-      if(d.error) throw aiError(classifyAi(d.error.code || 0, d.error.message), d.error.code || 0, d.error.message);
+      if(d.error) throw withDetails(aiError(classifyAi(d.error.code || 0, d.error.message), d.error.code || 0, d.error.message), d.error.details);
       const txt = geminiText(d);
       if(txt){ full += txt; onChunk(full); }
     }
@@ -8077,8 +8300,11 @@ const AI_PROVIDERS = {
     async generate(o){
       const url = GEMINI_API + '/' + o.model + ':generateContent';
       let r;
-      try{ r = await geminiSend(url, o); }
-      catch(e){ throw isNetworkError(e) ? aiError('network', 0, e.message) : e; }
+      try{ r = await geminiSend(url, o, o.signal); }
+      catch(e){
+        if(e && e.name === 'AbortError') throw aiError('timeout');
+        throw isNetworkError(e) ? aiError('network', 0, e.message) : e;
+      }
       if(!r.ok) throw await geminiHttpError(r);
       let data = null;
       try{ data = await r.json(); }catch(e){ throw aiError('http', r.status, 'bad json'); }
@@ -8088,6 +8314,11 @@ const AI_PROVIDERS = {
     async stream(o){
       const url = GEMINI_API + '/' + o.model + ':streamGenerateContent?alt=sse';
       const ctl = new AbortController();
+      // внешний сигнал (лимит ожидания основной модели в aiRun) обрывает и этот запрос
+      if(o.signal){
+        if(o.signal.aborted) ctl.abort();
+        else o.signal.addEventListener('abort', ()=>{ try{ ctl.abort(); }catch(e){} }, { once:true });
+      }
       let stalled = false, timer = null;
       const bump = ()=>{
         clearTimeout(timer);
@@ -8116,21 +8347,86 @@ try{ aiProviderId = localStorage.getItem('worddeck_provider') || 'gemini'; }catc
 if(!AI_PROVIDERS[aiProviderId]) aiProviderId = 'gemini';
 function aiProvider(){ return AI_PROVIDERS[aiProviderId]; }
 
+/*
+   Переезд на новый автоподбор (один раз). Прежняя версия запоминала
+   последнюю удачную модель и ставила её второй — однажды ответившая
+   flash-lite «прилипала» навсегда. Её, старые паузы моделей и список,
+   отсортированный по старым правилам, сбрасываем: список перечитается.
+*/
+(function modelsV2(){
+  try{
+    if(localStorage.getItem('worddeck_models_v2')) return;
+    localStorage.removeItem('worddeck_model_last');
+    localStorage.removeItem('worddeck_model_health');
+    localStorage.removeItem('worddeck_models');
+    localStorage.setItem('worddeck_models_v2', '1');
+  }catch(e){}
+})();
+
 (function loadModelCache(){
   const c = readModelCache();
   if(c){ modelMeta = c.meta || {}; modelCaps = c.caps || {}; }
 })();
 
 /*
-   Ранжирование для автоподбора.
-   1. Алиасы вида *-flash-latest: сами переезжают на новые модели, поэтому
-      свежая модель подхватывается без правок кода.
-   2. Версия по убыванию.
-   3. Внутри версии: стабильная → preview → exp.
-   4. Дальше прежние правила: flash, lite, короткое имя.
+   Класс модели для автоподбора (меньше — выше):
+   0 — обычная flash с номером версии: gemini-3.8-flash, gemini-3-flash-preview;
+   1 — алиас gemini-flash-latest;
+   2 — pro с номером и gemini-pro-latest;
+   3 — flash-lite, с номером и алиас: самая слабая, только если выше всё занято;
+   4 — gemma;
+   9 — остальное, в том числе кодовые имена без flash/pro (gemini-4-hydrogen):
+       только ручной выбор.
+   Pro ниже flash намеренно: тренеру важнее скорость ответа, а на бесплатном
+   ключе pro всё равно отсекается как paidOnly. Не переставлять на pro-first.
+*/
+function modelTier(name){
+  const s = String(name || '').toLowerCase();
+  if(/^gemma/.test(s)) return 4;
+  if(!/^gemini/.test(s)) return 9;
+  if(/flash-?lite/.test(s)) return 3;
+  if(s === 'gemini-flash-latest') return 1;
+  if(s === 'gemini-pro-latest') return 2;
+  if(/^gemini-\d/.test(s)){
+    if(/flash/.test(s)) return 0;
+    if(/pro/.test(s)) return 2;
+  }
+  return 9;
+}
+const AUTO_MAX_TIER = 4;
+function isPaidOnly(m){ return !!(modelCaps[m] && modelCaps[m].paidOnly); }
+
+/*
+   Основная модель «Авто» — gemini-4-hydrogen: отвечает лучше flash и
+   доступна на бесплатном ключе, но часто перегружена. Поэтому она идёт
+   первой, но ждём её не дольше LEAD_WAIT_MS — до первого куска ответа,
+   с повторами внутри этого окна. Не успела — отвечает flash. В паузу
+   за «занята» и «не успела» она не уходит: каждое следующее сообщение
+   снова сначала пробует её.
+   Работает только в «Авто»: выбранная вручную модель — по своим правилам.
+*/
+const LEAD_WAIT_MS = 10e3;
+function leadModel(){
+  if(userModel) return '';
+  return candidates.find(m => /hydrogen/i.test(m) && !isPaidOnly(m)) || '';
+}
+
+/*
+   Ранжирование: класс, внутри класса версия по убыванию, потом
+   стабильная → preview → exp, потом короткое имя.
 */
 function stabilityOf(n){ return /exp|experimental/i.test(n) ? 2 : (/preview/i.test(n) ? 1 : 0); }
 function modelSort(a, b){
+  const ta = modelTier(a), tb = modelTier(b);
+  if(ta !== tb) return ta - tb;
+  const va = versionOf(a), vb = versionOf(b);
+  if(vb !== va) return vb - va;
+  const sa = stabilityOf(a), sb2 = stabilityOf(b);
+  if(sa !== sb2) return sa - sb2;
+  return a.length - b.length;
+}
+// прежний порядок — только для голосовых моделей: озвучка тренера работает как раньше
+function ttsSort(a, b){
   const xa = /flash.*latest$/i.test(a) ? 0 : 1, xb = /flash.*latest$/i.test(b) ? 0 : 1;
   if(xa !== xb) return xa - xb;
   const va = versionOf(a), vb = versionOf(b);
@@ -8151,9 +8447,11 @@ async function listModels(key){
      не вписываем в код: Google их часто меняет, берём то, что дал ключ.
      Из текстового списка они по-прежнему отсекаются фильтром ниже.
   */
-  ttsCandidates = all.filter(m => /tts/i.test(m.name)).map(m => m.name).sort(modelSort);
+  ttsCandidates = all.filter(m => /tts/i.test(m.name)).map(m => m.name).sort(ttsSort);
   const usable = all
     .filter(m => !/embedding|image|imagen|tts|audio|veo|vision|native-audio|live/i.test(m.name))
+    // не разговорные: мультимодальные, исследовательские, музыка, расшифровка, картинки
+    .filter(m => !/omni|deep-research|lyria|transcribe|nano-banana|customtools|-image\b|image-preview/i.test(m.name))
     /*
        Отсеиваем не-разговорные сборки: модели под программирование
        и агентские (antigravity, coder, computer-use). По версии такая
@@ -8173,7 +8471,7 @@ async function listModels(key){
 async function ensureModels(key){
   if(candidates.length) return;
   const c = readModelCache();
-  if(c && Array.isArray(c.list) && c.list.length){ candidates = c.list.slice(); ttsCandidates = c.tts || []; }
+  if(c && Array.isArray(c.list) && c.list.length){ candidates = c.list.slice().sort(modelSort); ttsCandidates = c.tts || []; }
   else candidates = await listModels(key);
   workingModel = pickModel();
 }
@@ -8182,10 +8480,14 @@ async function ensureModels(key){
    Здоровье моделей. Модель, упёршаяся в лимит или перегруженная, на время
    выпадает из очереди: следующий запрос сразу идёт на другую, а не тратит
    попытку на заведомо занятую. Сроки — по смыслу ошибки:
-   429 — пять минут, 503 — минута, «модели нет» — сутки.
+   429 — сколько сказал RetryInfo (не больше часа), без него пять минут;
+   429 «закрыта для бесплатного ключа» — сутки; 503 — минута; «модели нет» — сутки.
 */
-const MODEL_COOLDOWN = { quota: 5 * 60e3, busy: 60e3, notfound: 24 * 3600e3 };
-const AI_MAX_TRIES = 3;
+const MODEL_COOLDOWN = { quota: 5 * 60e3, busy: 60e3, notfound: 24 * 3600e3, paidonly: 24 * 3600e3 };
+// разных моделей за один запрос; повторы той же модели после 503 сюда не входят
+const AI_MAX_TRIES = 4;
+const BUSY_RETRY_MS = 1200;              // повтор занятой модели
+const USER_RETRY_MS = [1500, 3000];      // паузы между попытками модели, выбранной вручную
 
 let modelHealth = {};
 try{ modelHealth = JSON.parse(localStorage.getItem('worddeck_model_health') || '{}') || {}; }catch(e){ modelHealth = {}; }
@@ -8193,8 +8495,13 @@ function saveModelHealth(){ try{ localStorage.setItem('worddeck_model_health', J
 function inCooldown(m){ return (modelHealth[m] || 0) > Date.now(); }
 
 function noteModelFail(model, err){
-  const ms = MODEL_COOLDOWN[err.code];
+  let ms = MODEL_COOLDOWN[err.code];
   if(!ms) return;
+  if(err.code === 'quota' && err.retryMs > 0) ms = Math.min(3600e3, Math.max(10e3, err.retryMs));
+  if(err.code === 'paidonly' && !isPaidOnly(model)){
+    modelCaps[model] = Object.assign({}, modelCaps[model], { paidOnly:true });
+    saveModelCache();
+  }
   modelHealth[model] = Date.now() + ms;
   saveModelHealth();
   // модели больше нет — список устарел, обновляем его в фоне
@@ -8208,35 +8515,51 @@ function noteModelFail(model, err){
 function noteModelOk(model){
   workingModel = model;
   if(modelHealth[model]){ delete modelHealth[model]; saveModelHealth(); }
+  // ответила модель с пометкой «только платно» — значит, биллинг включили
+  if(isPaidOnly(model)){ delete modelCaps[model].paidOnly; saveModelCache(); }
+  // только для подписи «отвечает …» — в порядок попыток больше не влияет
   try{ localStorage.setItem('worddeck_model_last', model); }catch(e){}
 }
 
+// после проверки ключа пометки paidOnly снимаем: вдруг включили биллинг
+function resetPaidOnly(){
+  let changed = false;
+  Object.keys(modelCaps).forEach(m=>{
+    if(modelCaps[m] && modelCaps[m].paidOnly){
+      delete modelCaps[m].paidOnly; changed = true;
+      if(modelHealth[m]) delete modelHealth[m];
+    }
+  });
+  if(changed){ saveModelCache(); saveModelHealth(); }
+}
+
 /*
-   Порядок попыток: выбор человека, потом последняя удачная модель, потом
-   общий список. Модели в кулдауне пропускаются; если в кулдауне все —
-   одна попытка лучшей из них, лучше так, чем отказать без запроса.
-   Выбор человека сильнее автоподбора: если выбранная модель на паузе,
-   временно отвечает другая, и человек об этом узнаёт одним тостом.
+   Порядок попыток: выбор человека, потом автоподбор по классам (flash →
+   flash-latest → pro → lite → gemma). Последняя удачная модель порядок
+   больше не меняет — иначе однажды ответившая lite «прилипала». Модели
+   класса 9 и помеченные paidOnly в автоподборе не участвуют. Модели
+   в кулдауне пропускаются; если в кулдауне все — одна попытка лучшей,
+   лучше так, чем отказать без запроса.
 */
 let fallbackToastFor = '';
+function fallbackToast(){
+  const mark = userModel + ':' + (modelHealth[userModel] || 0);
+  if(fallbackToastFor === mark) return;
+  fallbackToastFor = mark;
+  toast(t('modelFallback', { model:userModel }), 'bad');
+}
+let liteToastShown = false;
 function modelOrder(){
   const list = [];
   const add = m=>{ if(m && list.indexOf(m) < 0 && candidates.indexOf(m) >= 0) list.push(m); };
   add(userModel);
-  let last = '';
-  try{ last = localStorage.getItem('worddeck_model_last') || ''; }catch(e){}
-  add(last);
-  candidates.forEach(add);
+  add(leadModel());
+  candidates.filter(m => modelTier(m) <= AUTO_MAX_TIER && !isPaidOnly(m)).forEach(add);
   const healthy = list.filter(m => !inCooldown(m));
-  if(userModel && list[0] === userModel && inCooldown(userModel) && healthy.length){
-    const mark = userModel + ':' + modelHealth[userModel];
-    if(fallbackToastFor !== mark){
-      fallbackToastFor = mark;
-      toast(t('modelFallback', { model:userModel }), 'bad');
-    }
-  }
+  if(userModel && list[0] === userModel && inCooldown(userModel) && healthy.length) fallbackToast();
   return healthy.length ? healthy : list.slice(0, 1);
 }
+const aiSleep = ms => new Promise(r => setTimeout(r, ms));
 
 /*
    Что уходит в модель из прошлой переписки.
@@ -8308,24 +8631,94 @@ async function aiRun(opts){
 
   const order = modelOrder();
   if(!order.length) throw aiError('nomodel');
-  let lastErr = null;
-  for(const model of order.slice(0, AI_MAX_TRIES)){
-    const call = { key, model, contents, system: o.system || '', gc, onChunk: o.onChunk };
-    try{
-      const text = o.onChunk ? await prov.stream(call) : await prov.generate(call);
-      if(!String(text || '').trim()) throw aiError('empty');
-      noteModelOk(model);
-      return text;
-    }catch(e){
-      const err = (e && e.code) ? e
-        : (isNetworkError(e) ? aiError('network', 0, e.message) : aiError('http', 0, e && e.message));
-      lastErr = err;
-      dlog('ai:', model, err.code, err.status || '', err.detail || '');
-      noteModelFail(model, err);
-      // другая модель тут не поможет: ключ тот же, сеть та же, текст тот же
-      if(err.code === 'key' || err.code === 'network' || err.code === 'blocked'
-         || err.code === 'timeout' || err.code === 'region') break;
+  let lastErr = null, busySeen = false, fetchFails = 0, triedMine = false;
+  /*
+     Lite/gemma — последняя страховка сверх лимита: моделей flash у ключа
+     бывает пять-шесть, и если все заняты, без этого человек получил бы
+     ошибку, хотя облегчённая модель свободна.
+  */
+  const tryList = order.slice(0, AI_MAX_TRIES);
+  const spareTier = m => { const x = modelTier(m); return x === 3 || x === 4; };
+  if(!tryList.some(spareTier)){
+    const spare = order.find(m => spareTier(m) && tryList.indexOf(m) < 0);
+    if(spare) tryList.push(spare);
+  }
+  for(const model of tryList){
+    /*
+       Повторы той же модели. Выбранная вручную — до трёх попыток с паузами
+       1.5 и 3 с: человек хочет учиться именно на ней. Остальные — один
+       повтор через 1.2 с: 503 «high demand» со второго раза обычно проходит.
+       Повтор только пока в чат ничего не пришло — иначе текст задвоится.
+       Всё это время в чате висит обычное «печатает…».
+    */
+    const mine = !!userModel && model === userModel;
+    if(mine) triedMine = true;
+    // основная модель «Авто»: повторы, пока не истекли LEAD_WAIT_MS
+    const lead = !userModel && model === leadModel();
+    const deadline = lead ? Date.now() + LEAD_WAIT_MS : 0;
+    const tries = mine ? 1 + USER_RETRY_MS.length : lead ? 99 : 2;
+    let err = null;
+    for(let a = 0; a < tries; a++){
+      if(a > 0){
+        const pause = mine ? USER_RETRY_MS[a - 1] : lead ? USER_RETRY_MS[Math.min(a - 1, USER_RETRY_MS.length - 1)] : BUSY_RETRY_MS;
+        if(lead && Date.now() + pause >= deadline - 500) break;   // на новую попытку окна уже не хватит
+        await aiSleep(pause);
+        dlog('ai: повтор', model, '#' + (a + 1));
+      }
+      let got = false, slow = false, timer = null, ctl = null;
+      if(lead){
+        ctl = new AbortController();
+        timer = setTimeout(()=>{ if(!got){ slow = true; try{ ctl.abort(); }catch(e){} } }, Math.max(0, deadline - Date.now()));
+      }
+      const onChunk = o.onChunk ? (s => { got = true; clearTimeout(timer); o.onChunk(s); }) : null;
+      const call = { key, model, contents, system: o.system || '', gc, onChunk, signal: ctl ? ctl.signal : null };
+      try{
+        const text = o.onChunk ? await prov.stream(call) : await prov.generate(call);
+        if(!String(text || '').trim()) throw aiError('empty');
+        noteModelOk(model);
+        if(triedMine && !mine) fallbackToast();
+        // основные модели заняты — отвечает облегчённая; говорим один раз за запуск
+        if(busySeen && modelTier(model) >= 3 && !liteToastShown){
+          liteToastShown = true;
+          toast(t('modelLiteFallback'), 'bad');
+        }
+        return text;
+      }catch(e){
+        err = (e && e.code) ? e
+          : (isNetworkError(e) ? aiError('network', 0, e.message) : aiError('http', 0, e && e.message));
+        /*
+           «Failed to fetch» при живой сети — чаще всего 503 перегруженной
+           модели без CORS-заголовков: браузер прячет статус. Это «занята»,
+           а не «нет интернета», и перебор моделей продолжается.
+        */
+        if(err.code === 'network' && navigator.onLine !== false){
+          const was = err;
+          err = aiError('busy', 0, was.detail);
+          err.fetchFail = true;
+        }
+        // основная модель не успела за LEAD_WAIT_MS — дальше отвечает flash
+        if(slow){ err = aiError('slow', 0, LEAD_WAIT_MS + ' ms'); dlog('ai:', model, 'не успела, переходим дальше'); break; }
+        dlog('ai:', model, err.code, err.status || '', err.detail || '');
+        if(err.code !== 'busy' || got) break;
+      }finally{ clearTimeout(timer); }
     }
+    lastErr = err;
+    if(err.code === 'busy') busySeen = true;
+    // «Failed to fetch» на двух разных моделях подряд — похоже, всё-таки сеть
+    fetchFails = err.fetchFail ? fetchFails + 1 : 0;
+    if(fetchFails >= 2){ lastErr = aiError('network', 0, err.detail); break; }
+    if(lead){
+      // занятость и медленный ответ основной модели — не повод для паузы и не повод сдаваться
+      if(err.code !== 'busy' && err.code !== 'slow') noteModelFail(model, err);
+      // timeout здесь — обрыв уже начатого ответа (до первого куска срабатывает «slow»):
+      // другая модель задвоила бы текст в чате
+      if(err.code === 'key' || err.code === 'blocked' || err.code === 'region' || err.code === 'timeout') break;
+      continue;
+    }
+    noteModelFail(model, err);
+    // другая модель тут не поможет: ключ тот же, сеть та же, текст тот же
+    if(err.code === 'key' || err.code === 'network' || err.code === 'blocked'
+       || err.code === 'timeout' || err.code === 'region') break;
   }
   throw lastErr || aiError('nomodel');
 }
@@ -8349,6 +8742,7 @@ async function checkKey(){
   st.textContent = t('keyStatusChecking'); st.className = 'dim';
   try{
     candidates = await listModels(key);
+    resetPaidOnly();
     workingModel = pickModel();
     saveKeyLocally(key);
     // ключ заработал — старые паузы моделей (например, от прошлых сбоев
@@ -8372,6 +8766,7 @@ async function recheckKey(){
   st.textContent = t('keyStatusChecking'); st.className = 'dim';
   try{
     candidates = await listModels(key);
+    resetPaidOnly();
     workingModel = pickModel();
     saveKeyLocally(key);
     if($('apikey')) $('apikey').value = key;
@@ -10178,7 +10573,7 @@ function parseTrainerBlocks(text){
    при закрытой пятой, а тренер не поймёт, откуда продолжать. Следующая
    тема становится текущей, всё после неё — закрытым.
 */
-async function markTopicsPassed(uptoIdx, mastery){
+async function markTopicsPassed(uptoIdx, mastery, opts){
   if(!syllabus.length) return null;
   const upto = Math.max(0, Math.min(syllabus.length - 1, parseInt(uptoIdx, 10)));
   if(!isFinite(upto)) return null;
@@ -10194,7 +10589,7 @@ async function markTopicsPassed(uptoIdx, mastery){
       ops.push(sbTry(sb.from('syllabus').update(patch).eq('id', node.id)));
   });
   await Promise.all(ops);
-  await recordPassedLessons(closed, m);
+  await recordPassedLessons(closed, m, opts);
   await loadPathData();
   await loadCounts();
   renderPath(); renderHome(); renderProfile();
@@ -10211,17 +10606,24 @@ async function markTopicsPassed(uptoIdx, mastery){
    с kind='skip' — в счётчик она идёт наравне с обычным уроком, а по kind
    при желании видно, чем она была.
 */
-async function recordPassedLessons(nodes, mastery){
+/*
+   opts { kind, summary, errors } — урок школы пишется с kind:'school', итогом
+   и метками ошибок теста: так он идёт в счётчик уроков, серию и «Слабые места».
+   Без opts — как раньше (kind:'skip').
+*/
+async function recordPassedLessons(nodes, mastery, opts){
   if(!nodes || !nodes.length || !session) return;
+  const o = opts || {};
+  const m0 = parseInt(mastery, 10);
   const rows = nodes.map(n=>({
     user_id: session.user.id,
     target_lang: settings.target_lang,
     level: settings.level,
-    kind: 'skip',
+    kind: o.kind || 'skip',
     topic_idx: n.idx,
-    mastery: Math.max(0, Math.min(100, parseInt(mastery, 10) || 80)),
-    errors: [],
-    summary: 'Marked as already known: ' + n.title
+    mastery: Math.max(0, Math.min(100, isFinite(m0) ? m0 : 80)),
+    errors: Array.isArray(o.errors) ? o.errors.slice(0, 12) : [],
+    summary: o.summary || ('Marked as already known: ' + n.title)
   }));
   await sbTry(sb.from('lesson_history').insert(rows));
 }
@@ -10386,6 +10788,81 @@ function goalsPrompt(){
     + 'study → academic reading, writing and lectures. ';
 }
 
+/*
+   Школьная программа A1 (английский). Уровень A1 пути — это 18 уроков
+   библиотеки data/lessons-en.js, а не темы, придуманные моделью: модель
+   охотно ставила «A2» темы вроде «Любимые жанры кино», тренер закрывал их
+   за урок, и человек с реальным A1 через неделю оказывался «на B1».
+*/
+function schoolTopics(){
+  return lessonLib().filter(l => l.level === 'A1').map(l => ({ from:null, level:'A1', title:l.title, goal:l.goal || '' }));
+}
+function hasSchoolA1(){
+  const lib = lessonLib();
+  return syllabus.some(n => n.level === 'A1' && lib.some(l => l.title === n.title));
+}
+function schoolOfferKey(){ return 'worddeck_school_offer_' + (session ? session.user.id : 'anon'); }
+function schoolOfferVisible(){
+  if(!lessonLib().length || !syllabus.length || hasSchoolA1()) return false;
+  try{ return localStorage.getItem(schoolOfferKey()) !== 'no'; }catch(e){ return true; }
+}
+function renderSchoolOffer(){
+  const box = $('pathSchool');
+  if(!box) return;
+  const on = schoolOfferVisible();
+  box.classList.toggle('hidden', !on);
+  if(!on) return;
+  box.innerHTML = '<div class="eyebrow">' + esc(t('schoolEyebrow')) + '</div>'
+    + '<p class="sub" style="margin:8px 0 0;color:var(--ink)"></p>';
+  box.querySelector('p').textContent = t('schoolOfferText');
+  const row = document.createElement('div');
+  row.className = 'row2';
+  row.style.marginTop = '12px';
+  const no = document.createElement('button');
+  no.className = 'btnGhost'; no.textContent = t('schoolNotNow');
+  no.onclick = ()=>{ try{ localStorage.setItem(schoolOfferKey(), 'no'); }catch(e){} renderSchoolOffer(); };
+  const go = document.createElement('button');
+  go.className = 'btnGold'; go.textContent = t('schoolStart');
+  go.onclick = openSchoolOfferSheet;
+  row.appendChild(no); row.appendChild(go);
+  box.appendChild(row);
+}
+function openSchoolOfferSheet(){
+  openSheet(t('schoolEyebrow'), box=>{
+    const p = document.createElement('p');
+    p.className = 'sub'; p.style.margin = '0';
+    p.textContent = t('schoolSheetBody');
+    box.appendChild(p);
+    const ok = sheetButton(box, t('schoolStart'), async ()=>{
+      ok.disabled = true;
+      const done = await applySchoolA1();
+      if(done) closeSheet();
+      else ok.disabled = false;
+    }, 'btnGold');
+    sheetButton(box, t('schoolNotNow'), closeSheet, 'btnGhost').style.marginTop = '10px';
+  });
+}
+/*
+   Путь «с A1»: впереди 18 уроков школы, прежние темы A1 уходят (их заменяет
+   программа), остальные остаются после неё и открываются по порядку — путь
+   линейный, поэтому их «пройдено» снимается. История уроков не трогается.
+   Это обычное изменение плана: прежняя версия уходит в архив и её можно
+   вернуть из «Истории плана». Уровень в профиле становится A1.
+*/
+async function applySchoolA1(){
+  const school = schoolTopics();
+  if(!school.length || !syllabus.length) return false;
+  const items = school.map(tp => ({ topic: tp, src: null }))
+    .concat(syllabus.filter(n => n.level !== 'A1').map(n => ({
+      topic: { from:n.idx, level:n.level, title:n.title, goal:n.goal || '' },
+      src: Object.assign({}, n, { status:'locked' })
+    })));
+  const ok = await applyPlanChange({ items }, t('schoolReason'));
+  if(ok && settings.level !== 'A1') await saveSettings({ level:'A1' }, { silent:true });
+  if(ok){ pathCarReset = true; renderPath(); renderHome(); }
+  return !!ok;
+}
+
 async function generateSyllabus(){
   // план создаётся один раз; пересборка существующего — только applyPlanChange()
   if(syllabus.length) return;
@@ -10398,18 +10875,28 @@ async function generateSyllabus(){
     const target = langByCode(settings.target_lang).name;
     const native = langByCode(settings.native_lang).name;
     const upto = settings.target_level || 'C1';
+    // английский с A1: уровень A1 — школьная программа, модель строит путь с A2
+    const school = (settings.level === 'A1') ? schoolTopics() : [];
+    const from = school.length ? 'A2' : settings.level;
+    const count = school.length ? 24 : 40;
     const prompt = 'Build a study path for a ' + native + ' speaker learning ' + target
-      + ', starting at CEFR level ' + settings.level + ' and going up to ' + upto + '. '
+      + ', starting at CEFR level ' + from + ' and going up to ' + upto + '. '
+      + (school.length ? 'The learner has already covered A1: ' + school.map(x => x.title).join('; ') + '. Do not repeat these topics. ' : '')
       + goalsPrompt()
       + 'Interests for examples: ' + interestsText() + '. '
-      + 'Return ONLY a JSON array of 40 objects, ordered from easiest to hardest, no markdown: '
+      + 'Return ONLY a JSON array of ' + count + ' objects, ordered from easiest to hardest, no markdown: '
       + '[{"level":"A1","title":"short topic name","goal":"what the student can do after it"}] '
-      + 'level is one of A1, A2, B1, B2, C1, C2, between ' + settings.level + ' and ' + upto + '. '
+      + 'level is one of A1, A2, B1, B2, C1, C2, between ' + from + ' and ' + upto + '. '
       + 'title and goal must be written in ' + native + '. title 2-5 words, goal one short sentence. '
       + 'Each topic must be a concrete grammar point or communicative skill, not a vague theme.';
-    const text = await aiRun({ prompt, json:true });
-    const arr = cleanTopics(parseJsonArray(text));
-    if(!arr.length) throw aiError('badjson');
+    let arr = [];
+    if(school.length && upto === 'A1') arr = school;          // цель — сам A1: модель не нужна
+    else{
+      const text = await aiRun({ prompt, json:true });
+      arr = cleanTopics(parseJsonArray(text));
+      if(!arr.length) throw aiError('badjson');
+      if(school.length) arr = school.concat(arr.filter(x => x.level !== 'A1'));
+    }
 
     /*
        Пока шёл запрос, путь мог появиться с другого устройства. Удалять
@@ -10969,6 +11456,7 @@ function renderPath(){
   $('btnGenPath').classList.toggle('hidden', has);
   // без миграции 06 версий плана нет — менять его нечем
   $('planActions').classList.toggle('hidden', !has || !dbCaps.plans);
+  renderSchoolOffer();
   if(!has){ $('pathTrack').innerHTML = ''; return; }
 
   const levels = pathLevelsView();
@@ -11085,14 +11573,14 @@ function pathStep(dir){ pathGo(pathView.i + dir); }
 function pathCtaAction(){
   const c = pathCards[pathView.i];
   if(!c || c.state === 'locked') return;
-  if(c.state === 'done'){ startTopic(c.idx, true); return; }
+  // «Продолжить» и «Повторить» открывают урок школы; Тренер — в шторке темы
+  if(c.state === 'done'){ openSchoolLesson(c.idx, true); return; }
   pathNowAction();
 }
 function pathNowAction(){
   const cur = currentTopic();
   if(!cur) return;
-  if(lessonState && lessonState.idx === cur.idx){ resumeLesson(); return; }
-  startTopic(cur.idx);
+  openSchoolLesson(cur.idx);
 }
 
 /*
@@ -11194,7 +11682,9 @@ function openTopicSheet(idx){
       + (node.goal ? ' · ' + node.goal : '');
     box.appendChild(info);
 
-    sheetButton(box, t('pathLesson'), ()=>{ closeSheet(); startTopic(idx); });
+    sheetButton(box, t('pathLesson'), ()=>{ closeSheet(); openSchoolLesson(idx, node.status === 'done'); });
+    // старый путь — разобрать тему в чате Тренера; он остаётся как был
+    sheetButton(box, t('lsWithTeacher'), ()=>{ closeSheet(); startTopic(idx, node.status === 'done'); }, 'btnGhost').style.marginTop = '10px';
 
     if(node.status !== 'done'){
       const b = sheetButton(box, t('pathMarkDone'), async ()=>{
@@ -11234,6 +11724,859 @@ function startTopic(idx, review){
       : 'Start a lesson on the topic "' + node.title + '"')
     + (node.goal ? ' (goal: ' + node.goal + ')' : '')
     + '. Begin with Step 1 only, then wait for my answer.', false);
+}
+
+/* =========================================================================
+   Урок школы: теория → тест из 10 вопросов → итог и шпаргалка
+   -------------------------------------------------------------------------
+   «Путь» — это школа, Тренер — репетитор. «Продолжить» на пути открывает
+   этот экран, а Тренер живёт как раньше (шторка темы → «Разобрать с
+   учителем»). Урок берётся из библиотеки data/lessons-en.js; если темы там
+   нет (уровень выше A1 или язык не английский), его один раз составляет
+   Gemini в том же формате и урок кэшируется — при повторе он тот же.
+
+   Тест: вопрос с ошибкой уходит в конец очереди, тест закончен, когда все
+   10 закрыты верно. Звёзды и освоенность — по ответам с первой попытки.
+   ========================================================================= */
+const LESSON_AUDIO_BASE = '';    // папка или URL с записями примеров (<id>-<nn>.mp3); '' — озвучка через speakWord
+const LS_QUIZ = 10;
+const LS_REQUIRED = ['choice', 'fill', 'build', 'fix'];
+let ls = null;                  // состояние открытого урока
+const lsAudioMissing = new Set();
+
+function lsNorm(s){ return String(s || '').toLowerCase().normalize('NFKC').replace(/[\s\p{P}\p{S}]+/gu, ' ').trim(); }
+function lessonLib(){
+  return settings.target_lang === 'en' && Array.isArray(window.LESSONS_EN) ? window.LESSONS_EN : [];
+}
+
+/*
+   Тема пути → урок библиотеки. Сравниваются название и цель темы с match
+   и названием урока; из нескольких совпадений побеждает самое длинное.
+   Только в пределах уровня: библиотека — это A1, и тема «Вопросы о космосе»
+   уровня A2 не должна открыть урок A1 про вопросы.
+*/
+function findLesson(node){
+  const lib = lessonLib();
+  if(!lib.length || !node) return null;
+  const title = lsNorm(node.title);
+  const hay = ' ' + title + ' ' + lsNorm(node.goal) + ' ';
+  let best = null, bestLen = 0;
+  lib.forEach(l=>{
+    if(l.level && node.level && l.level !== node.level) return;
+    if(lsNorm(l.title) === title){ best = l; bestLen = Infinity; return; }
+    [l.title].concat(l.match || []).forEach(m=>{
+      const k = lsNorm(m);
+      if(k.length >= 3 && hay.indexOf(' ' + k + ' ') >= 0 && k.length > bestLen){ best = l; bestLen = k.length; }
+    });
+  });
+  return best;
+}
+
+function genLessonKey(node){
+  return 'worddeck_lesson_' + settings.target_lang + '_' + pathHash(String(node.title || '') + '|' + (node.level || ''));
+}
+function cachedGenLesson(node){
+  try{ const v = JSON.parse(localStorage.getItem(genLessonKey(node)) || 'null'); return v && v.quiz ? v : null; }catch(e){ return null; }
+}
+// есть что открыть без лишних вопросов: готовый урок, кэш или ключ для генерации
+function schoolLessonReady(node){ return !!(findLesson(node) || cachedGenLesson(node) || getKey()); }
+
+/* ---- безопасная разметка: сначала экранируем, потом превращаем в теги ---- */
+function lessonRich(s){
+  let h = esc(String(s == null ? '' : s)).replace(/>/g, '&gt;');
+  const code = [];
+  h = h.replace(/`([^`]+)`/g, (m, c)=>{ code.push(c); return '\u0000' + (code.length - 1) + '\u0000'; });
+  h = h.replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>')
+       .replace(/\*([^*\s][^*]*?)\*/g, '<i>$1</i>')
+       .replace(/__([^_]+?)__/g, '<u>$1</u>')
+       .replace(/==([^=]+?)==/g, '<mark>$1</mark>')
+       .replace(/~~([^~]+?)~~/g, '<s>$1</s>');
+  return h.replace(/\u0000(\d+)\u0000/g, (m, i)=>'<code>' + code[+i] + '</code>');
+}
+// текст примера для озвучки: без разметки, пометок и русских пояснений в скобках
+function lessonSpeakText(s){
+  return String(s || '')
+    .replace(/\([^)]*[А-Яа-яЁё][^)]*\)/g, '')
+    .replace(/~~|==|\*\*|__|`|\*/g, '')
+    .replace(/[✅❌👉💡⚠️]/gu, '')
+    .replace(/\s+/g, ' ').trim();
+}
+function lessonSpeak(item, btn, slow){
+  const text = lessonSpeakText(item.en || item.audioText || '');
+  const tts = ()=>speakWord(text, settings.target_lang, btn, slow ? TTS_SLOW : undefined);
+  // своя запись есть — играем её; нет файла или он не грузится — обычная озвучка
+  if(LESSON_AUDIO_BASE && item.audio && !lsAudioMissing.has(item.audio)){
+    try{
+      const a = new Audio(LESSON_AUDIO_BASE.replace(/\/?$/, '/') + item.audio);
+      a.playbackRate = slow ? TTS_SLOW : 1;
+      let fell = false;
+      const fall = ()=>{ if(fell) return; fell = true; lsAudioMissing.add(item.audio); tts(); };
+      a.onerror = fall;
+      a.play().catch(fall);
+      return;
+    }catch(e){ /* дальше — обычная озвучка */ }
+  }
+  tts();
+}
+function lsSpeakButtons(item){
+  const box = document.createElement('span');
+  box.className = 'bt';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'spkBtn';
+  b.innerHTML = SPK_SVG;
+  b.setAttribute('aria-label', t('ariaSpeak'));
+  b.onclick = e=>{ e.stopPropagation(); lessonSpeak(item, b); };
+  const s = document.createElement('button');
+  s.type = 'button';
+  s.className = 'ls-slow';
+  s.textContent = '0.75×';
+  s.setAttribute('aria-label', t('slowSpeak'));
+  s.onclick = e=>{ e.stopPropagation(); lessonSpeak(item, s, true); };
+  box.appendChild(b); box.appendChild(s);
+  return box;
+}
+
+/* ---- генерация недостающего урока ---- */
+const LS_TAG_HINT = 'word order, to be, do/does, present simple, questions, state verbs, present continuous, tenses, articles, '
+  + 'pronouns, there is/are, prepositions, can, imperative, countable nouns, some/any, much/many, real-life phrases, past simple, '
+  + 'irregular verbs, future, vocabulary, or another short English grammar tag';
+
+function lessonPrompt(node){
+  const target = langByCode(settings.target_lang).name;
+  const native = langByCode(settings.native_lang).name;
+  return [
+    'You write one lesson of a language course for a ' + native + ' speaker learning ' + target + '.',
+    'Topic: "' + node.title + '". Goal: "' + (node.goal || '') + '". CEFR level: ' + (node.level || settings.level) + '.',
+    'Everything the student reads as explanation (theory, prompts, explanations, summary, translations) is in ' + native
+      + '. Example sentences, options and answers that are ' + target + ' material stay in ' + target + '.',
+    'Use only grammar and vocabulary of this level or below. Interests for examples: ' + interestsText() + '.',
+    '',
+    'Return ONLY a JSON object, no markdown:',
+    '{"theory":[...], "quiz":[...], "summary":{"text":"2-3 sentences with the main point","example":{"en":"one ' + target + ' sentence","ru":"its translation into ' + native + '"}}}',
+    '',
+    'theory — a thorough article of 12-30 blocks, not two lines: rule, mechanics, all details, many examples, traps. Block types:',
+    ' {"type":"h","text":"subheading"}',
+    ' {"type":"p","text":"paragraph; markup: **bold**, *italic*, __underline__, ==highlight==, `formula`; emoji are welcome"}',
+    ' {"type":"formula","rows":[{"sign":"+","parts":["He/She/It","V+s"]}]}   sign is "+", "–" or "?"',
+    ' {"type":"table","head":["…","…"],"rows":[["…","…"]]}',
+    ' {"type":"examples","items":[{"en":"' + target + ' sentence","ru":"translation into ' + native + '","note":"optional"}]}',
+    ' {"type":"trap","items":[{"bad":"typical wrong sentence","good":"correct sentence","why":"short reason"}]}',
+    ' {"type":"tip","emoji":"💡","text":"memory hint"}',
+    ' {"type":"check","prompt":"mini question","options":["…","…","…"],"answer":0,"why":"short reason"}',
+    'Must contain several "h", at least one "formula" or "table", several "examples", one "trap" with 4+ items, and 1-2 "check" in the middle.',
+    '',
+    'quiz — exactly 14 questions: at least 2 each of choice, fill, build, fix, plus at least 1 type and 1 listen:',
+    ' {"type":"choice","prompt":"question","options":["…","…","…","…"],"answer":1,"explain":"why"}',
+    ' {"type":"fill","prompt":"instruction","text":"sentence with ___ for the gap","options":["…","…","…","…"],"answer":0,"explain":"why"}',
+    ' {"type":"build","prompt":"Build: «native sentence»","tiles":["chunk","chunk","…","extra","extra"],"extra":2,"answer":"full ' + target + ' sentence","explain":"why"}',
+    '   tiles = the answer split into chunks IN THE RIGHT ORDER, then `extra` wrong chunks at the end',
+    ' {"type":"fix","prompt":"Find the mistake","text":"' + target + ' sentence with exactly one wrong word","answer":2,"fixed":"corrected sentence","explain":"why"}',
+    '   answer = 0-based index of the wrong word when the text is split by spaces',
+    ' {"type":"type","prompt":"Translate: «native sentence»","answer":"' + target + ' sentence","accept":["other correct variants"],"explain":"why"}',
+    ' {"type":"listen","prompt":"What did you hear?","audio":"' + target + ' sentence","options":["…","…","…","…"],"answer":0,"explain":"why"}',
+    'Every question has "tag": ' + LS_TAG_HINT + '.',
+    'Exactly one correct answer per question; wrong options are typical mistakes of ' + native + ' speakers; explain is under 200 characters and says WHY.'
+  ].join('\n');
+}
+
+// облегчённая проверка ответа модели: те же правила, что у валидатора библиотеки
+function cleanGenLesson(obj, node){
+  const s = v => String(v == null ? '' : v).trim();
+  const arr = v => Array.isArray(v) ? v : [];
+  const id = 'gen-' + pathHash(node.title + '|' + node.level);
+  const theory = arr(obj && obj.theory).map(b=>{
+    if(!b || !b.type) return null;
+    switch(b.type){
+      case 'h': case 'p': return s(b.text) ? { type:b.type, text:s(b.text) } : null;
+      case 'tip': return s(b.text) ? { type:'tip', emoji:s(b.emoji) || '💡', text:s(b.text) } : null;
+      case 'formula': {
+        const rows = arr(b.rows).map(r => ({ sign: ['+','–','?','-'].indexOf(s(r && r.sign)) >= 0 ? s(r.sign).replace('-', '–') : '', parts: arr(r && r.parts).map(s).filter(Boolean) })).filter(r => r.parts.length);
+        return rows.length ? { type:'formula', rows } : null;
+      }
+      case 'table': {
+        const rows = arr(b.rows).map(r => arr(r).map(s)).filter(r => r.length);
+        return rows.length ? { type:'table', head: arr(b.head).length ? arr(b.head).map(s) : null, rows } : null;
+      }
+      case 'examples': {
+        const items = arr(b.items).map(i => i && s(i.en) ? { en:s(i.en), ru:s(i.ru), note:s(i.note) } : null).filter(Boolean);
+        return items.length ? { type:'examples', items } : null;
+      }
+      case 'trap': {
+        const items = arr(b.items).map(i => i && s(i.bad) && s(i.good) ? { bad:s(i.bad), good:s(i.good), why:s(i.why) } : null).filter(Boolean);
+        return items.length ? { type:'trap', items } : null;
+      }
+      case 'check': {
+        const options = arr(b.options).map(s).filter(Boolean), a = parseInt(b.answer, 10);
+        return s(b.prompt) && options.length >= 2 && a >= 0 && a < options.length ? { type:'check', prompt:s(b.prompt), options, answer:a, why:s(b.why) } : null;
+      }
+      default: return null;
+    }
+  }).filter(Boolean);
+
+  const quiz = arr(obj && obj.quiz).map((q, k)=>{
+    if(!q || LS_QTYPES.indexOf(q.type) < 0) return null;
+    const out = { id: id + '-q' + (k + 1), type:q.type, tag: s(q.tag).slice(0, 30).toLowerCase() || node.title.slice(0, 30),
+                  prompt: s(q.prompt), explain: s(q.explain).slice(0, 260) };
+    if(['choice','fill','listen'].indexOf(q.type) >= 0){
+      out.options = arr(q.options).map(s).filter(Boolean);
+      out.answer = parseInt(q.answer, 10);
+      if(out.options.length < 2 || !(out.answer >= 0 && out.answer < out.options.length)) return null;
+      if(new Set(out.options.map(lsNorm)).size !== out.options.length) return null;
+      if(q.type === 'fill'){ out.text = s(q.text); if(out.text.indexOf('___') < 0) return null; }
+      if(q.type === 'listen'){ out.audio = s(q.audio); if(!out.audio) return null; }
+    }else if(q.type === 'build'){
+      out.answer = s(q.answer);
+      if(!out.answer) return null;
+      let tiles = arr(q.tiles).map(s).filter(Boolean), extra = Math.max(0, parseInt(q.extra, 10) || 0);
+      // модель путает порядок плиток — тогда собираем их из ответа сами
+      if(normAnswer(tiles.slice(0, tiles.length - extra).join(' ')) !== normAnswer(out.answer)){
+        const words = out.answer.replace(/[.,!?]+$/, '').split(/\s+/);
+        const extras = tiles.filter(x => words.map(lsNorm).indexOf(lsNorm(x)) < 0).slice(0, 2);
+        tiles = words.concat(extras); extra = extras.length;
+      }
+      out.tiles = tiles; out.extra = extra;
+    }else if(q.type === 'fix'){
+      out.text = s(q.text); out.answer = parseInt(q.answer, 10); out.fixed = s(q.fixed);
+      if(!out.text || !out.fixed || !(out.answer >= 0 && out.answer < out.text.split(/\s+/).length)) return null;
+    }else if(q.type === 'type'){
+      out.answer = s(q.answer); out.accept = arr(q.accept).map(s).filter(Boolean);
+      if(!out.answer) return null;
+    }
+    if(!out.prompt) out.prompt = t(LS_TYPE_KEY[q.type]);
+    return out;
+  }).filter(Boolean);
+
+  const sum = obj && obj.summary || {};
+  const ex = sum.example || {};
+  if(theory.length < 5 || quiz.length < LS_QUIZ || !s(sum.text)) throw aiError('badjson');
+  return {
+    id, level: node.level || settings.level, title: node.title, generated: true,
+    theory, quiz,
+    summary: { text: s(sum.text), example: { en: s(ex.en), ru: s(ex.ru) } }
+  };
+}
+
+async function generateLesson(node){
+  let last = null;
+  for(let a = 0; a < 2; a++){        // кривой ответ — ещё одна попытка, потом ошибка
+    try{
+      const text = await aiRun({ prompt: lessonPrompt(node), json:true });
+      const lesson = cleanGenLesson(parseJsonObject(text), node);
+      try{ localStorage.setItem(genLessonKey(node), JSON.stringify(lesson)); }catch(e){}
+      return lesson;
+    }catch(e){
+      last = e;
+      dlog('generateLesson:', e);
+      if(e && ['key','network','region','quota','paidonly'].indexOf(e.code) >= 0) break;
+    }
+  }
+  throw last || aiError('badjson');
+}
+
+/* ---- вход ---- */
+function lsPart(name){
+  ['lsLoading','lsTheory','lsQuiz','lsDone'].forEach(id => $(id).classList.toggle('hidden', id !== name));
+  $('lsFoot').classList.toggle('hidden', name !== 'lsTheory' && name !== 'lsQuiz');
+}
+
+async function openSchoolLesson(idx, review){
+  const node = syllabus.find(x => x.idx === idx);
+  if(!node) return false;
+  const from = currentScreen === 's-lesson' ? (ls && ls.from) : (currentTab || 'path');
+  let lesson = findLesson(node) || cachedGenLesson(node);
+  if(!lesson){
+    if(!getKey()){ toast(t('lsNeedKey'), 'bad'); return false; }
+    ls = { from, loading:true };
+    show('s-lesson');
+    $('lsBars').innerHTML = ''; $('lsStage').textContent = '';
+    $('lsLoadingTxt').textContent = t('lsPreparing');
+    lsPart('lsLoading');
+    try{ lesson = await generateLesson(node); }
+    catch(e){
+      toast(t('lsGenFail') + ' — ' + t(friendlyError(e)), 'bad');
+      ls = null;
+      switchTab(from || 'path');
+      return false;
+    }
+    if(!ls || currentScreen !== 's-lesson') return false;    // пока готовили, человек ушёл
+  }
+  ls = { lesson, idx: node.idx, node, review: !!review || node.status === 'done', from,
+         stage:'theory', queue:[], first:{}, solved:0, total:0, xp:0, errors:new Set() };
+  if(!lessonState || lessonState.idx !== node.idx || lessonState.kind !== 'school') startLessonState(node.title, node.idx, 'school');
+  show('s-lesson');
+  lsRenderTheory();
+  return true;
+}
+
+function lsBars(){
+  const bars = $('lsBars'); bars.innerHTML = '';
+  const n = 2 + (ls.total || LS_QUIZ);
+  const on = ls.stage === 'theory' ? 1 : ls.stage === 'quiz' ? 1 + ls.solved : n;
+  for(let i = 0; i < n; i++){ const b = document.createElement('i'); if(i < on) b.className = 'on'; bars.appendChild(b); }
+}
+function lsTrack(step){
+  if(!lessonState || lessonState.kind !== 'school') return;
+  lessonState.replies = step; lessonState.date = todayISO(); saveLessonState();
+}
+
+/* ---- этап 1: теория ---- */
+function lsReadKey(){ return 'worddeck_ls_read_' + ls.lesson.id; }
+function lsPosKey(){ return 'worddeck_ls_pos_' + ls.lesson.id; }
+
+function lsRenderTheory(){
+  ls.stage = 'theory';
+  lsBars();
+  $('lsStage').textContent = t('lsTheory');
+  lsTrack(1);
+  const box = $('lsTheoryBody');
+  box.innerHTML = '';
+  const eb = document.createElement('div');
+  eb.className = 'eyebrow';
+  eb.textContent = (ls.node.level || '') + ' · ' + t('pathTopicNo', { n: ls.node.idx + 1, total: syllabus.length });
+  box.appendChild(eb);
+  const h = document.createElement('h1');
+  h.className = 'lsTitle';
+  h.textContent = ls.lesson.title || ls.node.title;
+  box.appendChild(h);
+  if(ls.node.goal){
+    const g = document.createElement('p');
+    g.className = 'sub';
+    g.style.margin = '0 0 8px';
+    g.textContent = ls.node.goal;
+    box.appendChild(g);
+  }
+  (ls.lesson.theory || []).forEach(b => { const el = lsBlock(b); if(el) box.appendChild(el); });
+
+  lsPart('lsTheory');
+  const sc = $('lsTheory');
+  let read = false;
+  try{ read = localStorage.getItem(lsReadKey()) === '1'; }catch(e){}
+  const a = $('lsActions'); a.innerHTML = '';
+  $('lsFb').className = 'fb'; $('lsFb').textContent = '';
+  const go = document.createElement('button');
+  go.className = 'btnGold';
+  go.textContent = t('lsToQuiz');
+  go.onclick = ()=>{ if(!go.disabled) lsStartQuiz(); };
+  a.appendChild(go);
+  const hint = $('lsFb');
+  const paint = ()=>{
+    go.disabled = !read;
+    hint.textContent = read ? '' : t('lsToQuizHint');
+    hint.className = read ? 'fb' : 'fb hint dim';
+    hint.style.display = read ? '' : 'block';
+  };
+  const atEnd = ()=> sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 48;
+  sc.onscroll = ()=>{
+    if(!read && atEnd()){ read = true; try{ localStorage.setItem(lsReadKey(), '1'); }catch(e){} paint(); }
+  };
+  paint();
+  // вернулись к недочитанной теории — на то же место
+  let pos = 0;
+  try{ pos = parseInt(localStorage.getItem(lsPosKey()) || '0', 10) || 0; }catch(e){}
+  sc.scrollTop = pos;
+  requestAnimationFrame(()=>{ if(!read && atEnd() && sc.scrollHeight <= sc.clientHeight + 48) sc.onscroll(); });
+}
+
+function lsBlock(b){
+  const el = document.createElement('div');
+  switch(b.type){
+    case 'h': {
+      const h = document.createElement('h2');
+      h.className = 'ls-h' + (b.sub ? ' sub' : '');
+      h.innerHTML = lessonRich(b.text);
+      return h;
+    }
+    case 'p': {
+      const p = document.createElement('p');
+      p.className = 'ls-p';
+      p.innerHTML = lessonRich(b.text);
+      return p;
+    }
+    case 'list': {
+      const l = document.createElement(b.ordered ? 'ol' : 'ul');
+      l.className = 'ls-list';
+      (b.items || []).forEach(x => { const li = document.createElement('li'); li.innerHTML = lessonRich(x); l.appendChild(li); });
+      return l;
+    }
+    case 'tip':
+      el.className = 'ls-tip';
+      el.innerHTML = '<span class="e" aria-hidden="true">' + esc(b.emoji || '💡') + '</span><div>' + lessonRich(b.text) + '</div>';
+      return el;
+    case 'formula':
+      el.className = 'ls-formula';
+      (b.rows || []).forEach(r=>{
+        const row = document.createElement('div');
+        row.className = 'row';
+        if(r.sign) row.innerHTML = '<span class="sg">' + esc(r.sign) + '</span>';
+        (r.parts || []).forEach((p, k)=>{
+          if(k) row.insertAdjacentHTML('beforeend', '<span class="j" aria-hidden="true">' + (r.joiner === '→' ? '→' : '+') + '</span>');
+          row.insertAdjacentHTML('beforeend', '<span class="ch">' + lessonRich(p) + '</span>');
+        });
+        el.appendChild(row);
+      });
+      return el;
+    case 'table': {
+      el.className = 'ls-table';
+      let h = '<table>';
+      if(b.head) h += '<thead><tr>' + b.head.map(c => '<th>' + lessonRich(c) + '</th>').join('') + '</tr></thead>';
+      h += '<tbody>' + (b.rows || []).map(r => '<tr>' + r.map(c => '<td>' + lessonRich(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      el.innerHTML = h;
+      return el;
+    }
+    case 'examples':
+      el.className = 'ls-ex';
+      (b.items || []).forEach(it=>{
+        const row = document.createElement('div');
+        row.className = 'it' + (it.bad ? ' bad' : it.good ? ' good' : '');
+        const tx = document.createElement('div');
+        tx.className = 'tx';
+        tx.innerHTML = '<span class="en" lang="' + esc(settings.target_lang || 'en') + '">' + (it.bad ? '❌ ' : it.good ? '✅ ' : '') + lessonRich(it.en) + '</span>'
+          + (it.ru ? '<span class="ru">' + lessonRich(it.ru) + '</span>' : '')
+          + (it.note ? '<span class="nt">' + lessonRich(it.note) + '</span>' : '');
+        row.appendChild(tx);
+        if(!it.bad && lessonSpeakText(it.en)) row.appendChild(lsSpeakButtons(it));
+        el.appendChild(row);
+      });
+      return el;
+    case 'trap':
+      el.className = 'ls-trap';
+      (b.items || []).forEach(it=>{
+        const row = document.createElement('div');
+        row.className = 'it';
+        row.innerHTML = '<div class="bd"><span>❌ ' + lessonRich(it.bad) + '</span></div><div class="gd"><span>✅ ' + lessonRich(it.good) + '</span></div>'
+          + (it.why ? '<div class="wy">' + lessonRich(String(it.why).charAt(0).toUpperCase() + String(it.why).slice(1)) + '</div>' : '');
+        row.querySelector('.gd').appendChild(lsSpeakButtons({ en: it.good }));
+        el.appendChild(row);
+      });
+      return el;
+    case 'compare':
+      el.className = 'ls-compare';
+      [b.left, b.right].forEach(c=>{
+        const d = document.createElement('div');
+        d.innerHTML = '<b>' + lessonRich(c && c.title) + '</b><ul class="ls-list" style="margin:6px 0 0">'
+          + ((c && c.items) || []).map(x => '<li>' + lessonRich(x) + '</li>').join('') + '</ul>';
+        el.appendChild(d);
+      });
+      return el;
+    case 'check': {
+      el.className = 'ls-check';
+      el.innerHTML = '<div class="eyebrow">' + esc(t('lsCheckTitle')) + '</div><div class="q">' + lessonRich(b.prompt) + '</div>';
+      const grid = document.createElement('div');
+      grid.className = 'optGrid one';
+      const why = document.createElement('div');
+      why.className = 'fb why';
+      why.setAttribute('aria-live', 'polite');
+      let done = false;
+      (b.options || []).forEach((o, k)=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'optionBtn';
+        btn.innerHTML = '<span>' + lessonRich(o) + '</span>';
+        btn.onclick = ()=>{
+          if(done) return;
+          done = true;
+          const ok = k === b.answer;
+          btn.classList.add(ok ? 'right' : 'wrong');
+          if(!ok && grid.children[b.answer]) grid.children[b.answer].classList.add('right');
+          why.className = 'fb why ' + (ok ? 'ok' : 'bad');
+          why.innerHTML = lessonRich((ok ? t('gameRight') : t('lsRightIs') + ' ' + b.options[b.answer] + '.') + (b.why ? ' ' + b.why : ''));
+        };
+        grid.appendChild(btn);
+      });
+      el.appendChild(grid);
+      el.appendChild(why);
+      return el;
+    }
+  }
+  return null;
+}
+
+/* ---- этап 2: тест ---- */
+const LS_QTYPES = ['choice', 'fill', 'build', 'fix', 'type', 'listen'];
+const LS_TYPE_KEY = { choice:'lsTypeChoice', fill:'lsTypeFill', build:'lsTypeBuild', fix:'lsTypeFix', type:'lsTypeType', listen:'lsTypeListen' };
+function lsCanListen(){ return !!getKey() || ('speechSynthesis' in window); }
+
+// 10 из пула: обязательно по одному choice, fill, build, fix; «слух» — только если есть озвучка
+function lsPick(pool){
+  const can = lsCanListen();
+  const p = shuffle(pool.filter(q => can || q.type !== 'listen'));
+  const out = [];
+  LS_REQUIRED.forEach(tp=>{ const i = p.findIndex(q => q.type === tp); if(i >= 0) out.push(p.splice(i, 1)[0]); });
+  while(out.length < LS_QUIZ && p.length) out.push(p.shift());
+  return shuffle(out);
+}
+
+/*
+   Сравнение ответа «напиши»: регистр, лишние пробелы, ’ → ', финальная
+   и прочая пунктуация. Сокращения раскрываются: don't = do not, I'll = I will
+   и так далее — иначе «I do not like» засчитывалось бы как ошибка.
+*/
+const LS_CONTRACTIONS = [
+  [/\bcan't\b/g, 'cannot'], [/\bcan not\b/g, 'cannot'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'],
+  [/\bi'm\b/g, 'i am'], [/\b(\w+)n't\b/g, '$1 not'], [/\b(\w+)'ll\b/g, '$1 will'], [/\b(\w+)'re\b/g, '$1 are'],
+  [/\b(\w+)'ve\b/g, '$1 have'], [/\b(it|he|she|that|there|what|where|who|here)'s\b/g, '$1 is']
+];
+function normAnswer(s){
+  let v = String(s || '').toLowerCase().replace(/[‘’ʼ`´]/g, "'")
+    .replace(/[.,!?;:"«»“”()…]/g, ' ').replace(/\s+/g, ' ').trim();
+  LS_CONTRACTIONS.forEach(([re, to]) => { v = v.replace(re, to); });
+  return v.replace(/\s+/g, ' ').trim();
+}
+
+function lsStartQuiz(){
+  ls.stage = 'quiz';
+  ls.queue = lsPick(ls.lesson.quiz || []);
+  ls.total = ls.queue.length;
+  ls.first = {}; ls.solved = 0; ls.xp = 0; ls.errors = new Set();
+  lsPart('lsQuiz');
+  lsRenderQ();
+}
+
+function lsStageText(){ $('lsStage').textContent = t('lsQuizStage', { n: ls.solved, total: ls.total }); }
+
+function lsCard(kindKey, html, speak){
+  const card = document.createElement('div');
+  card.className = 'bigCard';
+  card.style.setProperty('--tint', tintOf(String(ls.queue[0] && ls.queue[0].id)));
+  card.innerHTML = '<span class="kindTag">' + esc(t(kindKey)) + '</span><div class="word" tabindex="-1">' + html + '</div>';
+  if(speak){
+    const row = document.createElement('div');
+    row.className = 'spkRow';
+    const b = speakBtn(speak, settings.target_lang, { big:true });
+    const s = document.createElement('button');
+    s.type = 'button'; s.className = 'slowBtn'; s.textContent = t('slowSpeak');
+    s.onclick = ()=>speakWord(speak, settings.target_lang, s, TTS_SLOW);
+    row.appendChild(b); row.appendChild(s);
+    card.appendChild(row);
+  }
+  return card;
+}
+
+function lsRenderQ(){
+  lsBars(); lsStageText();
+  lsTrack(2 + Math.floor(ls.solved / Math.max(1, ls.total) * 3));
+  const q = ls.queue[0];
+  if(!q){ lsFinish(); return; }
+  const box = $('lsQuizBody'); box.innerHTML = '';
+  const fb = $('lsFb'); fb.className = 'fb'; fb.textContent = ''; fb.style.display = '';
+  const a = $('lsActions'); a.innerHTML = '';
+  ls.answered = false;
+  $('lsQuiz').scrollTop = 0;
+
+  if(q.type === 'choice' || q.type === 'fill' || q.type === 'listen'){
+    let html;
+    // своя подсказка у пропуска — только если она не повторяет подпись типа
+    const own = q.prompt && lsNorm(q.prompt) !== lsNorm(t('lsTypeFill')) && lsNorm(q.prompt) !== lsNorm('Вставь слово');
+    if(q.type === 'fill') html = (own ? '<span class="dim" style="display:block;font-size:13px;margin-bottom:8px">' + lessonRich(q.prompt) + '</span>' : '')
+      + String(q.text).split('___').map(lessonRich).join('<span class="ls-blank" id="lsBlank">___</span>');
+    else html = lessonRich(q.prompt);
+    const card = lsCard(LS_TYPE_KEY[q.type], html, q.type === 'listen' ? q.audio : null);
+    if(q.type === 'fill' || q.type === 'listen') card.querySelector('.word').setAttribute('lang', q.type === 'fill' ? (settings.target_lang || 'en') : '');
+    box.appendChild(card);
+    const grid = document.createElement('div');
+    const long = q.options.some(o => String(o).length > 22);
+    grid.className = 'optGrid' + (long ? ' one' : '');
+    q.options.forEach((o, k)=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'optionBtn';
+      b.dataset.k = k;
+      b.innerHTML = '<span>' + lessonRich(o) + '</span>';
+      b.onclick = ()=>{
+        if(ls.answered) return;
+        const ok = k === q.answer;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if(!ok) grid.children[q.answer].classList.add('right');
+        const blank = $('lsBlank');
+        if(blank) blank.textContent = q.options[ok ? k : q.answer];
+        lsJudge(ok, q.options[q.answer]);
+      };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    if(q.type === 'listen') setTimeout(()=>{ if(ls && ls.queue[0] === q) speakWord(q.audio, settings.target_lang, card.querySelector('.spkBtn')); }, 250);
+  }else if(q.type === 'build'){
+    box.appendChild(lsCard('lsTypeBuild', lessonRich(q.prompt)));
+    const wrap = document.createElement('div');
+    wrap.innerHTML = '<div class="asmLine empty"></div><div class="asmBank"></div>';
+    box.appendChild(wrap);
+    const line = wrap.firstChild, bank = wrap.lastChild;
+    let picked = [], rest = shuffle(q.tiles.map((tok, i) => ({ tok, i })));
+    const paint = ()=>{
+      line.innerHTML = ''; bank.innerHTML = '';
+      line.classList.toggle('empty', !picked.length);
+      picked.forEach((p, k)=>{
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'asmTile in'; b.textContent = p.tok;
+        b.onclick = ()=>{ if(ls.answered) return; picked.splice(k, 1); rest.push(p); paint(); };
+        line.appendChild(b);
+      });
+      rest.forEach((p, k)=>{
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'asmTile'; b.textContent = p.tok;
+        b.onclick = ()=>{ if(ls.answered) return; rest.splice(k, 1); picked.push(p); paint(); };
+        bank.appendChild(b);
+      });
+    };
+    paint();
+    const clear = document.createElement('button');
+    clear.className = 'btnGhost'; clear.textContent = t('gameClear');
+    clear.onclick = ()=>{ if(ls.answered) return; rest = shuffle(rest.concat(picked)); picked = []; paint(); };
+    const check = document.createElement('button');
+    check.className = 'btnGold'; check.textContent = t('gameCheck'); check.dataset.check = '1';
+    check.onclick = ()=>{
+      if(ls.answered || !picked.length) return;
+      const got = normAnswer(picked.map(p => p.tok).join(' '));
+      const ok = [q.answer].concat(q.accept || []).some(v => normAnswer(v) === got);
+      lsJudge(ok, q.answer);
+    };
+    a.appendChild(clear); a.appendChild(check);
+  }else if(q.type === 'fix'){
+    box.appendChild(lsCard('lsTypeFix', lessonRich(q.prompt) + (q.note ? ' <span class="dim">' + esc(q.note) + '</span>' : '')
+      + '<span class="dim" style="display:block;font-size:13px;margin-top:8px">' + esc(t('lsFixTap')) + '</span>'));
+    const words = document.createElement('div');
+    words.className = 'ls-words';
+    words.setAttribute('lang', settings.target_lang || 'en');
+    String(q.text).split(/\s+/).forEach((w, k)=>{
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'asmTile'; b.textContent = w;
+      b.onclick = ()=>{
+        if(ls.answered) return;
+        const ok = k === q.answer;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if(!ok && words.children[q.answer]) words.children[q.answer].classList.add('right');
+        lsJudge(ok, q.fixed);
+      };
+      words.appendChild(b);
+    });
+    box.appendChild(words);
+  }else if(q.type === 'type'){
+    box.appendChild(lsCard('lsTypeType', lessonRich(q.prompt)));
+    const inp = document.createElement('input');
+    inp.className = 'inp';
+    inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('spellcheck', 'false');
+    inp.setAttribute('lang', settings.target_lang || 'en');
+    inp.placeholder = t('lsTypePh');
+    inp.setAttribute('aria-label', t('lsTypePh'));
+    box.appendChild(inp);
+    const check = document.createElement('button');
+    check.className = 'btnGold'; check.textContent = t('gameCheck'); check.dataset.check = '1';
+    check.onclick = ()=>{
+      if(ls.answered || !inp.value.trim()) return;
+      const got = normAnswer(inp.value);
+      const ok = [q.answer].concat(q.accept || []).some(v => normAnswer(v) === got);
+      inp.disabled = true;
+      lsJudge(ok, q.answer);
+    };
+    inp.onkeydown = e=>{ if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); if(ls.answered) lsNext(); else check.click(); } };
+    a.appendChild(check);
+    setTimeout(()=>{ try{ inp.focus({ preventScroll:true }); }catch(e){} }, 60);
+  }
+  // фокус на новом вопросе — для чтения с экрана и клавиатуры
+  if(q.type !== 'type'){ const w = box.querySelector('.word'); if(w) try{ w.focus({ preventScroll:true }); }catch(e){} }
+}
+
+function lsJudge(ok, rightText){
+  const q = ls.queue[0];
+  ls.answered = true;
+  const firstTry = ls.first[q.id] === undefined;
+  if(ok){
+    ls.queue.shift();
+    ls.solved++;
+    if(firstTry) ls.first[q.id] = true;
+    const gain = firstTry ? 2 : 1;
+    ls.xp += gain;
+    addXp(gain);
+  }else{
+    if(firstTry) ls.first[q.id] = false;
+    if(q.tag) ls.errors.add(q.tag);
+    ls.queue.push(ls.queue.shift());        // ошибка — вопрос уходит в конец очереди
+  }
+  const fb = $('lsFb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = '<span><b>' + lessonRich(ok ? t('gameRight') : t('lsRightIs') + ' ' + rightText) + '</b>'
+    + (q.explain ? '<br>' + lessonRich(q.explain) : '') + '</span>';
+  lsBars(); lsStageText();
+  const a = $('lsActions'); a.innerHTML = '';
+  const next = document.createElement('button');
+  next.className = 'btn'; next.textContent = t('lsNext'); next.dataset.next = '1';
+  next.onclick = lsNext;
+  a.appendChild(next);
+  if(q.type !== 'type') try{ next.focus({ preventScroll:true }); }catch(e){}
+}
+function lsNext(){
+  if(!ls || ls.stage !== 'quiz') return;
+  if(!ls.queue.length){ lsFinish(); return; }
+  lsRenderQ();
+}
+
+// клавиатура: 1–4 — варианты, Enter — проверить / дальше
+document.addEventListener('keydown', e=>{
+  if(currentScreen !== 's-lesson' || !ls || ls.stage !== 'quiz') return;
+  if($('sheetWrap') && $('sheetWrap').classList.contains('on')) return;
+  if(e.target && e.target.tagName === 'INPUT') return;
+  if(/^[1-4]$/.test(e.key)){
+    const b = $('lsQuizBody').querySelectorAll('.optionBtn')[+e.key - 1];
+    if(b){ e.preventDefault(); b.click(); }
+  }else if(e.key === 'Enter'){
+    const b = $('lsActions').querySelector('[data-next]') || $('lsActions').querySelector('[data-check]');
+    if(b){ e.preventDefault(); b.click(); }
+  }
+});
+
+/* ---- этап 3: итог ---- */
+function lsStars(right, total){
+  const p = total ? right / total : 0;
+  return p >= 0.9 ? 3 : p >= 0.6 ? 2 : 1;
+}
+
+async function lsFinish(){
+  if(!ls || ls.stage !== 'quiz') return;
+  ls.stage = 'done';
+  const total = ls.total || LS_QUIZ;
+  const right = Object.keys(ls.first).filter(k => ls.first[k] === true).length;
+  const mastery = Math.round(right / total * 100);
+  const stars = lsStars(right, total);
+  const review = ls.review;
+  const bonus = review ? 0 : 10 + (stars === 3 ? 10 : 0);
+  const errors = Array.from(ls.errors);
+  const summary = 'Урок: ' + (ls.lesson.title || ls.node.title) + ' — ' + right + '/' + total;
+  const before = currentTopic();
+  ls.review = true;                           // повтор теста — без бонусов
+
+  lsBars();
+  $('lsStage').textContent = t('lsDoneStage');
+  lsRenderDone(right, total, stars, ls.xp + bonus);
+  endLessonState();
+  try{ achDay('lesson'); achHour(); }catch(e){ console.warn('ach:', e); }
+  if(bonus) addXp(bonus);
+
+  const node = syllabus.find(x => x.idx === ls.idx);
+  if(node && node.status !== 'done' && !review){
+    // новая тема закрывается при любом числе звёзд
+    await markTopicsPassed(node.idx, mastery, { kind:'school', summary, errors });
+  }else if(node){
+    if(mastery > (node.mastery || 0)) await sbTry(sb.from('syllabus').update({ mastery }).eq('id', node.id), null, true);
+    await recordPassedLessons([node], mastery, { kind:'school', summary, errors });
+    await loadPathData();
+    await loadCounts();
+    renderPath(); renderHome(); renderProfile();
+  }
+  if(!ls) return;
+  await flushXp();
+  loadWeakSpots();
+  evalAchievements();
+  const next = currentTopic();
+  const opened = next && (!before || next.idx !== before.idx) && next.idx !== ls.idx ? next : null;
+  if(opened && currentScreen === 's-lesson' && ls.stage === 'done') lsAddNextBtn(opened);
+}
+
+function lsRenderDone(right, total, stars, xp){
+  lsPart('lsDone');
+  const box = $('lsDoneBody');
+  box.innerHTML = '';
+  const st = document.createElement('div');
+  st.className = 'lsStars';
+  st.setAttribute('role', 'img');
+  st.setAttribute('aria-label', t('lsStarsLbl', { n: stars }));
+  for(let i = 0; i < 3; i++){
+    const s = document.createElement('i');
+    s.textContent = '★';
+    s.setAttribute('aria-hidden', 'true');
+    if(i < stars){ s.className = 'on'; if(!reduceMotion()) s.style.animationDelay = (0.15 + i * 0.35) + 's'; }
+    st.appendChild(s);
+  }
+  box.appendChild(st);
+  box.insertAdjacentHTML('beforeend',
+    '<div class="h2" style="font-size:26px;margin-top:14px">' + esc(ls.lesson.title || ls.node.title) + '</div>' +
+    '<p class="sub" style="margin-top:8px">' + esc(t('lsFirstTry', { n: right, total })) + '</p>' +
+    '<div style="display:flex;gap:12px;justify-content:center;margin-top:14px">' +
+      '<span class="card" style="border-radius:20px;padding:12px 20px"><b style="display:block;font:700 20px var(--ff)">+' + xp + '</b>' +
+      '<span class="dim" style="font-size:11px">' + esc(t('xp')) + '</span></span></div>');
+
+  // шпаргалка
+  const sum = ls.lesson.summary || {};
+  const cheat = document.createElement('div');
+  cheat.className = 'bigCard lsCheat';
+  cheat.innerHTML = '<span class="kindTag">' + esc(t('lsCheat')) + '</span><div class="txt">' + lessonRich(sum.text) + '</div>';
+  if(sum.example && sum.example.en){
+    const ex = document.createElement('div');
+    ex.className = 'ex';
+    ex.innerHTML = '<div style="flex:1;min-width:0"><b lang="' + esc(settings.target_lang || 'en') + '">' + lessonRich(sum.example.en) + '</b>'
+      + (sum.example.ru ? '<span class="dim">' + lessonRich(sum.example.ru) + '</span>' : '') + '</div>';
+    ex.appendChild(lsSpeakButtons({ en: sum.example.en }));
+    cheat.appendChild(ex);
+  }
+  box.appendChild(cheat);
+
+  const btns = document.createElement('div');
+  btns.id = 'lsDoneBtns';
+  btns.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin:22px 0 30px';
+  const p = document.createElement('button');
+  p.className = 'btn'; p.dataset.path = '1'; p.textContent = t('lsToPath');
+  p.onclick = ()=>{ ls.from = 'path'; lsExit(); };
+  const r = document.createElement('button');
+  r.className = 'btnGhost'; r.textContent = t('lsRetry');
+  r.onclick = ()=>{ lsStartQuiz(); };
+  btns.appendChild(p); btns.appendChild(r);
+  box.appendChild(btns);
+  $('lsDone').scrollTop = 0;
+
+  if(stars === 3 && !reduceMotion()){
+    const conf = document.createElement('div');
+    conf.className = 'confetti tall';
+    for(let i = 0; i < 28; i++){
+      const c = document.createElement('i');
+      const round = i % 4 === 2;
+      c.style.cssText = 'left:' + (4 + Math.random() * 92) + '%;top:' + (Math.random() * 40 - 20) + 'px;width:' + (round ? 7 : 5) + 'px;height:' +
+        (round ? 7 : 12 + Math.random() * 5) + 'px;background:' + rankColor(2 + (i % 8)) + ';--r0:' + Math.round(Math.random() * 80 - 40) + 'deg;' +
+        'animation-delay:' + (Math.random() * .9).toFixed(2) + 's' + (round ? ';border-radius:99px' : '');
+      conf.appendChild(c);
+    }
+    box.style.position = 'relative';
+    box.insertBefore(conf, box.firstChild);
+  }
+}
+
+// следующая тема открылась, когда итог уже на экране: кнопка добавляется без перерисовки
+function lsAddNextBtn(nextNode){
+  const btns = $('lsDoneBtns');
+  if(!btns || btns.querySelector('[data-nexttopic]')) return;
+  const n = document.createElement('button');
+  n.className = 'btnGold'; n.dataset.nexttopic = '1';
+  n.textContent = t('lsNextTopic') + ': ' + nextNode.title;
+  n.onclick = ()=>openSchoolLesson(nextNode.idx);
+  btns.insertBefore(n, btns.firstChild);
+  const p = btns.querySelector('[data-path]');
+  if(p) p.className = 'btnGhost';
+}
+
+/* ---- выход ---- */
+function lsClose(){
+  if(!ls || ls.loading){ ls = null; switchTab('path'); return; }
+  if(ls.stage === 'quiz'){
+    openSheet(t('lsExitTitle'), box=>{
+      const p = document.createElement('p');
+      p.className = 'sub'; p.style.margin = '0';
+      p.textContent = t('lsExitBody');
+      box.appendChild(p);
+      sheetButton(box, t('lsExitYes'), ()=>{ closeSheet(); lsExit(); });
+      sheetButton(box, t('lsExitNo'), closeSheet, 'btnGhost').style.marginTop = '10px';
+    });
+    return;
+  }
+  lsExit();
+}
+function lsExit(){
+  if(ls && ls.stage === 'theory' && ls.lesson){
+    try{ localStorage.setItem(lsPosKey(), String($('lsTheory').scrollTop || 0)); }catch(e){}
+  }
+  const back = (ls && ls.from) || 'path';
+  ls = null;
+  flushXp();
+  switchTab(MAIN_TABS.indexOf(back) >= 0 ? back : 'path');
+  setTimeout(showPendingRankUp, 300);
 }
 
 /* =========================================================================
@@ -12660,7 +14003,8 @@ function levelPrompt(){
       + 'Skip the obvious beginner textbook vocabulary everyone learns at school '
       + '(apple, ticket, table, cat and the like) unless the topic truly demands it';
   }
-  return 'a ' + (genLevel || settings.level || 'A2') + ' level language learner';
+  const lv = wordLevel();
+  return 'a CEFR ' + lv + ' language learner (' + (CEFR_WORDS[lv] || '') + ')';
 }
 
 // один и тот же запрос не должен давать один и тот же список
