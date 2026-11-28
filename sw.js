@@ -1,4 +1,4 @@
-const CACHE = 'worddeck-v11';
+const CACHE = 'worddeck-v12';
 
 // Оболочка приложения. Имена файлов должны совпадать с реальными,
 // иначе addAll упадёт целиком и service worker не установится.

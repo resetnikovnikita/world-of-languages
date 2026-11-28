@@ -337,7 +337,12 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:none}
 /* ---------- полки ---------- */
 .shelfHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:30px 20px 12px}
 .shelfHead button{border:0;background:none;font:600 13px/1 var(--f);color:var(--ink-2);cursor:pointer;padding:6px 0;white-space:nowrap}
-.shelf{display:flex;gap:12px;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+/* полка прокручивается внутри полосы с отступами 16 px от краёв экрана, как «Статья дня»;
+   края мягко гаснут, только когда в ту сторону есть что прокрутить (классы — shelfFade()) */
+.shelf{display:flex;gap:12px;margin-inline:16px;padding:0 0 4px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:0;scrollbar-width:none}
+.shelf.fadeR{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 10px),transparent 100%)}
+.shelf.fadeL{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 100%)}
+.shelf.fadeL.fadeR{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}
 .shelf::-webkit-scrollbar{display:none}
 .shelf>*{scroll-snap-align:start;flex:none}
 .dueCard{width:144px;height:168px;border-radius:22px;background:var(--surf);border:1px solid var(--line);padding:16px;
@@ -910,7 +915,7 @@ html[dir=rtl] .toggle.on i{transform:translateX(-20px)}
 .ls-ex .en{font:600 15.5px/1.45 var(--f);color:var(--ink);overflow-wrap:anywhere}
 .ls-ex .ru{font:400 13.5px/1.4 var(--f);color:var(--ink-2)}
 .ls-ex .nt{font:400 12.5px/1.4 var(--f);color:var(--ink-3)}
-.lsRich .bt{display:flex;align-items:center;gap:10px;flex:none}
+.lsRich .bt,.spkPair{display:flex;align-items:center;gap:10px;flex:none}
 .ls-ex .spkBtn,.ls-trap .spkBtn,.lsCheat .spkBtn{width:44px;height:44px}
 .ls-slow{min-width:44px;height:44px;padding:0 8px;border-radius:99px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font:700 12px/1 var(--f);cursor:pointer}
 .ls-trap{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
@@ -1017,8 +1022,13 @@ html[dir=rtl] .toggle.on i{transform:translateX(-20px)}
 .readPop{position:fixed;z-index:60;background:var(--surf);border:1px solid var(--line-2);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
 .readPop .w{font:800 18px/1.2 var(--f);color:var(--ink)}
 .readPop .tr{margin:6px 0 10px;font-size:14px}
-.readPop .row2{align-items:center}
-.readPop .row2 .btnGold{min-height:44px;height:44px}
+.readPop .row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.readPop .row2>*{flex:none;width:auto}
+.readPop .bt{display:flex;align-items:center;gap:10px}
+.readPop .row2 .btnGold{min-height:44px;height:44px;padding:0 18px;margin-inline-start:auto}
+.ls-tip .gTx{flex:1;min-width:0}
+.ls-tip .gTx .ls-list{margin:6px 0 0;font-size:14.5px}
+.ls-tip .gTx .ls-list li{margin-bottom:4px}
 /* видео-перерыв: окно поверх экрана */
 .vidModal{position:fixed;inset:0;z-index:50;background:rgba(10,8,6,.62);display:flex;align-items:center;justify-content:center;animation:vidIn .22s ease-out}
 .vidModal.hidden{display:none}
@@ -1511,7 +1521,7 @@ html.lite .tabItem.sel svg{transform:none}
   .hero .t{font-size:40px}
   .hero>img{height:280px;inset-inline-end:40px}
   .hero .in{padding:34px 0 30px 36px;max-width:440px}
-  .shelf{padding:0 0 4px;flex-wrap:wrap;overflow:visible}
+  .shelf{margin-inline:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
   .shelfHead{padding:34px 0 14px}
   .stories{padding:24px 0 2px}
   .topBar{padding-left:0}
@@ -3773,6 +3783,23 @@ ar:{int_space:"الفضاء",int_science:"العلوم",int_tech:"التقنية
 tr:{int_space:"Uzay",int_science:"Bilim",int_tech:"Teknoloji ve yapay zekâ",int_gaming:"Video oyunları",int_cars:"Arabalar",int_animals:"Hayvanlar",int_nature:"Doğa ve iklim",int_ocean:"Okyanus",int_movies:"Filmler ve diziler",int_music:"Müzik",int_anime:"Anime ve manga",int_books:"Kitaplar",int_art:"Sanat ve tasarım",int_history:"Tarih",int_myths:"Mitler ve efsaneler",int_culture:"Dünya kültürleri",int_travel:"Seyahat",int_food:"Yemek ve mutfak",int_sport:"Spor ve fitness",int_health:"Sağlık",int_fashion:"Moda ve stil",int_relations:"İlişkiler ve iletişim",int_psy:"Psikoloji ve beyin",int_philosophy:"Felsefe",int_society:"Toplum ve haberler",int_cities:"Şehirler ve mimari",int_business:"İş ve girişimler",int_money:"Para ve finans",int_content:"Blog ve sosyal medya",int_career:"Kariyer ve eğitim",intg_sci:"Bilim ve teknik",intg_nature:"Doğa",intg_culture:"Kültür",intg_life:"Yaşam",intg_mind:"Zihin ve dünya",intg_work:"İş ve para",intHint:"3–7 tane seç — kelimeler, makaleler ve videolar bunlara göre seçilir",readDayTitle:"📖 Günün makalesi",readOther:"Başka",readTitle:"Okuma",readLoading:"Makale arıyorum…",readAdapting:"Makaleyi seviyene uyarlıyorum…",readNoKey:"Anahtar bağla — makale seviyene uyarlansın",readGlossary:"Sözlükçe",readQuestions:"Anladın mı?",readGrammar:"Metindeki ders dilbilgisi",readLicAdaptedA:"Metin, Vikipedi’deki «",readLicAdaptedB:"» maddesinden uyarlandı",readLicOrig:"Metin: Vikipedi, madde",readFail:"Makale bulunamadı — tekrar dene",readWordLoading:"Çeviriyorum…",readAddDeck:"Desteye ekle",readAdded:"Desteye eklendi",readWordNoKey:"Çeviri için Gemini anahtarı gerekir",readFromLesson:"📖 Konuyla ilgili oku",readTapHint:"Çevirisini görmek için bir kelimeye dokun",readDone:"Bitti! +5 XP",readEmpty:"İlgi alanlarına göre bir makale açmak için dokun",readLevel:"Seviye {lvl}",vidTitle:"🎬 Mola: İngilizce izle",vidSearchPh:"İngilizce bir video bul veya bağlantı yapıştır",vidLinkPh:"YouTube bağlantısı yapıştır",vidFind:"Bul",vidOpen:"Aç",vidLeft:"Arama: bugün {n} kaldı · abonelikle {p}",vidLeftPrem:"Arama: {p} hakkın {n} tanesi kaldı",vidUsed:"Bugünün araması kullanıldı. Abonelikle günde {p}",vidOnlyLink:"Şu an yalnızca bağlantı yapıştırabilirsin",vidQuota:"Arama şu an kullanılamıyor — koleksiyondan bir şey izle",vidOther:"🎲 Koleksiyondan başka",vidClose:"Kapat",vidDubHint:"Kendi dilinde dublaj mı duyuyorsun? ⚙ → Ses parçası → English (original)",vidOpenYt:"YouTube’da aç",vidUnavailable:"Bu video burada oynatılamıyor",vidNext:"İleri",vidSearchFail:"Arama başarısız",vidNoResults:"Hiçbir şey bulunamadı"}
 };
 Object.keys(I18N_EXT27).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT27[code]); });
+
+// карточки: «Сохраняю…» на кнопке итогов, пока пишется прогресс
+const I18N_EXT28 = {
+ru:{gameSaving:"Сохраняю…"},
+en:{gameSaving:"Saving…"},
+es:{gameSaving:"Guardando…"},
+fr:{gameSaving:"Enregistrement…"},
+de:{gameSaving:"Speichere…"},
+it:{gameSaving:"Salvataggio…"},
+pt:{gameSaving:"Salvando…"},
+zh:{gameSaving:"正在保存…"},
+ja:{gameSaving:"保存中…"},
+ko:{gameSaving:"저장 중…"},
+ar:{gameSaving:"جارٍ الحفظ…"},
+tr:{gameSaving:"Kaydediliyor…"}
+};
+Object.keys(I18N_EXT28).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT28[code]); });
 
 
 
@@ -6716,7 +6743,35 @@ async function saveDisplayName(){
   toast(t('nameSaved'), 'good');
 }
 
+/*
+   Затухание краёв полки: справа — пока есть что прокрутить вправо, слева —
+   только после начала прокрутки. В RTL scrollLeft отрицательный, поэтому
+   считаем по модулю и меняем стороны местами.
+*/
+function shelfFade(el){
+  const max = el.scrollWidth - el.clientWidth;
+  const x = Math.abs(el.scrollLeft);
+  const rtl = getComputedStyle(el).direction === 'rtl';
+  const start = x > 2, end = max - x > 2;
+  el.classList.toggle(rtl ? 'fadeR' : 'fadeL', start);
+  el.classList.toggle(rtl ? 'fadeL' : 'fadeR', end);
+}
+function shelvesFade(){
+  document.querySelectorAll('#s-home .shelf').forEach(el=>{
+    if(!el.dataset.fade){
+      el.dataset.fade = '1';
+      el.addEventListener('scroll', ()=>shelfFade(el), { passive:true });
+      // полка перерисовалась (пришли данные) — пересчитать края
+      if(window.MutationObserver) new MutationObserver(()=>shelfFade(el)).observe(el, { childList:true });
+    }
+    shelfFade(el);
+  });
+}
+window.addEventListener('resize', ()=>{ if(currentScreen === 's-home') shelvesFade(); });
+
 function renderHome(){
+  // карточки полок дорисовываются в том числе после запросов — затухание пересчитываем позже
+  setTimeout(shelvesFade, 0); setTimeout(shelvesFade, 600);
   if(!session) return;
   $('homeHello').textContent = t('homeHello', { name: userName() });
 
@@ -12171,7 +12226,7 @@ function lessonSpeak(item, btn, slow){
 }
 function lsSpeakButtons(item){
   const box = document.createElement('span');
-  box.className = 'bt';
+  box.className = 'bt spkPair';
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'spkBtn';
@@ -13409,8 +13464,10 @@ async function adaptArticle(a, grammar){
     'Return ONLY a JSON object, no markdown:',
     '{"title":"short title in ' + target + '","text":"the retold text","glossary":[{"word":"' + target + ' word from the text","translation":"in ' + native + '"}],'
       + '"questions":[{"q":"comprehension question in ' + target + '","options":["…","…","…","…"],"answer":0,"why":"short explanation in ' + native + '"}],'
-      + '"grammar_spots":["exact phrases from your text that use the lesson grammar"]}',
+      + '"grammar_spots":["exact phrases from your text that use the lesson grammar"],'
+      + '"dict":{"<word exactly as in your text, lower-case>":{"lemma":"dictionary form","translation":"in ' + native + ', meaning in this text"}}}',
     'glossary: 6-10 words of level ' + next + ' that appear in your text. questions: exactly 4, one correct option each.',
+    'dict: EVERY distinct word form of your retold text (except numbers and proper names), so the learner can tap any word and see its translation at once.',
     '',
     'Article "' + a.title + '":',
     '"""' + String(a.text).slice(0, 6000) + '"""'
@@ -13425,8 +13482,15 @@ async function adaptArticle(a, grammar){
       q: s(q && q.q), options: (Array.isArray(q && q.options) ? q.options : []).map(s).filter(Boolean),
       answer: parseInt(q && q.answer, 10), why: s(q && q.why)
     })).filter(q => q.q && q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length).slice(0, 4),
-    grammar: (Array.isArray(obj.grammar_spots) ? obj.grammar_spots : []).map(s).filter(Boolean).slice(0, 6)
+    grammar: (Array.isArray(obj.grammar_spots) ? obj.grammar_spots : []).map(s).filter(Boolean).slice(0, 6),
+    dict: {}
   };
+  // словарь статьи: перевод любого слова по нажатию — сразу, без запроса
+  if(obj.dict && typeof obj.dict === 'object') Object.keys(obj.dict).slice(0, 800).forEach(k=>{
+    const v = obj.dict[k];
+    const tr = s(v && (v.translation || v.tr || (typeof v === 'string' ? v : '')));
+    if(k && tr) out.dict[String(k).toLowerCase().trim()] = { lemma: s(v && v.lemma) || k, translation: tr };
+  });
   if(out.text.split(/\s+/).length < 60) throw aiError('badjson');
   return out;
 }
@@ -13583,9 +13647,11 @@ function renderReading(){
   if(ad && ad.grammar.length){
     const g = document.createElement('div');
     g.className = 'ls-tip';
-    g.innerHTML = '<span class="e" aria-hidden="true">✍️</span><div><b></b><br><span></span></div>';
+    // каждая фраза с грамматикой урока — отдельной строкой списка
+    g.innerHTML = '<span class="e" aria-hidden="true">✍️</span><div class="gTx"><b></b><ul class="ls-list"></ul></div>';
     g.querySelector('b').textContent = t('readGrammar');
-    g.querySelector('div span').textContent = ad.grammar.join(' · ');
+    const ul = g.querySelector('ul');
+    ad.grammar.forEach(ph=>{ const li = document.createElement('li'); li.textContent = ph; ul.appendChild(li); });
     body.appendChild(g);
   }
   if(ad && ad.glossary.length){
@@ -13663,16 +13729,73 @@ function renderReading(){
 }
 
 /* ---- перевод слова по нажатию ---- */
+/*
+   Перевод слова по нажатию — мгновенно:
+   1. словарь статьи (dict из того же запроса, что и пересказ) — без сети;
+   2. кэш на устройстве (worddeck_word_tr, до 2000 слов);
+   3. MyMemory — бесплатный, без ключа, CORS открыт, ~0,5 с;
+   4. только если он не ответил за 2 секунды — Gemini, как раньше.
+   Google Translate и DeepL из браузера не подключаем: у Google нужен
+   платный ключ Cloud Translation, ключ DeepL секретный и браузерные
+   запросы DeepL не принимает.
+*/
 const readWordCache = new Map();
-async function translateOneWord(word, sentence){
-  const key = settings.target_lang + '|' + word.toLowerCase();
+const WORD_TR_MAX = 2000, MYMEMORY_TIMEOUT = 2000;
+function wordTrKey(word){ return settings.target_lang + '>' + settings.native_lang + '|' + String(word).toLowerCase(); }
+function wordTrStore(){ try{ return JSON.parse(localStorage.getItem('worddeck_word_tr') || '{}') || {}; }catch(e){ return {}; } }
+function wordTrRemember(key, v){
+  readWordCache.set(key, v);
+  try{
+    const st = wordTrStore();
+    delete st[key];
+    st[key] = v;
+    const keys = Object.keys(st);
+    keys.slice(0, Math.max(0, keys.length - WORD_TR_MAX)).forEach(k => delete st[k]);
+    localStorage.setItem('worddeck_word_tr', JSON.stringify(st));
+  }catch(e){}
+}
+// мгновенные источники: словарь статьи и кэш
+function wordTrInstant(word){
+  const low = String(word).toLowerCase();
+  const d = rd && rd.adapted && rd.adapted.dict;
+  if(d){
+    const hit = d[low] || d[low.replace(/[’']s$/, '')] || d[low.replace(/’/g, "'")];
+    if(hit) return hit;
+  }
+  const key = wordTrKey(word);
   if(readWordCache.has(key)) return readWordCache.get(key);
+  const st = wordTrStore()[key];
+  if(st){ readWordCache.set(key, st); return st; }
+  return null;
+}
+async function myMemoryWord(word){
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, MYMEMORY_TIMEOUT);
+  try{
+    const r = await fetch('https://api.mymemory.translated.net/get?' + new URLSearchParams({
+      q: word, langpair: (settings.target_lang || 'en') + '|' + (settings.native_lang || 'ru') }), { signal: ctl.signal });
+    if(!r.ok) return null;
+    const j = await r.json();
+    const tr = String((j && j.responseData && j.responseData.translatedText) || '').trim();
+    // MyMemory на сбое возвращает текст ошибки вместо перевода
+    if(!tr || /MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(tr) || tr.toLowerCase() === String(word).toLowerCase()) return null;
+    return { lemma: word, translation: tr };
+  }catch(e){ return null; }
+  finally{ clearTimeout(timer); }
+}
+async function translateOneWord(word, sentence){
+  const key = wordTrKey(word);
+  const quick = wordTrInstant(word);
+  if(quick) return quick;
+  const mm = await myMemoryWord(word);
+  if(mm){ wordTrRemember(key, mm); return mm; }
+  if(!getKey()) throw aiError('key', 0, 'no key');
   const native = langByCode(settings.native_lang).name;
   const prompt = 'Translate the ' + langByCode(settings.target_lang).name + ' word "' + word + '" as used in this sentence: "'
     + String(sentence).slice(0, 300) + '". Return ONLY JSON: {"lemma":"dictionary form","translation":"short translation into ' + native + ' for this context"}';
   const o = parseJsonObject(await aiRun({ prompt, json:true }));
   const v = { lemma: String(o.lemma || word).trim(), translation: String(o.translation || '').trim() };
-  readWordCache.set(key, v);
+  wordTrRemember(key, v);
   return v;
 }
 function readPopClose(){ const p = $('readPop'); if(p) p.remove(); }
@@ -13698,13 +13821,11 @@ async function readWordPop(el){
   const row = pop.querySelector('.row2');
   row.appendChild(lsSpeakButtons({ en: word }));
   const tr = pop.querySelector('.tr');
-  if(!getKey()){ tr.textContent = t('readWordNoKey'); return; }
-  tr.textContent = t('readWordLoading');
-  try{
-    const v = await translateOneWord(word, sentence);
+  const show = v=>{
     if(!document.body.contains(pop)) return;
     pop.querySelector('.w').textContent = v.lemma;
     tr.textContent = v.translation;
+    if(row.querySelector('.btnGold')) return;
     const add = document.createElement('button');
     add.className = 'btnGold'; add.textContent = t('readAddDeck');
     add.onclick = async ()=>{
@@ -13715,7 +13836,13 @@ async function readWordPop(el){
       loadCounts();
     };
     row.appendChild(add);
-  }catch(e){ tr.textContent = t(friendlyError(e)); }
+  };
+  // словарь статьи или кэш — сразу, без «Перевожу…»
+  const quick = wordTrInstant(word);
+  if(quick){ show(quick); return; }
+  tr.textContent = t('readWordLoading');
+  try{ show(await translateOneWord(word, sentence)); }
+  catch(e){ tr.textContent = e && e.code === 'key' ? t('readWordNoKey') : t(friendlyError(e)); }
 }
 
 /* =========================================================================
@@ -14293,6 +14420,13 @@ async function dueCards(kind, limit){
 */
 async function loadCards(){
   if(!session || !settings.target_lang) return;
+  /*
+     Прогресс только что пройденной сессии ещё пишется — без ожидания
+     dueCards() прочитал бы старые due_date и собрал ту же сессию заново.
+     Ждём здесь, а не в каждом выходе: так не обходит ни «Закрыть», ни ✕,
+     ни таб-бар.
+  */
+  if(cardsSaving) await cardsSaving;
   const limit = sessionSize();
   const want = sessionMix(limit);
 
@@ -15037,20 +15171,31 @@ async function finishSession(){
     achHour();
   }catch(e){ console.warn('ach:', e); }
 
-  let failed = 0;
-  for(const w of gs.words){
-    const m = gs.mistakes[w.id] || 0;
+  // прогресс пишется параллельно; пока идёт запись — «Закрыть» ждёт, loadCards() тоже
+  const closeBtn = done.querySelector('.btn');
+  if(closeBtn){ closeBtn.disabled = true; closeBtn.textContent = t('gameSaving'); }
+  const words = gs.words, mistakes = gs.mistakes;
+  const saving = Promise.all(words.map(w=>{
+    const m = mistakes[w.id] || 0;
     const q = m === 0 ? 5 : m === 1 ? 4 : m === 2 ? 3 : 2;
-    const res = await sbTry(sb.from('words_progress').update(sm2(w, q)).eq('id', w.id));
-    if(res.error) failed++;
-  }
-  if(failed){ console.warn('карточек не сохранено:', failed); toast(t('errSave'), 'bad'); }
+    return sbTry(sb.from('words_progress').update(sm2(w, q)).eq('id', w.id));
+  })).then(results=>{
+    const failed = results.filter(r => r && r.error).length;
+    // не сохранилось — слова остаются в колоде на сегодня, это нормально
+    if(failed){ console.warn('карточек не сохранено:', failed); toast(t('errSave'), 'bad'); }
+  });
+  gs.saving = saving;
+  cardsSaving = saving;
+  await saving;
+  if(cardsSaving === saving) cardsSaving = null;
+  if(closeBtn){ closeBtn.disabled = false; closeBtn.textContent = t('sheetClose'); }
   deckLoaded = false;
   sessionLocked = false;
   await addXp(bonus);
   await flushXp();
   await loadCounts();
 }
+let cardsSaving = null;   // запись прогресса последней сессии карточек
 
 /* =========================================================================
    Колода: список, поиск, правка, сброс прогресса, удаление
