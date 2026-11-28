@@ -30,7 +30,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Onest:wght@400..800&display=swap" rel="stylesheet">
 <!-- 40 достижений и условия их получения -->
 <script src="data/achievements.js"></script>
-<script src="data/lessons-en.js"></script>
+<!-- уроки A1 и итоговые тесты — сразу; A2–C1 подгружает ensureLessons() по мере надобности -->
+<script src="data/lessons-en-a1.js"></script>
+<script src="data/level-tests-en.js"></script>
+<!-- подборка видео для перерыва раз в 3 урока (владелец пополняет руками) -->
+<script src="data/videos.js"></script>
 <script>
 /* облегчённый режим ставится до первой отрисовки — иначе слабый телефон
    успеет нарисовать тяжёлый вариант и только потом переключится */
@@ -171,7 +175,7 @@ html.noGrain #app::after{display:none}
 */
 @media (min-width:760px) and (max-width:899px) and (min-height:900px){ #app{--frameTop:50px;--frameTopTeach:7px} }
 #s-device>.scroll,#s-auth>.scroll,#s-gate>.scroll,#s-home>.scroll,#s-path>.scroll,#s-cards>.scroll,#s-profile>.scroll{padding-top:var(--frameTop,0px)}
-.screen>.topBar:first-child,#s-game>:first-child,#s-lesson>:first-child{margin-top:var(--frameTop,0px)}
+.screen>.topBar:first-child,#s-game>:first-child,#s-lesson>:first-child,#s-read>:first-child{margin-top:var(--frameTop,0px)}
 .screen>.tgHead:first-child{margin-top:var(--frameTopTeach,0px)}
 /* полосы прокрутки не показываем: на десктопе светлая полоса резала
    колонку и залезала на элементы, а колесо и тачпад работают и без неё */
@@ -238,6 +242,9 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:none}
 
 /* ---------- чипы, сегменты, сетки выбора ---------- */
 .chipRow{display:flex;gap:8px;flex-wrap:wrap}
+/* интересы: подсказка и заголовки групп над чипами */
+.intHint{margin:0 0 4px}
+.intGroup{font:700 11px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:16px 0 8px}
 .chip{
   min-height:40px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;
   font:600 13.5px/1.2 var(--f);color:var(--ink);cursor:pointer;white-space:nowrap;
@@ -939,6 +946,117 @@ html[dir=rtl] .toggle.on i{transform:translateX(-20px)}
 .lsLoading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
 .lsLoading img{width:150px;animation:lsBob 1.6s ease-in-out infinite}
 @keyframes lsBob{50%{transform:translateY(-8px)}}
+/* вопрос-диалог: реплики в карточке */
+.lsQ .bigCard .word.dlg{font-size:17px;line-height:1.45;font-weight:600;letter-spacing:0}
+.ls-qdlg{display:flex;flex-direction:column;gap:6px}
+.ls-qdlg .ln b{font-weight:800}
+/* «Живая речь» */
+.ls-live{margin:6px 0 10px}
+.ls-quote{background:var(--surf);border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:var(--rad-m);padding:12px 14px;margin:0 0 10px}
+.ls-quote .row{display:flex;gap:10px;align-items:center}
+.ls-quote .en{flex:1;min-width:0;font:700 15.5px/1.45 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.ls-quote .src{font:400 12.5px/1.4 var(--f);color:var(--ink-3);margin-top:6px}
+.ls-quote .ru{font:400 14px/1.45 var(--f);color:var(--ink-2);margin-top:6px}
+.ls-quote .why{font:400 13.5px/1.45 var(--f);color:var(--ink);margin-top:8px;background:var(--gold-soft);border-radius:12px;padding:8px 10px}
+.ls-dlg{background:var(--surf);border:1px solid var(--line);border-radius:var(--rad-m);padding:4px 14px 14px;margin:0 0 12px}
+.ls-dlg .ls-h.sub{margin-top:12px}
+.ls-dlg .intro{font:italic 400 13.5px/1.45 var(--f);color:var(--ink-2);margin:0 0 8px}
+.ls-dlg .ln{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ls-dlg .ln:first-of-type{border-top:0}
+.ls-dlg .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ls-dlg .en{font:500 15px/1.5 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.ls-dlg .tr{display:none;font:400 13.5px/1.45 var(--f);color:var(--ink-2)}
+.ls-dlg.showTr .tr{display:block}
+.ls-trbtn{margin-top:10px;min-height:44px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--ink);font:700 13px/1 var(--f);cursor:pointer}
+/* экзамен: выбранный ответ, кнопки по центру, итог */
+.optionBtn.picked,.asmTile.picked{border:1.5px solid var(--gold);background:var(--gold-soft)}
+#lsActions.center{justify-content:center}
+#lsActions.center>*{flex:none;width:auto;min-width:240px;height:48px;min-height:48px;padding:0 32px}
+.lsBtns{display:flex;justify-content:center;margin:22px 0 30px}
+.lsBtns>div{display:inline-grid;gap:10px}
+.lsBtns button{width:auto;min-width:240px;height:48px;min-height:48px;padding:0 32px}
+.exRows{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.exRow{display:flex;gap:12px;align-items:center;font:500 14.5px/1.35 var(--f);color:var(--ink)}
+.exRow svg{flex:none}
+.exBeaver{width:150px;margin-top:18px}
+.exHead{margin-top:10px}
+.exHead.ok{color:var(--sage)} .exHead.bad{color:var(--terra)}
+.exScore{font:800 46px/1.05 var(--f);letter-spacing:-.03em;color:var(--ink);margin-top:8px}
+.exStats{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.exStats .card{border-radius:20px;padding:12px 18px;min-width:88px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.exStats b{font:800 20px/1.1 var(--f);color:var(--ink)}
+.exRepeat{text-align:start;margin:20px auto 0;max-width:520px}
+.exLesson{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;margin-bottom:8px;border-radius:var(--rad-m);
+  background:var(--surf);border:1px solid var(--line);color:var(--ink);font:500 14px/1.3 var(--f);cursor:pointer;text-align:start}
+.exLesson:disabled{cursor:default;opacity:.7}
+.exLesson .no{flex:none;font:700 12px/1 var(--f);color:var(--ink-3)}
+.exLesson .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exLesson .ct{flex:none;font:700 12.5px/1 var(--f);color:var(--terra)}
+.exReview{text-align:start;background:var(--surf);border:1px solid var(--line);border-radius:var(--rad-m);padding:14px 16px;margin-top:12px;
+  font:400 14.5px/1.5 var(--f);color:var(--ink)}
+.exReview .q{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}
+.exReview .ans,.exReview .why{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.exReview s{color:var(--terra);text-decoration-thickness:2px}
+.exReview .ans b{color:var(--sage)}
+/* «Чтение»: карточка на главной, экран, слово по нажатию */
+.readCard{width:100%;display:flex;gap:14px;align-items:center;text-align:start;padding:12px;border-radius:22px;background:var(--surf);
+  border:1px solid var(--line);color:var(--ink);cursor:pointer;min-height:96px}
+.readThumb{width:72px;height:72px;border-radius:16px;background:var(--gold-soft);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px}
+.readThumb img{width:100%;height:100%;object-fit:cover}
+.readTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.readTx b{font:800 16px/1.25 var(--f);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.readTx small{font:500 12.5px/1.3 var(--f);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.readImg{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:var(--rad-l);margin-bottom:14px;background:var(--surf-2)}
+.readChips{display:flex;gap:8px;flex-wrap:wrap}
+.readPara{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.readP{flex:1;min-width:0;margin:0;font:400 16.5px/1.7 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.readP .rw{cursor:pointer;border-radius:5px;padding:0 1px}
+.readP .rw:hover{background:var(--gold-soft)}
+.readLic{margin-top:22px;font-size:12px}
+.readLic a{color:inherit;text-decoration:underline}
+.readPop{position:fixed;z-index:60;background:var(--surf);border:1px solid var(--line-2);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.readPop .w{font:800 18px/1.2 var(--f);color:var(--ink)}
+.readPop .tr{margin:6px 0 10px;font-size:14px}
+.readPop .row2{align-items:center}
+.readPop .row2 .btnGold{min-height:44px;height:44px}
+/* видео-перерыв: окно поверх экрана */
+.vidModal{position:fixed;inset:0;z-index:50;background:rgba(10,8,6,.62);display:flex;align-items:center;justify-content:center;animation:vidIn .22s ease-out}
+.vidModal.hidden{display:none}
+.vidModal.still{animation:none}
+@keyframes vidIn{from{opacity:0}to{opacity:1}}
+.vidBox{width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+@media (min-width:760px){ .vidBox{width:720px;height:auto;max-height:92vh;border-radius:var(--rad-xl);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden} }
+.vidHead{display:flex;align-items:center;gap:10px;padding:10px 8px 6px 18px}
+.vidHead b{flex:1;font:800 17px/1.25 var(--f);color:var(--ink)}
+.vidScroll{flex:1;overflow-y:auto;padding:4px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.vidSearch{display:flex;gap:8px}
+.vidSearch .inp{flex:1;min-width:0;margin:0}
+.vidGo{flex:none;min-width:48px;height:48px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--line-2);background:var(--surf);color:var(--ink);
+  display:inline-flex;align-items:center;gap:6px;font:700 14px/1 var(--f);cursor:pointer}
+.vidGo.gold{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+.vidGo:disabled{opacity:.5}
+.vidMeta{margin:6px 2px 0}
+.vidUsed{margin-top:10px;padding:10px 14px;border-radius:16px;background:var(--gold-soft);color:var(--ink);font:600 13px/1.35 var(--f);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vidResults{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:330px;overflow-y:auto}
+.vidResults:empty{display:none}
+.vidItem{display:flex;gap:12px;align-items:center;text-align:start;padding:8px;border-radius:16px;background:var(--surf);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.vidItem .th{position:relative;width:128px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--surf-2);flex:none}
+.vidItem .th img{width:100%;height:100%;object-fit:cover}
+.vidItem .th i{position:absolute;inset-inline-end:4px;bottom:4px;font:700 11px/1 var(--f);font-style:normal;background:rgba(0,0,0,.75);color:#fff;padding:3px 5px;border-radius:5px}
+.vidItem .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.vidItem b{font:700 14px/1.3 var(--f);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vidItem small{font:500 12px/1.2 var(--f);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vidPlayerWrap{margin-top:14px;width:100%;aspect-ratio:16/9;border-radius:var(--rad-m);overflow:hidden;background:#000}
+.vidPlayerWrap iframe,.vidPlayerWrap #vidPlayer{width:100%;height:100%;border:0;display:block}
+.vidHint{margin:8px 2px 0;font-size:12px}
+.vidFail{margin:8px 0 0;text-align:center}
+.vidBtns{margin-top:14px}
+html[data-style="2"] :is(.readCard,.vidItem){border-radius:24px;box-shadow:var(--shadow)}
+html[data-style="3"] :is(.readCard,.vidItem){border-radius:28px}
+/* карточка экзамена в карусели пути */
+.pCard.exam{border:2px solid var(--gold)}
+.pCard.exam .pBadge{background:var(--gold);color:var(--gold-ink)}
 @media (prefers-reduced-motion:reduce){.lsLoading img,.lsStars i.on{animation:none}}
 html.lite .lsLoading img,html.lite .lsStars i.on{animation:none}
 
@@ -1610,8 +1728,8 @@ html[data-style="2"] #fx i.star{display:block;background:var(--star);animation:t
 @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
 html[data-style="2"] #app::after,html[data-style="3"] #app::after{display:none}
 html[data-style="2"] .glow,html[data-style="3"] .glow{display:none}
-html[data-style="2"] #s-game,html[data-style="2"] #s-lesson,html[data-style="2"] #s-avatar,html[data-style="2"] #s-teacher,
-html[data-style="3"] #s-game,html[data-style="3"] #s-lesson,html[data-style="3"] #s-avatar,html[data-style="3"] #s-teacher{background:transparent!important}
+html[data-style="2"] #s-game,html[data-style="2"] #s-lesson,html[data-style="2"] #s-read,html[data-style="2"] #s-avatar,html[data-style="2"] #s-teacher,
+html[data-style="3"] #s-game,html[data-style="3"] #s-lesson,html[data-style="3"] #s-read,html[data-style="3"] #s-avatar,html[data-style="3"] #s-teacher{background:transparent!important}
 
 /* объёмные кнопки: тень-«ступенька», нажатие утапливает кнопку */
 html[data-style="2"] :is(.btn,.btnGold,.btnGhost,.pCta,.twoBtns button,.chipEq){border-radius:18px;font-weight:800}
@@ -1755,6 +1873,11 @@ html[data-style="3"][data-theme=light] :is(.btnGhost,.chip,.pickCell,.optionBtn,
 html[data-style="3"] .inp:focus{border-color:var(--gold)}
 html[data-style="3"] :is(.hero,.bigCard){border-radius:36px}
 html[data-style="3"] :is(.card,.cardSoft,.dueCard,.weakCard,.settingsList,.matCard){border-radius:28px}
+/* урок школы и экзамен: новые блоки — по образцу карточек стиля */
+html[data-style="2"] :is(.ls-quote,.ls-dlg,.exLesson,.exReview){border-radius:24px;box-shadow:var(--shadow)}
+html[data-style="2"] .pCard.exam{border-width:3px;box-shadow:0 6px 0 var(--gold-d),0 30px 50px -28px rgba(0,0,0,.6)}
+html[data-style="3"] :is(.ls-quote,.ls-dlg,.exLesson,.exReview){border-radius:28px}
+html[data-style="3"] .pCard.exam{border-color:color-mix(in oklch,var(--gold) 80%,transparent)}
 html[data-style="3"] :is(.track,.bars i,.dots i,.miniBar,.feedItem .bar>span,.drillBar .segs i){background:var(--hair)}
 html[data-style="3"] :is(.bars i.on,.dots i.on,.drillBar .segs i.on){background:var(--gold)}
 html[data-style="3"] :is(.bars i,.dots i){height:4px}
@@ -1995,7 +2118,7 @@ html.lite[data-style="3"] #sheet,html.lite[data-style="3"] .toast{background:var
       </div>
 
       <div class="hidden" id="onbStepInterests">
-        <div class="chipRow" id="onbInterests"></div>
+        <div id="onbInterests"></div>
         <div class="field">
           <label data-i18n="onbCustomLabel"></label>
           <input class="inp" id="onbCustom" placeholder="…">
@@ -2067,6 +2190,12 @@ html.lite[data-style="3"] #sheet,html.lite[data-style="3"] .toast{background:var
         <div class="shelf" id="homeWeak"></div>
       </div>
 
+      <!-- статья дня из Википедии по интересам -->
+      <div id="shelfRead" class="hidden">
+        <div class="shelfHead"><span class="h2" data-i18n="readDayTitle"></span><button onclick="homeReadOther()" data-i18n="readOther"></button></div>
+        <div style="padding:0 16px"><button class="readCard" id="homeRead" type="button" onclick="openReading('day')"></button></div>
+      </div>
+
       <div id="shelfDue">
         <div class="shelfHead"><span class="h2" data-i18n="shelfDue"></span><button onclick="switchTab('cards');setCardsMode('review')" data-i18n="showAll"></button></div>
         <div class="shelf" id="homeDue"></div>
@@ -2114,7 +2243,9 @@ html.lite[data-style="3"] #sheet,html.lite[data-style="3"] .toast{background:var
         </button>
       </div>
 
-      <!-- английский: предложение начать путь со школьной программы A1 -->
+      <p class="dim hidden" id="pathExamNote" style="text-align:center;margin:10px 20px 0"></p>
+
+      <!-- английский: предложение начать уровень со школьной программы -->
       <div id="pathSchool" class="cardSoft hidden" style="margin:18px 22px 0"></div>
 
       <div id="pathEmptyBox" class="hidden" style="text-align:center;padding:30px 30px 0">
@@ -2624,6 +2755,46 @@ html.lite[data-style="3"] #sheet,html.lite[data-style="3"] .toast{background:var
     <div class="scroll hidden" id="gameDone" style="padding:0 30px;text-align:center"></div>
   </section>
 
+  <!-- ============ ВИДЕО-ПЕРЕРЫВ: окно поверх экрана, раз в 3 урока ============ -->
+  <div class="vidModal hidden" id="vidModal" role="dialog" aria-modal="true" aria-labelledby="vidTitle">
+    <div class="vidBox">
+      <div class="vidHead">
+        <b id="vidTitle" data-i18n="vidTitle"></b>
+        <button class="iconBtn" id="vidClose" onclick="closeVideoBreak()" data-aria="ariaClose">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="vidScroll">
+        <form class="vidSearch" onsubmit="event.preventDefault();videoGo()">
+          <input class="inp" id="vidQuery" autocomplete="off" spellcheck="false">
+          <button class="vidGo" id="vidGo" type="submit"></button>
+        </form>
+        <p class="dim vidMeta" id="vidMeta"></p>
+        <div class="vidUsed hidden" id="vidUsed"></div>
+        <div class="vidResults" id="vidResults"></div>
+        <div class="vidPlayerWrap" id="vidPlayerWrap"><div id="vidPlayer"></div></div>
+        <p class="dim vidHint" data-i18n="vidDubHint"></p>
+        <p class="vidFail hidden" id="vidFail"><a class="linkBtn" target="_blank" rel="noopener" data-i18n="vidOpenYt"></a></p>
+        <div class="row2 vidBtns">
+          <button class="btnGhost" onclick="playLibrary()" data-i18n="vidOther"></button>
+          <button class="btn" onclick="closeVideoBreak()" data-i18n="vidClose"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ЧТЕНИЕ (полноэкранно) ===================== -->
+  <section class="screen" id="s-read" style="background:var(--bg)">
+    <div class="lsHead">
+      <button class="iconBtn" onclick="closeReading()" data-aria="ariaClose">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+      <span style="flex:1"></span>
+      <span class="dim lsStage" id="readStage"></span>
+    </div>
+    <div class="scroll" id="readScroll"><div class="lsCol lsRich" id="readBody"></div></div>
+  </section>
+
   <!-- ===================== УРОК ШКОЛЫ (полноэкранно) ===================== -->
   <section class="screen" id="s-lesson" style="background:var(--bg)">
     <div class="lsHead">
@@ -2952,18 +3123,87 @@ const LOCALES = {
   pt:'pt-PT', zh:'zh-CN', ja:'ja-JP', ko:'ko-KR', ar:'ar', tr:'tr-TR'
 };
 
-const INTERESTS = [
-  {id:'anime',   en:'anime & manga (Dragon Ball, Naruto)'},
-  {id:'music',   en:'rock, metal, pop and music of the target-language culture'},
-  {id:'culture', en:'everyday life and culture of the target-language country'},
-  {id:'psy',     en:'psychology and the brain (manipulation, dopamine, boundaries)'},
-  {id:'content', en:'content creation and social media'}
+/*
+   Интересы v2: 28 пунктов в 6 группах. По ним подбираются примеры тренера,
+   слова генератора, статьи «Чтения» (wiki — поисковые запросы Википедии)
+   и запросы видео (yt). Старые id anime, music, culture, psy, content
+   сохранены: на них завязаны ветки рангов и сохранённые профили.
+   Подписи — i18n-ключи int_<id>, группы — intg_<group>.
+*/
+const INTEREST_GROUPS = [
+  { id:'sci', emoji:'🔬' }, { id:'nature', emoji:'🌿' }, { id:'culture', emoji:'🎭' },
+  { id:'life', emoji:'🏃' }, { id:'mind', emoji:'🧠' }, { id:'work', emoji:'💼' }
 ];
+const INTERESTS = [
+  { id:'space',      group:'sci',     emoji:'🚀', en:'space and astronomy',       wiki:['Solar System', 'astronaut', 'black hole'],          yt:['space explained', 'astronomy documentary'] },
+  { id:'science',    group:'sci',     emoji:'🔬', en:'popular science',           wiki:['physics', 'invention', 'experiment'],               yt:['science explained', 'science experiment'] },
+  { id:'tech',       group:'sci',     emoji:'🤖', en:'technology and AI',         wiki:['artificial intelligence', 'smartphone', 'internet'], yt:['tech review', 'AI explained'] },
+  { id:'gaming',     group:'sci',     emoji:'🎮', en:'video games',               wiki:['video game', 'esports'],                            yt:['video game review', 'gaming history'] },
+  { id:'cars',       group:'sci',     emoji:'🏎️', en:'cars and motorsport',       wiki:['car', 'Formula One'],                               yt:['car review', 'Formula One'] },
+  { id:'animals',    group:'nature',  emoji:'🐾', en:'animals and wildlife',      wiki:['animal', 'endangered species'],                     yt:['wildlife documentary', 'animal facts'] },
+  { id:'nature',     group:'nature',  emoji:'🌋', en:'nature and climate',        wiki:['volcano', 'climate', 'rainforest'],                 yt:['nature documentary', 'climate explained'] },
+  { id:'ocean',      group:'nature',  emoji:'🌊', en:'the ocean',                 wiki:['ocean', 'shark', 'coral reef'],                     yt:['ocean documentary', 'deep sea'] },
+  { id:'movies',     group:'culture', emoji:'🎬', en:'movies and TV series',      wiki:['film', 'actor', 'Academy Awards'],                  yt:['movie scene', 'behind the scenes'] },
+  { id:'music',      group:'culture', emoji:'🎸', en:'music of all genres',       wiki:['musician', 'rock music', 'hip hop'],                yt:['music interview', 'musician documentary'] },
+  { id:'anime',      group:'culture', emoji:'🍥', en:'anime and manga',           wiki:['anime', 'manga'],                                   yt:['anime explained', 'manga artist interview'] },
+  { id:'books',      group:'culture', emoji:'📚', en:'books and literature',      wiki:['novel', 'author'],                                  yt:['book review', 'author interview'] },
+  { id:'art',        group:'culture', emoji:'🎨', en:'art and design',            wiki:['painting', 'architecture', 'design'],               yt:['art history', 'design explained'] },
+  { id:'history',    group:'culture', emoji:'🏛️', en:'history',                   wiki:['Ancient Rome', 'World War', 'Middle Ages'],         yt:['history explained', 'history documentary'] },
+  { id:'myths',      group:'culture', emoji:'🐉', en:'myths and legends',         wiki:['Greek mythology', 'legend'],                        yt:['mythology explained', 'legends explained'] },
+  { id:'culture',    group:'culture', emoji:'🌍', en:'everyday life and culture of the target-language country', wiki:['tradition', 'festival', 'city'], yt:['culture explained', 'city walk'] },
+  { id:'travel',     group:'life',    emoji:'✈️', en:'travel',                    wiki:['country', 'island', 'landmark'],                    yt:['travel vlog', 'travel guide'] },
+  { id:'food',       group:'life',    emoji:'🍜', en:'food and cooking',          wiki:['cuisine', 'dish', 'coffee'],                        yt:['cooking', 'recipe'] },
+  { id:'sport',      group:'life',    emoji:'⚽', en:'sport and fitness',         wiki:['association football', 'Olympic Games', 'physical fitness'], yt:['workout', 'sports highlights'] },
+  { id:'health',     group:'life',    emoji:'🩺', en:'health and wellbeing',      wiki:['sleep', 'nutrition'],                               yt:['health explained', 'sleep science'] },
+  { id:'fashion',    group:'life',    emoji:'👗', en:'fashion and style',         wiki:['fashion', 'clothing'],                              yt:['fashion history', 'style tips'] },
+  { id:'relations',  group:'life',    emoji:'💬', en:'relationships and communication', wiki:['friendship', 'emotion'],                       yt:['communication skills', 'relationships advice'] },
+  { id:'psy',        group:'mind',    emoji:'🧠', en:'psychology and the brain',  wiki:['psychology', 'memory', 'dopamine'],                 yt:['psychology explained', 'brain explained'] },
+  { id:'philosophy', group:'mind',    emoji:'🤔', en:'philosophy and big ideas',  wiki:['philosopher', 'ethics'],                            yt:['philosophy explained', 'big ideas'] },
+  { id:'society',    group:'mind',    emoji:'📰', en:'society and current events', wiki:['society', 'internet culture'],                     yt:['news explained', 'society explained'] },
+  { id:'cities',     group:'mind',    emoji:'🏙️', en:'cities and architecture',   wiki:['city', 'skyscraper'],                               yt:['city documentary', 'architecture explained'] },
+  { id:'business',   group:'work',    emoji:'💼', en:'business and startups',     wiki:['company', 'entrepreneur'],                          yt:['business podcast', 'startup story'] },
+  { id:'money',      group:'work',    emoji:'💰', en:'money and personal finance', wiki:['money', 'economy'],                                yt:['personal finance', 'economics explained'] },
+  { id:'content',    group:'work',    emoji:'📱', en:'content creation and social media', wiki:['YouTube', 'social media'],                 yt:['creator interview', 'content creation tips'] },
+  { id:'career',     group:'work',    emoji:'🎓', en:'career and education',      wiki:['university', 'job'],                                yt:['career advice', 'study tips'] }
+];
+function interestLabel(id){ return t('int_' + id) || id; }
+function interestById(id){ return INTERESTS.find(i => i.id === id) || null; }
+// прежний объект подписей — теперь обёртка над i18n
+const INTEREST_LABEL = new Proxy({}, { get: (o, id) => typeof id === 'string' && interestById(id) ? interestLabel(id) : undefined });
 
-const INTEREST_LABEL = {
-  anime:'Anime & manga', music:'Rock / metal / pop', culture:'Culture & daily life',
-  psy:'Psychology & brain', content:'Content & social media'
-};
+/*
+   Чипы интересов, сгруппированные: заголовок группы мелко, чипы под ним,
+   сверху подсказка. Общие для шторки профиля и онбординга.
+*/
+function renderInterestChips(box, picked){
+  box.innerHTML = '';
+  const hint = document.createElement('p');
+  hint.className = 'dim intHint';
+  hint.textContent = t('intHint');
+  box.appendChild(hint);
+  INTEREST_GROUPS.forEach(g=>{
+    const head = document.createElement('div');
+    head.className = 'intGroup';
+    head.textContent = g.emoji + ' ' + t('intg_' + g.id);
+    box.appendChild(head);
+    const row = document.createElement('div');
+    row.className = 'chipRow';
+    INTERESTS.filter(i => i.group === g.id).forEach(it=>{
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'chip' + (picked.has(it.id) ? ' sel' : '');
+      c.textContent = it.emoji + ' ' + interestLabel(it.id);
+      c.setAttribute('aria-pressed', picked.has(it.id) ? 'true' : 'false');
+      c.onclick = ()=>{
+        picked.has(it.id) ? picked.delete(it.id) : picked.add(it.id);
+        c.classList.toggle('sel', picked.has(it.id));
+        c.setAttribute('aria-pressed', picked.has(it.id) ? 'true' : 'false');
+      };
+      row.appendChild(c);
+    });
+    box.appendChild(row);
+  });
+}
 
 const TOPIC_PROMPTS = {
   food:'food and drinks', sport:'sport', travel:'travel', tech:'technology',
@@ -3499,6 +3739,40 @@ ar:{lsWithTeacher:"راجعه مع المعلّم",lsNeedKey:"المعلّم ي�
 tr:{lsWithTeacher:"Öğretmenle birlikte çalış",lsNeedKey:"Bu konunun dersini öğretmen hazırlar — bir Gemini anahtarı bağla",lsPreparing:"Öğretmen dersi hazırlıyor…",lsGenFail:"Ders hazırlanamadı",lsTheory:"Teori",lsToQuiz:"Çalıştım — teste geç",lsToQuizHint:"Testi açmak için teoriyi sonuna kadar oku",lsCheckTitle:"Kendini dene",lsRightIs:"Doğrusu:",lsQuizStage:"Test · {n} / {total}",lsTypeChoice:"Cevabı seç",lsTypeFill:"Boşluğu doldur",lsTypeBuild:"Cümleyi kur",lsTypeFix:"Hatayı bul",lsTypeType:"Yaz",lsTypeListen:"Dinle ve seç",lsFixTap:"Yanlış kelimeye dokun",lsTypePh:"Cevabını yaz",lsNext:"İleri",lsDoneStage:"Sonuç",lsStarsLbl:"3 yıldızdan {n}",lsFirstTry:"İlk denemede doğru: {n} / {total}",lsCheat:"Kopya kâğıdı",lsNextTopic:"Sonraki konu",lsToPath:"Yola dön",lsRetry:"Testi tekrar çöz",lsExitTitle:"Testten çıkılsın mı?",lsExitBody:"Test ilerlemesi kaydedilmeyecek.",lsExitYes:"Çık",lsExitNo:"Kal",schoolEyebrow:"A1 okul programı",schoolOfferText:"Ayrıntılı teori ve testlerle 18 A1 dersi. Yoluna bunlarla başla — seviyen gerçekçi olsun.",schoolNotNow:"Şimdi değil",schoolStart:"A1 ile başla",schoolSheetBody:"Yolun başına 18 A1 dersi gelecek. Eski A1 konularının yerini alırlar; diğer konular arkada kalır ve sırayla açılır, «geçildi» işaretleri kaldırılır. Ders geçmişi korunur, eski plan «Plan geçmişi»nden geri yüklenebilir. Profildeki seviyen A1 olur.",schoolReason:"A1 okul programı: teori ve testlerle 18 ders"}
 };
 Object.keys(I18N_EXT25).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT25[code]); });
+
+// школа всех уровней, «Живая речь», экзамен уровня
+const I18N_EXT26 = {
+ru:{schoolEyebrow:"Школьная программа {lvl}",schoolOfferText:"{n} уроков {lvl} с подробной теорией и тестами. Начни этот уровень с них — так он будет честным.",schoolStart:"Начать {lvl} со школы",schoolSheetBody:"В путь встанут {n} уроков {lvl} вместо тем {lvl} от модели. Уровни ниже останутся как есть, а темы с {lvl} и дальше откроются по порядку — отметки «пройдено» у них снимутся. История уроков сохранится, а прежний план можно вернуть в «Истории плана».",schoolReason:"Школьная программа {lvl}: {n} уроков с теорией и тестами",lsLive:"Живая речь",lsDialogue:"Диалог",lsMonologue:"Монолог",lsShowTr:"Показать перевод",lsHideTr:"Скрыть перевод",lsTypeDialog:"Выбери реплику",examEyebrow:"Итоговый тест",examBadge:"{n} вопросов",examPassedBadge:"Сдан ✓",examTitle:"Экзамен {lvl}",examCanDo:"Уже знаешь {lvl}? Сдай тест по всем {n} темам и сразу переходи на {next}.",examCta:"Пройти тест",examNote:"{q} вопросов · сдашь на {pass}+ — сразу откроется {next}",examSheetEyebrow:"Экзамен на уровень",examSheetTitle:"Перейти сразу на {next}?",examSheetText:"Проверим, что ты уверенно знаешь все {n} тем {lvl}. Уроки можно не проходить.",examRow1:"{q} вопросов по всем темам {lvl}",examRow2:"Примерно 20–25 минут",examRow3:"Нужно {pass} верных ответа из {q}",examRow4:"Каждый вопрос — одна попытка",examSheetNote:"Сдашь — все темы {lvl} засчитаются и откроется {next}. Не сдашь — путь останется как был, а мы покажем, что повторить.",examStart:"Начать тест",examQStage:"Экзамен {lvl} · {type}",examAfter:"Разбор ошибок — после теста",examPassedEyebrow:"Экзамен {lvl} сдан",examFailedEyebrow:"Экзамен {lvl} не сдан",examOpened:"Уровень {next} открыт",examPassedText:"Все {n} тем {lvl} засчитаны. Путь продолжится с первой темы {next}.",examShort:"Не хватило верных ответов: {k}",examFailedText:"Нужно {pass} из {q}. Путь остался как был — повтори эти темы и попробуй снова.",examRight:"верно",examWrong:"ошибок",examRepeat:"Что повторить",examLessonNo:"Урок {n}",examErrN:"ошибок: {n}",examGo:"Перейти на {next}",examBack:"Вернуться к пути",examReview:"Разобрать ошибки ({n})",examReviewTitle:"Разбор ошибок",examYourAnswer:"Твой ответ",examRightAnswer:"Верно",examWhy:"Почему",examBackToResult:"К итогу"},
+en:{schoolEyebrow:"School program {lvl}",schoolOfferText:"{n} {lvl} lessons with detailed theory and tests. Start this level with them — it will be honest.",schoolStart:"Start {lvl} with school",schoolSheetBody:"{n} {lvl} lessons will replace the model's {lvl} topics in your path. Lower levels stay as they are; topics from {lvl} on open in order, and their \"passed\" marks are cleared. Lesson history is kept, and the old plan can be restored from \"Plan history\".",schoolReason:"School program {lvl}: {n} lessons with theory and tests",lsLive:"Real speech",lsDialogue:"Dialogue",lsMonologue:"Monologue",lsShowTr:"Show translation",lsHideTr:"Hide translation",lsTypeDialog:"Choose the line",examEyebrow:"Final test",examBadge:"{n} questions",examPassedBadge:"Passed ✓",examTitle:"{lvl} exam",examCanDo:"Already know {lvl}? Pass a test on all {n} topics and move straight to {next}.",examCta:"Take the test",examNote:"{q} questions · score {pass}+ and {next} opens right away",examSheetEyebrow:"Level exam",examSheetTitle:"Jump straight to {next}?",examSheetText:"We'll check that you know all {n} {lvl} topics. You can skip the lessons.",examRow1:"{q} questions on all {lvl} topics",examRow2:"About 20–25 minutes",examRow3:"You need {pass} correct answers out of {q}",examRow4:"One attempt per question",examSheetNote:"Pass — all {lvl} topics count and {next} opens. Don't pass — your path stays as it was, and we'll show what to review.",examStart:"Start the test",examQStage:"{lvl} exam · {type}",examAfter:"Mistake review — after the test",examPassedEyebrow:"{lvl} exam passed",examFailedEyebrow:"{lvl} exam not passed",examOpened:"Level {next} unlocked",examPassedText:"All {n} {lvl} topics count. Your path continues from the first {next} topic.",examShort:"Correct answers short: {k}",examFailedText:"You need {pass} of {q}. Your path stays as it was — review these topics and try again.",examRight:"correct",examWrong:"mistakes",examRepeat:"What to review",examLessonNo:"Lesson {n}",examErrN:"mistakes: {n}",examGo:"Go to {next}",examBack:"Back to the path",examReview:"Review mistakes ({n})",examReviewTitle:"Mistake review",examYourAnswer:"Your answer",examRightAnswer:"Correct",examWhy:"Why",examBackToResult:"Back to result"},
+es:{schoolEyebrow:"Programa escolar {lvl}",schoolOfferText:"{n} lecciones {lvl} con teoría detallada y tests. Empieza este nivel con ellas: así será real.",schoolStart:"Empezar {lvl} con la escuela",schoolSheetBody:"En tu camino entrarán {n} lecciones {lvl} en lugar de los temas {lvl} del modelo. Los niveles inferiores no cambian; los temas desde {lvl} se abren en orden y pierden la marca de «superado». El historial de lecciones se conserva y el plan anterior se puede recuperar en «Historial del plan».",schoolReason:"Programa escolar {lvl}: {n} lecciones con teoría y tests",lsLive:"Habla real",lsDialogue:"Diálogo",lsMonologue:"Monólogo",lsShowTr:"Mostrar traducción",lsHideTr:"Ocultar traducción",lsTypeDialog:"Elige la réplica",examEyebrow:"Test final",examBadge:"{n} preguntas",examPassedBadge:"Aprobado ✓",examTitle:"Examen {lvl}",examCanDo:"¿Ya sabes {lvl}? Aprueba un test de los {n} temas y pasa directo a {next}.",examCta:"Hacer el test",examNote:"{q} preguntas · con {pass}+ se abre {next} al instante",examSheetEyebrow:"Examen de nivel",examSheetTitle:"¿Pasar directo a {next}?",examSheetText:"Comprobaremos que dominas los {n} temas de {lvl}. Puedes saltarte las lecciones.",examRow1:"{q} preguntas de todos los temas de {lvl}",examRow2:"Unos 20–25 minutos",examRow3:"Necesitas {pass} respuestas correctas de {q}",examRow4:"Un intento por pregunta",examSheetNote:"Si apruebas, todos los temas de {lvl} cuentan y se abre {next}. Si no, tu camino sigue igual y te mostramos qué repasar.",examStart:"Empezar el test",examQStage:"Examen {lvl} · {type}",examAfter:"Revisión de errores — después del test",examPassedEyebrow:"Examen {lvl} aprobado",examFailedEyebrow:"Examen {lvl} no aprobado",examOpened:"Nivel {next} abierto",examPassedText:"Los {n} temas de {lvl} cuentan. Tu camino sigue desde el primer tema de {next}.",examShort:"Faltaron respuestas correctas: {k}",examFailedText:"Necesitas {pass} de {q}. Tu camino sigue igual: repasa estos temas e inténtalo de nuevo.",examRight:"correctas",examWrong:"errores",examRepeat:"Qué repasar",examLessonNo:"Lección {n}",examErrN:"errores: {n}",examGo:"Ir a {next}",examBack:"Volver al camino",examReview:"Revisar errores ({n})",examReviewTitle:"Revisión de errores",examYourAnswer:"Tu respuesta",examRightAnswer:"Correcta",examWhy:"Por qué",examBackToResult:"Al resultado"},
+fr:{schoolEyebrow:"Programme scolaire {lvl}",schoolOfferText:"{n} leçons {lvl} avec théorie détaillée et tests. Commence ce niveau par elles : il sera honnête.",schoolStart:"Commencer {lvl} par l’école",schoolSheetBody:"{n} leçons {lvl} remplaceront les thèmes {lvl} du modèle dans ton parcours. Les niveaux inférieurs ne changent pas ; les thèmes à partir de {lvl} s’ouvrent dans l’ordre et perdent leur marque « réussi ». L’historique des leçons est conservé et l’ancien plan peut être restauré dans « Historique du plan ».",schoolReason:"Programme scolaire {lvl} : {n} leçons avec théorie et tests",lsLive:"Langue vivante",lsDialogue:"Dialogue",lsMonologue:"Monologue",lsShowTr:"Afficher la traduction",lsHideTr:"Masquer la traduction",lsTypeDialog:"Choisis la réplique",examEyebrow:"Test final",examBadge:"{n} questions",examPassedBadge:"Réussi ✓",examTitle:"Examen {lvl}",examCanDo:"Tu connais déjà {lvl} ? Réussis un test sur les {n} thèmes et passe directement à {next}.",examCta:"Passer le test",examNote:"{q} questions · avec {pass}+ {next} s’ouvre tout de suite",examSheetEyebrow:"Examen de niveau",examSheetTitle:"Passer directement à {next} ?",examSheetText:"On vérifie que tu maîtrises les {n} thèmes de {lvl}. Les leçons sont facultatives.",examRow1:"{q} questions sur tous les thèmes de {lvl}",examRow2:"Environ 20–25 minutes",examRow3:"Il faut {pass} bonnes réponses sur {q}",examRow4:"Une seule tentative par question",examSheetNote:"Réussi : tous les thèmes de {lvl} comptent et {next} s’ouvre. Raté : ton parcours reste tel quel et on te montre quoi revoir.",examStart:"Commencer le test",examQStage:"Examen {lvl} · {type}",examAfter:"Correction des erreurs — après le test",examPassedEyebrow:"Examen {lvl} réussi",examFailedEyebrow:"Examen {lvl} non réussi",examOpened:"Niveau {next} ouvert",examPassedText:"Les {n} thèmes de {lvl} comptent. Ton parcours reprend au premier thème de {next}.",examShort:"Bonnes réponses manquantes : {k}",examFailedText:"Il faut {pass} sur {q}. Ton parcours reste tel quel : revois ces thèmes et réessaie.",examRight:"justes",examWrong:"erreurs",examRepeat:"À revoir",examLessonNo:"Leçon {n}",examErrN:"erreurs : {n}",examGo:"Aller à {next}",examBack:"Retour au parcours",examReview:"Revoir les erreurs ({n})",examReviewTitle:"Correction des erreurs",examYourAnswer:"Ta réponse",examRightAnswer:"Bonne réponse",examWhy:"Pourquoi",examBackToResult:"Au résultat"},
+de:{schoolEyebrow:"Schulprogramm {lvl}",schoolOfferText:"{n} {lvl}-Lektionen mit ausführlicher Theorie und Tests. Beginne dieses Niveau damit — so ist es ehrlich.",schoolStart:"{lvl} mit der Schule beginnen",schoolSheetBody:"{n} {lvl}-Lektionen ersetzen die {lvl}-Themen des Modells in deinem Pfad. Niedrigere Niveaus bleiben, Themen ab {lvl} öffnen sich der Reihe nach, ihre „bestanden“-Markierungen werden entfernt. Der Lektionsverlauf bleibt, und der alte Plan lässt sich im „Planverlauf“ wiederherstellen.",schoolReason:"Schulprogramm {lvl}: {n} Lektionen mit Theorie und Tests",lsLive:"Echte Sprache",lsDialogue:"Dialog",lsMonologue:"Monolog",lsShowTr:"Übersetzung zeigen",lsHideTr:"Übersetzung ausblenden",lsTypeDialog:"Wähle die Antwort",examEyebrow:"Abschlusstest",examBadge:"{n} Fragen",examPassedBadge:"Bestanden ✓",examTitle:"{lvl}-Prüfung",examCanDo:"Kannst du {lvl} schon? Bestehe einen Test zu allen {n} Themen und geh direkt zu {next}.",examCta:"Test machen",examNote:"{q} Fragen · ab {pass} richtig öffnet sich {next} sofort",examSheetEyebrow:"Niveauprüfung",examSheetTitle:"Direkt zu {next}?",examSheetText:"Wir prüfen, ob du alle {n} Themen von {lvl} sicher kannst. Die Lektionen kannst du überspringen.",examRow1:"{q} Fragen zu allen Themen von {lvl}",examRow2:"Etwa 20–25 Minuten",examRow3:"Du brauchst {pass} richtige Antworten von {q}",examRow4:"Pro Frage ein Versuch",examSheetNote:"Bestanden — alle Themen von {lvl} zählen und {next} öffnet sich. Nicht bestanden — dein Pfad bleibt, und wir zeigen, was du wiederholen solltest.",examStart:"Test starten",examQStage:"{lvl}-Prüfung · {type}",examAfter:"Fehleranalyse — nach dem Test",examPassedEyebrow:"{lvl}-Prüfung bestanden",examFailedEyebrow:"{lvl}-Prüfung nicht bestanden",examOpened:"Niveau {next} freigeschaltet",examPassedText:"Alle {n} Themen von {lvl} zählen. Dein Pfad geht mit dem ersten Thema von {next} weiter.",examShort:"Fehlende richtige Antworten: {k}",examFailedText:"Du brauchst {pass} von {q}. Dein Pfad bleibt — wiederhole diese Themen und versuch es noch einmal.",examRight:"richtig",examWrong:"Fehler",examRepeat:"Was wiederholen",examLessonNo:"Lektion {n}",examErrN:"Fehler: {n}",examGo:"Zu {next}",examBack:"Zurück zum Pfad",examReview:"Fehler ansehen ({n})",examReviewTitle:"Fehleranalyse",examYourAnswer:"Deine Antwort",examRightAnswer:"Richtig",examWhy:"Warum",examBackToResult:"Zum Ergebnis"},
+it:{schoolEyebrow:"Programma scolastico {lvl}",schoolOfferText:"{n} lezioni {lvl} con teoria dettagliata e test. Inizia questo livello da qui: sarà onesto.",schoolStart:"Inizia {lvl} con la scuola",schoolSheetBody:"Nel percorso entreranno {n} lezioni {lvl} al posto dei temi {lvl} del modello. I livelli inferiori restano; i temi da {lvl} in poi si aprono in ordine e perdono il segno «superato». La cronologia delle lezioni resta e il vecchio piano si può ripristinare da «Cronologia del piano».",schoolReason:"Programma scolastico {lvl}: {n} lezioni con teoria e test",lsLive:"Lingua viva",lsDialogue:"Dialogo",lsMonologue:"Monologo",lsShowTr:"Mostra traduzione",lsHideTr:"Nascondi traduzione",lsTypeDialog:"Scegli la battuta",examEyebrow:"Test finale",examBadge:"{n} domande",examPassedBadge:"Superato ✓",examTitle:"Esame {lvl}",examCanDo:"Conosci già {lvl}? Supera un test su tutti i {n} temi e passa subito a {next}.",examCta:"Fai il test",examNote:"{q} domande · con {pass}+ si apre subito {next}",examSheetEyebrow:"Esame di livello",examSheetTitle:"Passare subito a {next}?",examSheetText:"Controlliamo che tu conosca bene tutti i {n} temi di {lvl}. Le lezioni si possono saltare.",examRow1:"{q} domande su tutti i temi di {lvl}",examRow2:"Circa 20–25 minuti",examRow3:"Servono {pass} risposte giuste su {q}",examRow4:"Un solo tentativo per domanda",examSheetNote:"Superato: tutti i temi di {lvl} contano e si apre {next}. Non superato: il percorso resta com’era e ti mostriamo cosa ripassare.",examStart:"Inizia il test",examQStage:"Esame {lvl} · {type}",examAfter:"Revisione degli errori — dopo il test",examPassedEyebrow:"Esame {lvl} superato",examFailedEyebrow:"Esame {lvl} non superato",examOpened:"Livello {next} sbloccato",examPassedText:"Tutti i {n} temi di {lvl} contano. Il percorso continua dal primo tema di {next}.",examShort:"Risposte giuste mancanti: {k}",examFailedText:"Servono {pass} su {q}. Il percorso resta com’era: ripassa questi temi e riprova.",examRight:"giuste",examWrong:"errori",examRepeat:"Cosa ripassare",examLessonNo:"Lezione {n}",examErrN:"errori: {n}",examGo:"Vai a {next}",examBack:"Torna al percorso",examReview:"Rivedi gli errori ({n})",examReviewTitle:"Revisione degli errori",examYourAnswer:"La tua risposta",examRightAnswer:"Giusta",examWhy:"Perché",examBackToResult:"Al risultato"},
+pt:{schoolEyebrow:"Programa escolar {lvl}",schoolOfferText:"{n} aulas {lvl} com teoria detalhada e testes. Comece este nível por elas — assim ele será real.",schoolStart:"Começar {lvl} pela escola",schoolSheetBody:"Na sua trilha entram {n} aulas {lvl} no lugar dos temas {lvl} do modelo. Os níveis abaixo ficam como estão; os temas a partir de {lvl} abrem em ordem e perdem a marca de «concluído». O histórico de aulas fica salvo e o plano anterior pode ser restaurado no «Histórico do plano».",schoolReason:"Programa escolar {lvl}: {n} aulas com teoria e testes",lsLive:"Fala real",lsDialogue:"Diálogo",lsMonologue:"Monólogo",lsShowTr:"Mostrar tradução",lsHideTr:"Ocultar tradução",lsTypeDialog:"Escolha a fala",examEyebrow:"Teste final",examBadge:"{n} perguntas",examPassedBadge:"Aprovado ✓",examTitle:"Exame {lvl}",examCanDo:"Já sabe {lvl}? Passe num teste sobre os {n} temas e vá direto para {next}.",examCta:"Fazer o teste",examNote:"{q} perguntas · com {pass}+ o {next} abre na hora",examSheetEyebrow:"Exame de nível",examSheetTitle:"Ir direto para {next}?",examSheetText:"Vamos verificar se você domina os {n} temas de {lvl}. Dá para pular as aulas.",examRow1:"{q} perguntas sobre todos os temas de {lvl}",examRow2:"Cerca de 20–25 minutos",examRow3:"São necessárias {pass} respostas certas de {q}",examRow4:"Uma tentativa por pergunta",examSheetNote:"Passou: todos os temas de {lvl} contam e o {next} abre. Não passou: a trilha fica como estava e mostramos o que revisar.",examStart:"Começar o teste",examQStage:"Exame {lvl} · {type}",examAfter:"Revisão de erros — depois do teste",examPassedEyebrow:"Exame {lvl} aprovado",examFailedEyebrow:"Exame {lvl} não aprovado",examOpened:"Nível {next} liberado",examPassedText:"Os {n} temas de {lvl} contam. A trilha continua do primeiro tema de {next}.",examShort:"Faltaram respostas certas: {k}",examFailedText:"São necessárias {pass} de {q}. A trilha ficou como estava — revise estes temas e tente de novo.",examRight:"certas",examWrong:"erros",examRepeat:"O que revisar",examLessonNo:"Aula {n}",examErrN:"erros: {n}",examGo:"Ir para {next}",examBack:"Voltar à trilha",examReview:"Revisar erros ({n})",examReviewTitle:"Revisão de erros",examYourAnswer:"Sua resposta",examRightAnswer:"Certa",examWhy:"Por quê",examBackToResult:"Ao resultado"},
+zh:{schoolEyebrow:"{lvl} 学校课程",schoolOfferText:"{n} 节 {lvl} 课，配有详细理论和测验。从这里开始这个级别，水平才真实。",schoolStart:"用学校课程开始 {lvl}",schoolSheetBody:"路径中将用 {n} 节 {lvl} 课替换模型生成的 {lvl} 主题。更低的级别保持不变；从 {lvl} 起的主题按顺序解锁，并清除「已完成」标记。课程历史会保留，旧计划可在「计划历史」中恢复。",schoolReason:"{lvl} 学校课程：{n} 节带理论和测验的课",lsLive:"真实口语",lsDialogue:"对话",lsMonologue:"独白",lsShowTr:"显示翻译",lsHideTr:"隐藏翻译",lsTypeDialog:"选择对白",examEyebrow:"结业测验",examBadge:"{n} 道题",examPassedBadge:"已通过 ✓",examTitle:"{lvl} 考试",examCanDo:"已经掌握 {lvl}？通过全部 {n} 个主题的测验，直接进入 {next}。",examCta:"开始测验",examNote:"{q} 道题 · 答对 {pass}+ 立即解锁 {next}",examSheetEyebrow:"级别考试",examSheetTitle:"直接进入 {next}？",examSheetText:"我们会检查你是否熟练掌握 {lvl} 的全部 {n} 个主题。可以不上课。",examRow1:"{q} 道题，覆盖 {lvl} 全部主题",examRow2:"约 20–25 分钟",examRow3:"需要在 {q} 题中答对 {pass} 题",examRow4:"每题只有一次机会",examSheetNote:"通过 —— {lvl} 全部主题计入，{next} 解锁。未通过 —— 路径保持不变，我们会告诉你该复习什么。",examStart:"开始测验",examQStage:"{lvl} 考试 · {type}",examAfter:"错题解析在测验后",examPassedEyebrow:"{lvl} 考试已通过",examFailedEyebrow:"{lvl} 考试未通过",examOpened:"{next} 级已解锁",examPassedText:"{lvl} 的全部 {n} 个主题已计入。路径将从 {next} 的第一个主题继续。",examShort:"还差答对题数：{k}",examFailedText:"需要 {q} 题中答对 {pass} 题。路径保持不变——复习这些主题后再试一次。",examRight:"答对",examWrong:"错误",examRepeat:"需要复习",examLessonNo:"第 {n} 课",examErrN:"错误：{n}",examGo:"前往 {next}",examBack:"返回路径",examReview:"查看错题（{n}）",examReviewTitle:"错题解析",examYourAnswer:"你的答案",examRightAnswer:"正确答案",examWhy:"原因",examBackToResult:"返回结果"},
+ja:{schoolEyebrow:"{lvl} スクールプログラム",schoolOfferText:"詳しい理論とテスト付きの {lvl} レッスン {n} 回。このレベルはここから始めれば正確になります。",schoolStart:"{lvl} をスクールで始める",schoolSheetBody:"パスでは、モデルの {lvl} トピックの代わりに {lvl} レッスン {n} 回が入ります。下のレベルはそのまま、{lvl} 以降のトピックは順番に開き、「完了」の印は外れます。レッスン履歴は残り、以前のプランは「プラン履歴」から戻せます。",schoolReason:"{lvl} スクールプログラム：理論とテスト付きの {n} レッスン",lsLive:"生きた英語",lsDialogue:"ダイアログ",lsMonologue:"モノローグ",lsShowTr:"訳を表示",lsHideTr:"訳を隠す",lsTypeDialog:"せりふを選ぶ",examEyebrow:"修了テスト",examBadge:"{n} 問",examPassedBadge:"合格 ✓",examTitle:"{lvl} 試験",examCanDo:"{lvl} はもう分かる？全 {n} トピックのテストに合格して、すぐ {next} へ。",examCta:"テストを受ける",examNote:"{q} 問 · {pass} 問以上正解ですぐ {next} が開きます",examSheetEyebrow:"レベル試験",examSheetTitle:"すぐに {next} へ進みますか？",examSheetText:"{lvl} の全 {n} トピックを確実に分かっているか確かめます。レッスンは飛ばせます。",examRow1:"{lvl} の全トピックから {q} 問",examRow2:"約 20〜25 分",examRow3:"{q} 問中 {pass} 問の正解が必要",examRow4:"各問題は 1 回だけ",examSheetNote:"合格すると {lvl} の全トピックが完了になり {next} が開きます。不合格ならパスはそのままで、復習すべき所をお見せします。",examStart:"テストを始める",examQStage:"{lvl} 試験 · {type}",examAfter:"間違いの解説はテストの後",examPassedEyebrow:"{lvl} 試験 合格",examFailedEyebrow:"{lvl} 試験 不合格",examOpened:"{next} レベルが開きました",examPassedText:"{lvl} の全 {n} トピックが完了になりました。パスは {next} の最初のトピックから続きます。",examShort:"足りなかった正解数：{k}",examFailedText:"{q} 問中 {pass} 問が必要です。パスはそのまま——これらのトピックを復習してもう一度。",examRight:"正解",examWrong:"間違い",examRepeat:"復習すること",examLessonNo:"レッスン {n}",examErrN:"間違い：{n}",examGo:"{next} へ進む",examBack:"パスに戻る",examReview:"間違いを見る（{n}）",examReviewTitle:"間違いの解説",examYourAnswer:"あなたの答え",examRightAnswer:"正解",examWhy:"理由",examBackToResult:"結果に戻る"},
+ko:{schoolEyebrow:"{lvl} 학교 과정",schoolOfferText:"자세한 이론과 테스트가 있는 {lvl} 수업 {n}개. 이 레벨을 여기서 시작하면 정확해져요.",schoolStart:"{lvl}를 학교 과정으로 시작",schoolSheetBody:"경로에서 모델의 {lvl} 주제 대신 {lvl} 수업 {n}개가 들어갑니다. 아래 레벨은 그대로이고, {lvl}부터의 주제는 차례대로 열리며 「완료」 표시는 지워져요. 수업 기록은 남고, 이전 계획은 「계획 기록」에서 되돌릴 수 있어요.",schoolReason:"{lvl} 학교 과정: 이론과 테스트가 있는 수업 {n}개",lsLive:"실전 회화",lsDialogue:"대화",lsMonologue:"독백",lsShowTr:"번역 보기",lsHideTr:"번역 숨기기",lsTypeDialog:"대사를 고르세요",examEyebrow:"최종 테스트",examBadge:"{n}문항",examPassedBadge:"합격 ✓",examTitle:"{lvl} 시험",examCanDo:"{lvl}를 이미 알아요? 모든 {n}개 주제 테스트에 합격하고 바로 {next}로 가세요.",examCta:"테스트 보기",examNote:"{q}문항 · {pass}개 이상 맞히면 바로 {next}가 열려요",examSheetEyebrow:"레벨 시험",examSheetTitle:"바로 {next}로 갈까요?",examSheetText:"{lvl}의 모든 {n}개 주제를 확실히 아는지 확인해요. 수업은 건너뛰어도 돼요.",examRow1:"{lvl} 전 주제 {q}문항",examRow2:"약 20–25분",examRow3:"{q}문항 중 {pass}개를 맞혀야 해요",examRow4:"문항마다 한 번만 시도",examSheetNote:"합격하면 {lvl}의 모든 주제가 인정되고 {next}가 열려요. 불합격이면 경로는 그대로이고, 복습할 부분을 보여 드려요.",examStart:"테스트 시작",examQStage:"{lvl} 시험 · {type}",examAfter:"오답 풀이는 테스트 후에",examPassedEyebrow:"{lvl} 시험 합격",examFailedEyebrow:"{lvl} 시험 불합격",examOpened:"{next} 레벨이 열렸어요",examPassedText:"{lvl}의 모든 {n}개 주제가 인정됐어요. 경로는 {next}의 첫 주제부터 이어져요.",examShort:"부족한 정답 수: {k}",examFailedText:"{q}문항 중 {pass}개가 필요해요. 경로는 그대로예요 — 이 주제들을 복습하고 다시 도전하세요.",examRight:"정답",examWrong:"오답",examRepeat:"복습할 것",examLessonNo:"{n}과",examErrN:"오답: {n}",examGo:"{next}로 가기",examBack:"경로로 돌아가기",examReview:"오답 보기 ({n})",examReviewTitle:"오답 풀이",examYourAnswer:"내 답",examRightAnswer:"정답",examWhy:"이유",examBackToResult:"결과로"},
+ar:{schoolEyebrow:"برنامج المدرسة {lvl}",schoolOfferText:"{n} درسًا من {lvl} مع شرح مفصّل واختبارات. ابدأ هذا المستوى بها ليكون حقيقيًا.",schoolStart:"ابدأ {lvl} بالمدرسة",schoolSheetBody:"ستحلّ {n} درسًا من {lvl} محل موضوعات {lvl} التي أنشأها النموذج في مسارك. تبقى المستويات الأدنى كما هي، وتُفتح الموضوعات من {lvl} فصاعدًا بالترتيب مع إزالة علامة «مُنجز». يبقى سجل الدروس، ويمكن استعادة الخطة السابقة من «سجل الخطة».",schoolReason:"برنامج المدرسة {lvl}: {n} درسًا مع شرح واختبارات",lsLive:"اللغة الحية",lsDialogue:"حوار",lsMonologue:"مونولوج",lsShowTr:"إظهار الترجمة",lsHideTr:"إخفاء الترجمة",lsTypeDialog:"اختر الجملة",examEyebrow:"الاختبار النهائي",examBadge:"{n} سؤالًا",examPassedBadge:"ناجح ✓",examTitle:"امتحان {lvl}",examCanDo:"تعرف {lvl} بالفعل؟ انجح في اختبار على كل الموضوعات الـ{n} وانتقل مباشرة إلى {next}.",examCta:"ابدأ الاختبار",examNote:"{q} سؤالًا · بـ{pass}+ يُفتح {next} فورًا",examSheetEyebrow:"امتحان المستوى",examSheetTitle:"الانتقال مباشرة إلى {next}؟",examSheetText:"سنتحقق من أنك تتقن كل موضوعات {lvl} الـ{n}. يمكنك تخطّي الدروس.",examRow1:"{q} سؤالًا عن كل موضوعات {lvl}",examRow2:"نحو 20–25 دقيقة",examRow3:"تحتاج {pass} إجابة صحيحة من {q}",examRow4:"محاولة واحدة لكل سؤال",examSheetNote:"إن نجحت تُحتسب كل موضوعات {lvl} ويُفتح {next}. وإن لم تنجح يبقى مسارك كما هو، وسنريك ما تراجعه.",examStart:"ابدأ الاختبار",examQStage:"امتحان {lvl} · {type}",examAfter:"مراجعة الأخطاء — بعد الاختبار",examPassedEyebrow:"نجحت في امتحان {lvl}",examFailedEyebrow:"لم تنجح في امتحان {lvl}",examOpened:"فُتح المستوى {next}",examPassedText:"احتُسبت كل موضوعات {lvl} الـ{n}. سيستمر مسارك من أول موضوع في {next}.",examShort:"نقص الإجابات الصحيحة: {k}",examFailedText:"تحتاج {pass} من {q}. بقي مسارك كما هو — راجع هذه الموضوعات وحاول مجددًا.",examRight:"صحيحة",examWrong:"أخطاء",examRepeat:"ما تراجعه",examLessonNo:"الدرس {n}",examErrN:"أخطاء: {n}",examGo:"انتقل إلى {next}",examBack:"العودة إلى المسار",examReview:"مراجعة الأخطاء ({n})",examReviewTitle:"مراجعة الأخطاء",examYourAnswer:"إجابتك",examRightAnswer:"الصحيح",examWhy:"لماذا",examBackToResult:"إلى النتيجة"},
+tr:{schoolEyebrow:"{lvl} okul programı",schoolOfferText:"Ayrıntılı teori ve testlerle {n} {lvl} dersi. Bu seviyeye bunlarla başla — gerçekçi olsun.",schoolStart:"{lvl} seviyesine okulla başla",schoolSheetBody:"Yolunda modelin {lvl} konuları yerine {n} {lvl} dersi yer alacak. Alt seviyeler aynı kalır; {lvl} ve sonrasındaki konular sırayla açılır ve «geçildi» işaretleri kaldırılır. Ders geçmişi korunur, eski plan «Plan geçmişi»nden geri yüklenebilir.",schoolReason:"{lvl} okul programı: teori ve testlerle {n} ders",lsLive:"Gerçek konuşma",lsDialogue:"Diyalog",lsMonologue:"Monolog",lsShowTr:"Çeviriyi göster",lsHideTr:"Çeviriyi gizle",lsTypeDialog:"Repliği seç",examEyebrow:"Bitiş testi",examBadge:"{n} soru",examPassedBadge:"Geçti ✓",examTitle:"{lvl} sınavı",examCanDo:"{lvl} seviyesini zaten biliyor musun? {n} konunun hepsinden testi geç ve doğrudan {next} seviyesine geç.",examCta:"Testi çöz",examNote:"{q} soru · {pass}+ doğruyla {next} hemen açılır",examSheetEyebrow:"Seviye sınavı",examSheetTitle:"Doğrudan {next} seviyesine geçilsin mi?",examSheetText:"{lvl} seviyesinin {n} konusunu iyi bildiğini kontrol edeceğiz. Dersleri atlayabilirsin.",examRow1:"{lvl} tüm konularından {q} soru",examRow2:"Yaklaşık 20–25 dakika",examRow3:"{q} sorudan {pass} doğru gerekir",examRow4:"Her soruda tek deneme",examSheetNote:"Geçersen {lvl} konularının hepsi sayılır ve {next} açılır. Geçemezsen yolun olduğu gibi kalır, neyi tekrar etmen gerektiğini gösteririz.",examStart:"Testi başlat",examQStage:"{lvl} sınavı · {type}",examAfter:"Hata çözümü — testten sonra",examPassedEyebrow:"{lvl} sınavı geçildi",examFailedEyebrow:"{lvl} sınavı geçilemedi",examOpened:"{next} seviyesi açıldı",examPassedText:"{lvl} seviyesinin {n} konusunun hepsi sayıldı. Yol {next} seviyesinin ilk konusundan devam ediyor.",examShort:"Eksik doğru cevap: {k}",examFailedText:"{q} sorudan {pass} gerekir. Yolun olduğu gibi kaldı — bu konuları tekrar et ve yeniden dene.",examRight:"doğru",examWrong:"hata",examRepeat:"Neyi tekrar etmeli",examLessonNo:"Ders {n}",examErrN:"hata: {n}",examGo:"{next} seviyesine geç",examBack:"Yola dön",examReview:"Hataları incele ({n})",examReviewTitle:"Hata çözümü",examYourAnswer:"Senin cevabın",examRightAnswer:"Doğrusu",examWhy:"Neden",examBackToResult:"Sonuca dön"}
+};
+Object.keys(I18N_EXT26).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT26[code]); });
+
+// интересы v2, «Чтение», видео-перерыв
+const I18N_EXT27 = {
+ru:{int_space:"Космос",int_science:"Наука",int_tech:"Технологии и ИИ",int_gaming:"Видеоигры",int_cars:"Машины",int_animals:"Животные",int_nature:"Природа и климат",int_ocean:"Океан",int_movies:"Кино и сериалы",int_music:"Музыка",int_anime:"Аниме и манга",int_books:"Книги",int_art:"Искусство и дизайн",int_history:"История",int_myths:"Мифы и легенды",int_culture:"Культура стран",int_travel:"Путешествия",int_food:"Еда и кухня",int_sport:"Спорт и фитнес",int_health:"Здоровье",int_fashion:"Мода и стиль",int_relations:"Отношения и общение",int_psy:"Психология и мозг",int_philosophy:"Философия",int_society:"Общество и новости",int_cities:"Города и архитектура",int_business:"Бизнес и стартапы",int_money:"Деньги и финансы",int_content:"Блогинг и соцсети",int_career:"Карьера и учёба",intg_sci:"Наука и техника",intg_nature:"Природа",intg_culture:"Культура",intg_life:"Жизнь",intg_mind:"Мозг и мир",intg_work:"Работа и деньги",intHint:"Выбери 3–7 — по ним подбираются слова, статьи и видео",readDayTitle:"📖 Статья дня",readOther:"Другая",readTitle:"Чтение",readLoading:"Ищу статью…",readAdapting:"Подстраиваю статью под твой уровень…",readNoKey:"Подключи ключ — статья подстроится под твой уровень",readGlossary:"Словарик",readQuestions:"Проверь понимание",readGrammar:"Грамматика урока в тексте",readLicAdaptedA:"Текст адаптирован по статье «",readLicAdaptedB:"» из Википедии",readLicOrig:"Текст: Википедия, статья",readFail:"Не удалось найти статью — попробуй ещё раз",readWordLoading:"Перевожу…",readAddDeck:"В колоду",readAdded:"Добавлено в колоду",readWordNoKey:"Для перевода нужен ключ Gemini",readFromLesson:"📖 Почитать по теме",readTapHint:"Нажми на слово — покажу перевод",readDone:"Дочитал! +5 XP",readEmpty:"Нажми — откроется статья по твоим интересам",readLevel:"Уровень {lvl}",vidTitle:"🎬 Перерыв: смотри на английском",vidSearchPh:"Найди видео на английском или вставь ссылку",vidLinkPh:"Вставь ссылку на YouTube",vidFind:"Найти",vidOpen:"Открыть",vidLeft:"Поиск: осталось {n} сегодня · с подпиской {p}",vidLeftPrem:"Поиск: осталось {n} из {p}",vidUsed:"Поиск на сегодня использован. С подпиской — {p} в день",vidOnlyLink:"Сейчас можно только вставить ссылку",vidQuota:"Поиск временно недоступен — посмотри что-нибудь из подборки",vidOther:"🎲 Другое из подборки",vidClose:"Закрыть",vidDubHint:"Слышишь русскую озвучку? ⚙ → Звуковая дорожка → English (original)",vidOpenYt:"Открыть на YouTube",vidUnavailable:"Это видео нельзя посмотреть здесь",vidNext:"Дальше",vidSearchFail:"Поиск не получился",vidNoResults:"Ничего не нашлось"},
+en:{int_space:"Space",int_science:"Science",int_tech:"Tech & AI",int_gaming:"Video games",int_cars:"Cars",int_animals:"Animals",int_nature:"Nature & climate",int_ocean:"Ocean",int_movies:"Movies & series",int_music:"Music",int_anime:"Anime & manga",int_books:"Books",int_art:"Art & design",int_history:"History",int_myths:"Myths & legends",int_culture:"World cultures",int_travel:"Travel",int_food:"Food & cooking",int_sport:"Sport & fitness",int_health:"Health",int_fashion:"Fashion & style",int_relations:"Relationships",int_psy:"Psychology & brain",int_philosophy:"Philosophy",int_society:"Society & news",int_cities:"Cities & architecture",int_business:"Business & startups",int_money:"Money & finance",int_content:"Blogging & social media",int_career:"Career & study",intg_sci:"Science & tech",intg_nature:"Nature",intg_culture:"Culture",intg_life:"Life",intg_mind:"Mind & world",intg_work:"Work & money",intHint:"Pick 3–7 — words, articles and videos are chosen by them",readDayTitle:"📖 Article of the day",readOther:"Another",readTitle:"Reading",readLoading:"Looking for an article…",readAdapting:"Adapting the article to your level…",readNoKey:"Connect a key — the article will adapt to your level",readGlossary:"Glossary",readQuestions:"Check understanding",readGrammar:"Lesson grammar in the text",readLicAdaptedA:"Text adapted from the Wikipedia article “",readLicAdaptedB:"”",readLicOrig:"Text: Wikipedia, article",readFail:"Couldn't find an article — try again",readWordLoading:"Translating…",readAddDeck:"Add to deck",readAdded:"Added to deck",readWordNoKey:"Translation needs a Gemini key",readFromLesson:"📖 Read on this topic",readTapHint:"Tap a word to see its translation",readDone:"Finished! +5 XP",readEmpty:"Tap to open an article about your interests",readLevel:"Level {lvl}",vidTitle:"🎬 Break: watch in English",vidSearchPh:"Find an English video or paste a link",vidLinkPh:"Paste a YouTube link",vidFind:"Find",vidOpen:"Open",vidLeft:"Search: {n} left today · {p} with a subscription",vidLeftPrem:"Search: {n} of {p} left",vidUsed:"Today's search is used. With a subscription — {p} a day",vidOnlyLink:"Right now you can only paste a link",vidQuota:"Search is unavailable for now — watch something from the collection",vidOther:"🎲 Another from the collection",vidClose:"Close",vidDubHint:"Hear a dub in your language? ⚙ → Audio track → English (original)",vidOpenYt:"Open on YouTube",vidUnavailable:"This video can't be played here",vidNext:"Next",vidSearchFail:"Search failed",vidNoResults:"Nothing found"},
+es:{int_space:"Espacio",int_science:"Ciencia",int_tech:"Tecnología e IA",int_gaming:"Videojuegos",int_cars:"Coches",int_animals:"Animales",int_nature:"Naturaleza y clima",int_ocean:"Océano",int_movies:"Cine y series",int_music:"Música",int_anime:"Anime y manga",int_books:"Libros",int_art:"Arte y diseño",int_history:"Historia",int_myths:"Mitos y leyendas",int_culture:"Culturas del mundo",int_travel:"Viajes",int_food:"Comida y cocina",int_sport:"Deporte y fitness",int_health:"Salud",int_fashion:"Moda y estilo",int_relations:"Relaciones",int_psy:"Psicología y cerebro",int_philosophy:"Filosofía",int_society:"Sociedad y noticias",int_cities:"Ciudades y arquitectura",int_business:"Negocios y startups",int_money:"Dinero y finanzas",int_content:"Blogs y redes sociales",int_career:"Carrera y estudios",intg_sci:"Ciencia y técnica",intg_nature:"Naturaleza",intg_culture:"Cultura",intg_life:"Vida",intg_mind:"Mente y mundo",intg_work:"Trabajo y dinero",intHint:"Elige 3–7: con ellos se eligen palabras, artículos y vídeos",readDayTitle:"📖 Artículo del día",readOther:"Otro",readTitle:"Lectura",readLoading:"Buscando un artículo…",readAdapting:"Adaptando el artículo a tu nivel…",readNoKey:"Conecta una clave y el artículo se adaptará a tu nivel",readGlossary:"Glosario",readQuestions:"Comprueba si lo entendiste",readGrammar:"Gramática de la lección en el texto",readLicAdaptedA:"Texto adaptado del artículo «",readLicAdaptedB:"» de Wikipedia",readLicOrig:"Texto: Wikipedia, artículo",readFail:"No se encontró ningún artículo: inténtalo de nuevo",readWordLoading:"Traduciendo…",readAddDeck:"Al mazo",readAdded:"Añadido al mazo",readWordNoKey:"Para traducir hace falta una clave de Gemini",readFromLesson:"📖 Leer sobre el tema",readTapHint:"Toca una palabra para ver su traducción",readDone:"¡Terminado! +5 XP",readEmpty:"Toca para abrir un artículo según tus intereses",readLevel:"Nivel {lvl}",vidTitle:"🎬 Pausa: mira en inglés",vidSearchPh:"Busca un vídeo en inglés o pega un enlace",vidLinkPh:"Pega un enlace de YouTube",vidFind:"Buscar",vidOpen:"Abrir",vidLeft:"Búsqueda: quedan {n} hoy · con suscripción {p}",vidLeftPrem:"Búsqueda: quedan {n} de {p}",vidUsed:"La búsqueda de hoy ya se usó. Con suscripción: {p} al día",vidOnlyLink:"Ahora solo puedes pegar un enlace",vidQuota:"La búsqueda no está disponible ahora: mira algo de la colección",vidOther:"🎲 Otro de la colección",vidClose:"Cerrar",vidDubHint:"¿Oyes un doblaje a tu idioma? ⚙ → Pista de audio → English (original)",vidOpenYt:"Abrir en YouTube",vidUnavailable:"Este vídeo no se puede ver aquí",vidNext:"Siguiente",vidSearchFail:"La búsqueda falló",vidNoResults:"No se encontró nada"},
+fr:{int_space:"Espace",int_science:"Science",int_tech:"Tech et IA",int_gaming:"Jeux vidéo",int_cars:"Voitures",int_animals:"Animaux",int_nature:"Nature et climat",int_ocean:"Océan",int_movies:"Films et séries",int_music:"Musique",int_anime:"Anime et manga",int_books:"Livres",int_art:"Art et design",int_history:"Histoire",int_myths:"Mythes et légendes",int_culture:"Cultures du monde",int_travel:"Voyages",int_food:"Cuisine",int_sport:"Sport et fitness",int_health:"Santé",int_fashion:"Mode et style",int_relations:"Relations",int_psy:"Psychologie et cerveau",int_philosophy:"Philosophie",int_society:"Société et actualité",int_cities:"Villes et architecture",int_business:"Business et startups",int_money:"Argent et finances",int_content:"Blogs et réseaux sociaux",int_career:"Carrière et études",intg_sci:"Sciences et techniques",intg_nature:"Nature",intg_culture:"Culture",intg_life:"Vie",intg_mind:"Esprit et monde",intg_work:"Travail et argent",intHint:"Choisis-en 3 à 7 : ils servent à choisir mots, articles et vidéos",readDayTitle:"📖 Article du jour",readOther:"Un autre",readTitle:"Lecture",readLoading:"Je cherche un article…",readAdapting:"J’adapte l’article à ton niveau…",readNoKey:"Connecte une clé : l’article s’adaptera à ton niveau",readGlossary:"Lexique",readQuestions:"Vérifie ta compréhension",readGrammar:"Grammaire de la leçon dans le texte",readLicAdaptedA:"Texte adapté de l’article « ",readLicAdaptedB:" » de Wikipédia",readLicOrig:"Texte : Wikipédia, article",readFail:"Aucun article trouvé — réessaie",readWordLoading:"Traduction…",readAddDeck:"Au paquet",readAdded:"Ajouté au paquet",readWordNoKey:"Il faut une clé Gemini pour traduire",readFromLesson:"📖 Lire sur le thème",readTapHint:"Touche un mot pour voir sa traduction",readDone:"Terminé ! +5 XP",readEmpty:"Touche pour ouvrir un article selon tes centres d’intérêt",readLevel:"Niveau {lvl}",vidTitle:"🎬 Pause : regarde en anglais",vidSearchPh:"Cherche une vidéo en anglais ou colle un lien",vidLinkPh:"Colle un lien YouTube",vidFind:"Chercher",vidOpen:"Ouvrir",vidLeft:"Recherche : encore {n} aujourd’hui · {p} avec abonnement",vidLeftPrem:"Recherche : encore {n} sur {p}",vidUsed:"La recherche du jour est utilisée. Avec abonnement : {p} par jour",vidOnlyLink:"Pour l’instant, tu peux seulement coller un lien",vidQuota:"Recherche indisponible pour le moment — regarde quelque chose de la sélection",vidOther:"🎲 Autre de la sélection",vidClose:"Fermer",vidDubHint:"Tu entends un doublage dans ta langue ? ⚙ → Piste audio → English (original)",vidOpenYt:"Ouvrir sur YouTube",vidUnavailable:"Cette vidéo ne peut pas être lue ici",vidNext:"Suivant",vidSearchFail:"La recherche a échoué",vidNoResults:"Rien trouvé"},
+de:{int_space:"Weltraum",int_science:"Wissenschaft",int_tech:"Technik und KI",int_gaming:"Videospiele",int_cars:"Autos",int_animals:"Tiere",int_nature:"Natur und Klima",int_ocean:"Ozean",int_movies:"Filme und Serien",int_music:"Musik",int_anime:"Anime und Manga",int_books:"Bücher",int_art:"Kunst und Design",int_history:"Geschichte",int_myths:"Mythen und Legenden",int_culture:"Kulturen der Welt",int_travel:"Reisen",int_food:"Essen und Kochen",int_sport:"Sport und Fitness",int_health:"Gesundheit",int_fashion:"Mode und Stil",int_relations:"Beziehungen",int_psy:"Psychologie und Gehirn",int_philosophy:"Philosophie",int_society:"Gesellschaft und News",int_cities:"Städte und Architektur",int_business:"Business und Start-ups",int_money:"Geld und Finanzen",int_content:"Bloggen und Social Media",int_career:"Karriere und Studium",intg_sci:"Wissenschaft und Technik",intg_nature:"Natur",intg_culture:"Kultur",intg_life:"Leben",intg_mind:"Geist und Welt",intg_work:"Arbeit und Geld",intHint:"Wähle 3–7 — danach werden Wörter, Artikel und Videos ausgesucht",readDayTitle:"📖 Artikel des Tages",readOther:"Ein anderer",readTitle:"Lesen",readLoading:"Suche einen Artikel…",readAdapting:"Passe den Artikel an dein Niveau an…",readNoKey:"Verbinde einen Schlüssel — dann passt sich der Artikel deinem Niveau an",readGlossary:"Glossar",readQuestions:"Verständnis prüfen",readGrammar:"Grammatik der Lektion im Text",readLicAdaptedA:"Text bearbeitet nach dem Wikipedia-Artikel „",readLicAdaptedB:"“",readLicOrig:"Text: Wikipedia, Artikel",readFail:"Kein Artikel gefunden — versuch es noch einmal",readWordLoading:"Übersetze…",readAddDeck:"Ins Deck",readAdded:"Zum Deck hinzugefügt",readWordNoKey:"Zum Übersetzen braucht es einen Gemini-Schlüssel",readFromLesson:"📖 Zum Thema lesen",readTapHint:"Tippe auf ein Wort für die Übersetzung",readDone:"Fertig! +5 XP",readEmpty:"Tippe, um einen Artikel zu deinen Interessen zu öffnen",readLevel:"Niveau {lvl}",vidTitle:"🎬 Pause: schau auf Englisch",vidSearchPh:"Finde ein englisches Video oder füge einen Link ein",vidLinkPh:"Füge einen YouTube-Link ein",vidFind:"Suchen",vidOpen:"Öffnen",vidLeft:"Suche: heute noch {n} · mit Abo {p}",vidLeftPrem:"Suche: noch {n} von {p}",vidUsed:"Die heutige Suche ist verbraucht. Mit Abo — {p} pro Tag",vidOnlyLink:"Gerade kannst du nur einen Link einfügen",vidQuota:"Die Suche ist gerade nicht verfügbar — schau etwas aus der Sammlung",vidOther:"🎲 Anderes aus der Sammlung",vidClose:"Schließen",vidDubHint:"Hörst du eine Synchronisation in deiner Sprache? ⚙ → Audiospur → English (original)",vidOpenYt:"Auf YouTube öffnen",vidUnavailable:"Dieses Video kann hier nicht abgespielt werden",vidNext:"Weiter",vidSearchFail:"Suche fehlgeschlagen",vidNoResults:"Nichts gefunden"},
+it:{int_space:"Spazio",int_science:"Scienza",int_tech:"Tecnologia e IA",int_gaming:"Videogiochi",int_cars:"Auto",int_animals:"Animali",int_nature:"Natura e clima",int_ocean:"Oceano",int_movies:"Film e serie",int_music:"Musica",int_anime:"Anime e manga",int_books:"Libri",int_art:"Arte e design",int_history:"Storia",int_myths:"Miti e leggende",int_culture:"Culture del mondo",int_travel:"Viaggi",int_food:"Cibo e cucina",int_sport:"Sport e fitness",int_health:"Salute",int_fashion:"Moda e stile",int_relations:"Relazioni",int_psy:"Psicologia e cervello",int_philosophy:"Filosofia",int_society:"Società e attualità",int_cities:"Città e architettura",int_business:"Business e startup",int_money:"Soldi e finanza",int_content:"Blog e social",int_career:"Carriera e studio",intg_sci:"Scienza e tecnica",intg_nature:"Natura",intg_culture:"Cultura",intg_life:"Vita",intg_mind:"Mente e mondo",intg_work:"Lavoro e soldi",intHint:"Scegline 3–7: in base a questi si scelgono parole, articoli e video",readDayTitle:"📖 Articolo del giorno",readOther:"Un altro",readTitle:"Lettura",readLoading:"Cerco un articolo…",readAdapting:"Adatto l’articolo al tuo livello…",readNoKey:"Collega una chiave: l’articolo si adatterà al tuo livello",readGlossary:"Glossario",readQuestions:"Verifica la comprensione",readGrammar:"Grammatica della lezione nel testo",readLicAdaptedA:"Testo adattato dalla voce «",readLicAdaptedB:"» di Wikipedia",readLicOrig:"Testo: Wikipedia, voce",readFail:"Nessun articolo trovato: riprova",readWordLoading:"Traduco…",readAddDeck:"Nel mazzo",readAdded:"Aggiunto al mazzo",readWordNoKey:"Per tradurre serve una chiave Gemini",readFromLesson:"📖 Leggi sul tema",readTapHint:"Tocca una parola per vederne la traduzione",readDone:"Finito! +5 XP",readEmpty:"Tocca per aprire un articolo sui tuoi interessi",readLevel:"Livello {lvl}",vidTitle:"🎬 Pausa: guarda in inglese",vidSearchPh:"Cerca un video in inglese o incolla un link",vidLinkPh:"Incolla un link di YouTube",vidFind:"Cerca",vidOpen:"Apri",vidLeft:"Ricerca: ne restano {n} oggi · con abbonamento {p}",vidLeftPrem:"Ricerca: ne restano {n} su {p}",vidUsed:"La ricerca di oggi è usata. Con abbonamento: {p} al giorno",vidOnlyLink:"Ora puoi solo incollare un link",vidQuota:"La ricerca ora non è disponibile: guarda qualcosa dalla raccolta",vidOther:"🎲 Altro dalla raccolta",vidClose:"Chiudi",vidDubHint:"Senti un doppiaggio nella tua lingua? ⚙ → Traccia audio → English (original)",vidOpenYt:"Apri su YouTube",vidUnavailable:"Questo video non si può guardare qui",vidNext:"Avanti",vidSearchFail:"La ricerca non è riuscita",vidNoResults:"Nessun risultato"},
+pt:{int_space:"Espaço",int_science:"Ciência",int_tech:"Tecnologia e IA",int_gaming:"Videogames",int_cars:"Carros",int_animals:"Animais",int_nature:"Natureza e clima",int_ocean:"Oceano",int_movies:"Filmes e séries",int_music:"Música",int_anime:"Anime e mangá",int_books:"Livros",int_art:"Arte e design",int_history:"História",int_myths:"Mitos e lendas",int_culture:"Culturas do mundo",int_travel:"Viagens",int_food:"Comida e culinária",int_sport:"Esporte e fitness",int_health:"Saúde",int_fashion:"Moda e estilo",int_relations:"Relacionamentos",int_psy:"Psicologia e cérebro",int_philosophy:"Filosofia",int_society:"Sociedade e notícias",int_cities:"Cidades e arquitetura",int_business:"Negócios e startups",int_money:"Dinheiro e finanças",int_content:"Blogs e redes sociais",int_career:"Carreira e estudos",intg_sci:"Ciência e tecnologia",intg_nature:"Natureza",intg_culture:"Cultura",intg_life:"Vida",intg_mind:"Mente e mundo",intg_work:"Trabalho e dinheiro",intHint:"Escolha 3–7: por eles escolhemos palavras, artigos e vídeos",readDayTitle:"📖 Artigo do dia",readOther:"Outro",readTitle:"Leitura",readLoading:"Procurando um artigo…",readAdapting:"Adaptando o artigo ao seu nível…",readNoKey:"Conecte uma chave e o artigo se adapta ao seu nível",readGlossary:"Glossário",readQuestions:"Confira a compreensão",readGrammar:"Gramática da aula no texto",readLicAdaptedA:"Texto adaptado do artigo «",readLicAdaptedB:"» da Wikipédia",readLicOrig:"Texto: Wikipédia, artigo",readFail:"Nenhum artigo encontrado — tente de novo",readWordLoading:"Traduzindo…",readAddDeck:"Para o baralho",readAdded:"Adicionado ao baralho",readWordNoKey:"Para traduzir é preciso uma chave Gemini",readFromLesson:"📖 Ler sobre o tema",readTapHint:"Toque numa palavra para ver a tradução",readDone:"Terminou! +5 XP",readEmpty:"Toque para abrir um artigo sobre seus interesses",readLevel:"Nível {lvl}",vidTitle:"🎬 Pausa: assista em inglês",vidSearchPh:"Encontre um vídeo em inglês ou cole um link",vidLinkPh:"Cole um link do YouTube",vidFind:"Buscar",vidOpen:"Abrir",vidLeft:"Busca: restam {n} hoje · com assinatura {p}",vidLeftPrem:"Busca: restam {n} de {p}",vidUsed:"A busca de hoje foi usada. Com assinatura — {p} por dia",vidOnlyLink:"Agora só dá para colar um link",vidQuota:"A busca está indisponível agora — assista algo da coleção",vidOther:"🎲 Outro da coleção",vidClose:"Fechar",vidDubHint:"Ouve dublagem no seu idioma? ⚙ → Faixa de áudio → English (original)",vidOpenYt:"Abrir no YouTube",vidUnavailable:"Este vídeo não pode ser assistido aqui",vidNext:"Próximo",vidSearchFail:"A busca falhou",vidNoResults:"Nada encontrado"},
+zh:{int_space:"太空",int_science:"科学",int_tech:"科技与 AI",int_gaming:"电子游戏",int_cars:"汽车",int_animals:"动物",int_nature:"自然与气候",int_ocean:"海洋",int_movies:"电影与剧集",int_music:"音乐",int_anime:"动漫",int_books:"书籍",int_art:"艺术与设计",int_history:"历史",int_myths:"神话与传说",int_culture:"各国文化",int_travel:"旅行",int_food:"美食与烹饪",int_sport:"运动与健身",int_health:"健康",int_fashion:"时尚与风格",int_relations:"人际关系",int_psy:"心理学与大脑",int_philosophy:"哲学",int_society:"社会与新闻",int_cities:"城市与建筑",int_business:"商业与创业",int_money:"金钱与理财",int_content:"博客与社交媒体",int_career:"职业与学习",intg_sci:"科学与技术",intg_nature:"自然",intg_culture:"文化",intg_life:"生活",intg_mind:"思维与世界",intg_work:"工作与金钱",intHint:"选 3–7 个——据此挑选单词、文章和视频",readDayTitle:"📖 每日文章",readOther:"换一篇",readTitle:"阅读",readLoading:"正在找文章…",readAdapting:"正在按你的水平改写文章…",readNoKey:"连接密钥后，文章会按你的水平改写",readGlossary:"词汇表",readQuestions:"检查理解",readGrammar:"课文中的本课语法",readLicAdaptedA:"文本改编自维基百科条目「",readLicAdaptedB:"」",readLicOrig:"文本：维基百科，条目",readFail:"没找到文章——再试一次",readWordLoading:"正在翻译…",readAddDeck:"加入卡组",readAdded:"已加入卡组",readWordNoKey:"翻译需要 Gemini 密钥",readFromLesson:"📖 读一读相关内容",readTapHint:"点一个词就能看到翻译",readDone:"读完了！+5 XP",readEmpty:"点击打开一篇符合你兴趣的文章",readLevel:"{lvl} 级",vidTitle:"🎬 休息一下：看英语视频",vidSearchPh:"搜索英语视频或粘贴链接",vidLinkPh:"粘贴 YouTube 链接",vidFind:"搜索",vidOpen:"打开",vidLeft:"搜索：今天还剩 {n} 次 · 订阅可用 {p} 次",vidLeftPrem:"搜索：剩余 {n}/{p} 次",vidUsed:"今天的搜索已用完。订阅后每天 {p} 次",vidOnlyLink:"现在只能粘贴链接",vidQuota:"搜索暂时不可用——看看精选里的视频吧",vidOther:"🎲 精选里换一个",vidClose:"关闭",vidDubHint:"听到了你母语的配音？⚙ → 音轨 → English (original)",vidOpenYt:"在 YouTube 上打开",vidUnavailable:"此视频无法在这里播放",vidNext:"继续",vidSearchFail:"搜索失败",vidNoResults:"没有找到"},
+ja:{int_space:"宇宙",int_science:"科学",int_tech:"テクノロジーと AI",int_gaming:"ゲーム",int_cars:"車",int_animals:"動物",int_nature:"自然と気候",int_ocean:"海",int_movies:"映画とドラマ",int_music:"音楽",int_anime:"アニメと漫画",int_books:"本",int_art:"アートとデザイン",int_history:"歴史",int_myths:"神話と伝説",int_culture:"世界の文化",int_travel:"旅行",int_food:"料理と食べ物",int_sport:"スポーツとフィットネス",int_health:"健康",int_fashion:"ファッション",int_relations:"人間関係",int_psy:"心理学と脳",int_philosophy:"哲学",int_society:"社会とニュース",int_cities:"都市と建築",int_business:"ビジネスとスタートアップ",int_money:"お金と資産",int_content:"ブログと SNS",int_career:"キャリアと学び",intg_sci:"科学と技術",intg_nature:"自然",intg_culture:"文化",intg_life:"暮らし",intg_mind:"心と世界",intg_work:"仕事とお金",intHint:"3〜7 個選んでください。単語・記事・動画がこれで選ばれます",readDayTitle:"📖 今日の記事",readOther:"別の記事",readTitle:"読む",readLoading:"記事を探しています…",readAdapting:"記事をあなたのレベルに合わせています…",readNoKey:"キーを接続すると、記事がレベルに合わせて書き直されます",readGlossary:"単語リスト",readQuestions:"理解をチェック",readGrammar:"本文中のレッスン文法",readLicAdaptedA:"ウィキペディアの記事「",readLicAdaptedB:"」を元に書き直した文章",readLicOrig:"文章：ウィキペディアの記事",readFail:"記事が見つかりませんでした。もう一度どうぞ",readWordLoading:"翻訳中…",readAddDeck:"デッキへ",readAdded:"デッキに追加しました",readWordNoKey:"翻訳には Gemini キーが必要です",readFromLesson:"📖 このテーマを読む",readTapHint:"単語をタップすると訳が出ます",readDone:"読み終えた！+5 XP",readEmpty:"タップすると興味に合った記事が開きます",readLevel:"レベル {lvl}",vidTitle:"🎬 休憩：英語で見よう",vidSearchPh:"英語の動画を探すかリンクを貼ってください",vidLinkPh:"YouTube のリンクを貼ってください",vidFind:"検索",vidOpen:"開く",vidLeft:"検索：今日あと {n} 回 · サブスクなら {p} 回",vidLeftPrem:"検索：あと {n}/{p} 回",vidUsed:"今日の検索は使い切りました。サブスクなら 1 日 {p} 回",vidOnlyLink:"今はリンクの貼り付けだけできます",vidQuota:"検索は一時的に使えません。コレクションから見てみましょう",vidOther:"🎲 コレクションから別の動画",vidClose:"閉じる",vidDubHint:"母語の吹き替えが聞こえる？⚙ → 音声トラック → English (original)",vidOpenYt:"YouTube で開く",vidUnavailable:"この動画はここでは再生できません",vidNext:"次へ",vidSearchFail:"検索に失敗しました",vidNoResults:"見つかりませんでした"},
+ko:{int_space:"우주",int_science:"과학",int_tech:"기술과 AI",int_gaming:"비디오 게임",int_cars:"자동차",int_animals:"동물",int_nature:"자연과 기후",int_ocean:"바다",int_movies:"영화와 드라마",int_music:"음악",int_anime:"애니메이션과 만화",int_books:"책",int_art:"예술과 디자인",int_history:"역사",int_myths:"신화와 전설",int_culture:"세계 문화",int_travel:"여행",int_food:"음식과 요리",int_sport:"스포츠와 피트니스",int_health:"건강",int_fashion:"패션과 스타일",int_relations:"관계와 소통",int_psy:"심리학과 뇌",int_philosophy:"철학",int_society:"사회와 뉴스",int_cities:"도시와 건축",int_business:"비즈니스와 스타트업",int_money:"돈과 재테크",int_content:"블로그와 SNS",int_career:"커리어와 공부",intg_sci:"과학과 기술",intg_nature:"자연",intg_culture:"문화",intg_life:"생활",intg_mind:"마음과 세상",intg_work:"일과 돈",intHint:"3–7개를 고르세요 — 이에 따라 단어, 글, 영상이 골라져요",readDayTitle:"📖 오늘의 글",readOther:"다른 글",readTitle:"읽기",readLoading:"글을 찾는 중…",readAdapting:"글을 내 레벨에 맞추는 중…",readNoKey:"키를 연결하면 글이 내 레벨에 맞춰져요",readGlossary:"단어장",readQuestions:"이해도 확인",readGrammar:"본문 속 이번 수업 문법",readLicAdaptedA:"위키백과 문서 「",readLicAdaptedB:"」를 바탕으로 고쳐 쓴 글",readLicOrig:"글: 위키백과 문서",readFail:"글을 찾지 못했어요 — 다시 해 보세요",readWordLoading:"번역 중…",readAddDeck:"덱에 추가",readAdded:"덱에 추가했어요",readWordNoKey:"번역하려면 Gemini 키가 필요해요",readFromLesson:"📖 주제 관련 글 읽기",readTapHint:"단어를 누르면 번역이 보여요",readDone:"다 읽었어요! +5 XP",readEmpty:"눌러서 관심사에 맞는 글을 열어 보세요",readLevel:"{lvl} 레벨",vidTitle:"🎬 휴식: 영어로 보기",vidSearchPh:"영어 영상을 찾거나 링크를 붙여 넣으세요",vidLinkPh:"YouTube 링크를 붙여 넣으세요",vidFind:"찾기",vidOpen:"열기",vidLeft:"검색: 오늘 {n}회 남음 · 구독 시 {p}회",vidLeftPrem:"검색: {p}회 중 {n}회 남음",vidUsed:"오늘 검색을 다 썼어요. 구독하면 하루 {p}회",vidOnlyLink:"지금은 링크만 붙여 넣을 수 있어요",vidQuota:"검색을 잠시 쓸 수 없어요 — 모음에서 골라 보세요",vidOther:"🎲 모음에서 다른 영상",vidClose:"닫기",vidDubHint:"모국어 더빙이 들리나요? ⚙ → 오디오 트랙 → English (original)",vidOpenYt:"YouTube에서 열기",vidUnavailable:"이 영상은 여기서 재생할 수 없어요",vidNext:"다음",vidSearchFail:"검색에 실패했어요",vidNoResults:"찾은 결과가 없어요"},
+ar:{int_space:"الفضاء",int_science:"العلوم",int_tech:"التقنية والذكاء الاصطناعي",int_gaming:"ألعاب الفيديو",int_cars:"السيارات",int_animals:"الحيوانات",int_nature:"الطبيعة والمناخ",int_ocean:"المحيط",int_movies:"الأفلام والمسلسلات",int_music:"الموسيقى",int_anime:"الأنمي والمانغا",int_books:"الكتب",int_art:"الفن والتصميم",int_history:"التاريخ",int_myths:"الأساطير",int_culture:"ثقافات العالم",int_travel:"السفر",int_food:"الطعام والطبخ",int_sport:"الرياضة واللياقة",int_health:"الصحة",int_fashion:"الموضة والأناقة",int_relations:"العلاقات والتواصل",int_psy:"علم النفس والدماغ",int_philosophy:"الفلسفة",int_society:"المجتمع والأخبار",int_cities:"المدن والعمارة",int_business:"الأعمال والشركات الناشئة",int_money:"المال والتمويل",int_content:"التدوين ووسائل التواصل",int_career:"المهنة والدراسة",intg_sci:"العلوم والتقنية",intg_nature:"الطبيعة",intg_culture:"الثقافة",intg_life:"الحياة",intg_mind:"العقل والعالم",intg_work:"العمل والمال",intHint:"اختر من 3 إلى 7 — بحسبها نختار الكلمات والمقالات والفيديوهات",readDayTitle:"📖 مقالة اليوم",readOther:"غيرها",readTitle:"قراءة",readLoading:"أبحث عن مقالة…",readAdapting:"أكيّف المقالة مع مستواك…",readNoKey:"اربط مفتاحًا — وستتكيف المقالة مع مستواك",readGlossary:"المسرد",readQuestions:"تحقق من الفهم",readGrammar:"قواعد الدرس في النص",readLicAdaptedA:"نص مُكيَّف من مقالة ويكيبيديا «",readLicAdaptedB:"»",readLicOrig:"النص: ويكيبيديا، مقالة",readFail:"لم نجد مقالة — حاول مرة أخرى",readWordLoading:"أترجم…",readAddDeck:"إلى المجموعة",readAdded:"أُضيف إلى المجموعة",readWordNoKey:"الترجمة تحتاج مفتاح Gemini",readFromLesson:"📖 اقرأ عن الموضوع",readTapHint:"اضغط على كلمة لترى ترجمتها",readDone:"انتهيت! +5 XP",readEmpty:"اضغط لفتح مقالة حسب اهتماماتك",readLevel:"المستوى {lvl}",vidTitle:"🎬 استراحة: شاهد بالإنجليزية",vidSearchPh:"ابحث عن فيديو بالإنجليزية أو الصق رابطًا",vidLinkPh:"الصق رابط YouTube",vidFind:"بحث",vidOpen:"فتح",vidLeft:"البحث: بقي {n} اليوم · مع الاشتراك {p}",vidLeftPrem:"البحث: بقي {n} من {p}",vidUsed:"استُخدم بحث اليوم. مع الاشتراك — {p} يوميًا",vidOnlyLink:"الآن يمكنك لصق رابط فقط",vidQuota:"البحث غير متاح الآن — شاهد شيئًا من المجموعة",vidOther:"🎲 غيره من المجموعة",vidClose:"إغلاق",vidDubHint:"تسمع دبلجة بلغتك؟ ⚙ ← المسار الصوتي ← English (original)",vidOpenYt:"فتح في YouTube",vidUnavailable:"لا يمكن تشغيل هذا الفيديو هنا",vidNext:"التالي",vidSearchFail:"فشل البحث",vidNoResults:"لم يُعثر على شيء"},
+tr:{int_space:"Uzay",int_science:"Bilim",int_tech:"Teknoloji ve yapay zekâ",int_gaming:"Video oyunları",int_cars:"Arabalar",int_animals:"Hayvanlar",int_nature:"Doğa ve iklim",int_ocean:"Okyanus",int_movies:"Filmler ve diziler",int_music:"Müzik",int_anime:"Anime ve manga",int_books:"Kitaplar",int_art:"Sanat ve tasarım",int_history:"Tarih",int_myths:"Mitler ve efsaneler",int_culture:"Dünya kültürleri",int_travel:"Seyahat",int_food:"Yemek ve mutfak",int_sport:"Spor ve fitness",int_health:"Sağlık",int_fashion:"Moda ve stil",int_relations:"İlişkiler ve iletişim",int_psy:"Psikoloji ve beyin",int_philosophy:"Felsefe",int_society:"Toplum ve haberler",int_cities:"Şehirler ve mimari",int_business:"İş ve girişimler",int_money:"Para ve finans",int_content:"Blog ve sosyal medya",int_career:"Kariyer ve eğitim",intg_sci:"Bilim ve teknik",intg_nature:"Doğa",intg_culture:"Kültür",intg_life:"Yaşam",intg_mind:"Zihin ve dünya",intg_work:"İş ve para",intHint:"3–7 tane seç — kelimeler, makaleler ve videolar bunlara göre seçilir",readDayTitle:"📖 Günün makalesi",readOther:"Başka",readTitle:"Okuma",readLoading:"Makale arıyorum…",readAdapting:"Makaleyi seviyene uyarlıyorum…",readNoKey:"Anahtar bağla — makale seviyene uyarlansın",readGlossary:"Sözlükçe",readQuestions:"Anladın mı?",readGrammar:"Metindeki ders dilbilgisi",readLicAdaptedA:"Metin, Vikipedi’deki «",readLicAdaptedB:"» maddesinden uyarlandı",readLicOrig:"Metin: Vikipedi, madde",readFail:"Makale bulunamadı — tekrar dene",readWordLoading:"Çeviriyorum…",readAddDeck:"Desteye ekle",readAdded:"Desteye eklendi",readWordNoKey:"Çeviri için Gemini anahtarı gerekir",readFromLesson:"📖 Konuyla ilgili oku",readTapHint:"Çevirisini görmek için bir kelimeye dokun",readDone:"Bitti! +5 XP",readEmpty:"İlgi alanlarına göre bir makale açmak için dokun",readLevel:"Seviye {lvl}",vidTitle:"🎬 Mola: İngilizce izle",vidSearchPh:"İngilizce bir video bul veya bağlantı yapıştır",vidLinkPh:"YouTube bağlantısı yapıştır",vidFind:"Bul",vidOpen:"Aç",vidLeft:"Arama: bugün {n} kaldı · abonelikle {p}",vidLeftPrem:"Arama: {p} hakkın {n} tanesi kaldı",vidUsed:"Bugünün araması kullanıldı. Abonelikle günde {p}",vidOnlyLink:"Şu an yalnızca bağlantı yapıştırabilirsin",vidQuota:"Arama şu an kullanılamıyor — koleksiyondan bir şey izle",vidOther:"🎲 Koleksiyondan başka",vidClose:"Kapat",vidDubHint:"Kendi dilinde dublaj mı duyuyorsun? ⚙ → Ses parçası → English (original)",vidOpenYt:"YouTube’da aç",vidUnavailable:"Bu video burada oynatılamıyor",vidNext:"İleri",vidSearchFail:"Arama başarısız",vidNoResults:"Hiçbir şey bulunamadı"}
+};
+Object.keys(I18N_EXT27).forEach(code => { I18N[code] = Object.assign({}, I18N[code] || {}, I18N_EXT27[code]); });
 
 
 
@@ -5441,12 +5715,12 @@ function applyI18n(){
    Экраны и вкладки
    ========================================================================= */
 const SCREENS = ['s-device','s-auth','s-gate','s-onb','s-style','s-home','s-path','s-teacher','s-cards','s-profile','s-game','s-avatar',
-                 's-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements','s-lesson'];
+                 's-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements','s-lesson','s-read'];
 // с нижним таб-баром на телефоне
 const TABBED  = ['s-home','s-path','s-teacher','s-cards','s-profile'];
 // вложенные экраны: на телефоне — с кнопкой «Назад» и без таб-бара,
 // на десктопе боковое меню остаётся (Друзья и Ранги там — пункты меню)
-const SUBS    = ['s-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements','s-lesson'];
+const SUBS    = ['s-settings','s-appearance','s-ranks','s-friends','s-friend','s-achievements'];
 const MAIN_TABS = ['home','path','teacher','cards','profile','friends','ranks'];
 
 const desktopMq = window.matchMedia ? window.matchMedia('(min-width:900px)') : null;
@@ -5980,16 +6254,9 @@ function openTimeSheet(){
 function openInterestsSheet(){
   const picked = new Set(settings.interests);
   openSheet(t('onbInterests'), box=>{
-    const row = document.createElement('div');
-    row.className = 'chipRow';
-    box.appendChild(row);
-    INTERESTS.forEach(it=>{
-      const c = document.createElement('button');
-      c.className = 'chip' + (picked.has(it.id) ? ' sel' : '');
-      c.textContent = INTEREST_LABEL[it.id];
-      c.onclick = ()=>{ picked.has(it.id) ? picked.delete(it.id) : picked.add(it.id); c.classList.toggle('sel'); };
-      row.appendChild(c);
-    });
+    const chips = document.createElement('div');
+    box.appendChild(chips);
+    renderInterestChips(chips, picked);
     const f = document.createElement('div');
     f.className = 'field';
     f.innerHTML = '<label>' + esc(t('onbCustomLabel')) + '</label>' +
@@ -6490,6 +6757,7 @@ function renderHome(){
   renderDueShelf();
   renderPathShelf();
   renderMatShelf();
+  renderReadShelf();
   renderFriendShelf();
   paintBell();
   paintMiniPlayer();
@@ -6540,7 +6808,7 @@ function renderProfile(){
   $('rowLevel').textContent   = settings.level;
   $('rowTime').textContent    = settings.minutes + ' ' + t('minutesShort');
   $('rowInterests').textContent = settings.interests.length
-    ? settings.interests.map(id=>INTEREST_LABEL[id]).filter(Boolean).join(', ')
+    ? settings.interests.map(id=>interestLabel(id)).filter(Boolean).join(', ')
     : '—';
   $('rowGoals').textContent = (settings.goals || []).length
     ? settings.goals.map(id => t('goal_' + id)).join(', ') + (settings.target_level ? ' → ' + settings.target_level : '')
@@ -6569,7 +6837,7 @@ function renderProfile(){
 function autoBio(){
   const parts = [];
   if(settings.target_lang) parts.push(langLabel(settings.target_lang) + ' · ' + settings.level + ' → ' + (settings.target_level || 'C1'));
-  const ints = (settings.interests || []).map(id => INTEREST_LABEL[id]).filter(Boolean).slice(0, 3);
+  const ints = (settings.interests || []).map(id => interestLabel(id)).filter(Boolean).slice(0, 3);
   if(ints.length) parts.push(ints.join(', '));
   return parts.join(' · ');
 }
@@ -7819,14 +8087,7 @@ function buildPaceStep(){
 }
 
 function buildInterestsStep(){
-  const box = $('onbInterests'); box.innerHTML = '';
-  INTERESTS.forEach(it=>{
-    const c = document.createElement('button');
-    c.className = 'chip' + (onbPicked.has(it.id) ? ' sel' : '');
-    c.textContent = INTEREST_LABEL[it.id];
-    c.onclick = ()=>{ onbPicked.has(it.id) ? onbPicked.delete(it.id) : onbPicked.add(it.id); c.classList.toggle('sel'); };
-    box.appendChild(c);
-  });
+  renderInterestChips($('onbInterests'), onbPicked);
 }
 
 /*
@@ -10205,6 +10466,7 @@ async function loadPathData(){
     .order('idx', { ascending:true }), 'errLoad');
   syllabus = s || [];
   await loadPlanState();
+  await loadExamResults();
   const { data: e } = await sbTry(sb.from('error_stats').select('*')
     .eq('user_id', session.user.id).eq('target_lang', settings.target_lang)
     .order('count', { ascending:false }).limit(14), 'errLoad');
@@ -10789,53 +11051,91 @@ function goalsPrompt(){
 }
 
 /*
-   Школьная программа A1 (английский). Уровень A1 пути — это 18 уроков
-   библиотеки data/lessons-en.js, а не темы, придуманные моделью: модель
-   охотно ставила «A2» темы вроде «Любимые жанры кино», тренер закрывал их
-   за урок, и человек с реальным A1 через неделю оказывался «на B1».
+   Школьная программа (английский): уровни A1–B2 пути — это уроки библиотеки
+   data/lessons-en-<уровень>.js, а не темы, придуманные моделью: модель охотно
+   ставила в «A2» темы вроде «Любимые жанры кино», тренер закрывал их за урок,
+   и человек с реальным A1 через неделю оказывался «на B1». C1 в библиотеке
+   пока неполный (6 уроков) — после них путь достраивает модель.
 */
-function schoolTopics(){
-  return lessonLib().filter(l => l.level === 'A1').map(l => ({ from:null, level:'A1', title:l.title, goal:l.goal || '' }));
+const LESSON_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const PARTIAL_SCHOOL = ['C1'];            // в библиотеке не весь уровень: темы модели остаются после уроков
+const lessonLoads = {};
+
+// уроки уровня подключаются один раз отдельным файлом: все вместе весят ~3 МБ
+function ensureLessons(level){
+  const lv = String(level || '').toUpperCase();
+  if((settings.target_lang && settings.target_lang !== 'en') || LESSON_LEVELS.indexOf(lv) < 0) return Promise.resolve(false);
+  if(lessonLoads[lv]) return lessonLoads[lv];
+  if(Array.isArray(window.LESSONS_EN) && window.LESSONS_EN.some(l => l.level === lv)) return (lessonLoads[lv] = Promise.resolve(true));
+  lessonLoads[lv] = new Promise(res=>{
+    const s = document.createElement('script');
+    s.src = 'data/lessons-en-' + lv.toLowerCase() + '.js';
+    s.onload = ()=>{ res(true); if(currentScreen === 's-path') renderPath(); };
+    s.onerror = ()=>{ delete lessonLoads[lv]; res(false); };
+    document.head.appendChild(s);
+  });
+  return lessonLoads[lv];
 }
-function hasSchoolA1(){
-  const lib = lessonLib();
-  return syllabus.some(n => n.level === 'A1' && lib.some(l => l.title === n.title));
+function lessonsLoaded(level){ return lessonLib().some(l => l.level === level); }
+
+function schoolTopics(level){
+  const lv = level || 'A1';
+  return lessonLib().filter(l => l.level === lv).map(l => ({ from:null, level:lv, title:l.title, goal:l.goal || '' }));
 }
-function schoolOfferKey(){ return 'worddeck_school_offer_' + (session ? session.user.id : 'anon'); }
-function schoolOfferVisible(){
-  if(!lessonLib().length || !syllabus.length || hasSchoolA1()) return false;
-  try{ return localStorage.getItem(schoolOfferKey()) !== 'no'; }catch(e){ return true; }
+function hasSchool(level){
+  const lib = lessonLib().filter(l => l.level === level);
+  return syllabus.some(n => n.level === level && lib.some(l => l.title === n.title));
+}
+function hasSchoolA1(){ return hasSchool('A1'); }
+// отказ запоминается по уровню; прежний ключ без уровня — это A1
+function schoolOfferKey(level){
+  const base = 'worddeck_school_offer_' + (session ? session.user.id : 'anon');
+  return level && level !== 'A1' ? base + '_' + level : base;
+}
+function schoolOfferLevel(){
+  const cur = currentTopic();
+  return pathView.level || (cur && cur.level) || settings.level;
+}
+function schoolOfferVisible(level){
+  const lv = level || schoolOfferLevel();
+  if(!syllabus.length || !lessonsLoaded(lv) || hasSchool(lv)) return false;
+  try{ return localStorage.getItem(schoolOfferKey(lv)) !== 'no'; }catch(e){ return true; }
 }
 function renderSchoolOffer(){
   const box = $('pathSchool');
   if(!box) return;
-  const on = schoolOfferVisible();
+  const lv = schoolOfferLevel();
+  // уроки уровня ещё не подгружены — подгрузим, и renderPath() нарисует карточку
+  if(LESSON_LEVELS.indexOf(lv) >= 0 && !lessonsLoaded(lv)) ensureLessons(lv);
+  const on = schoolOfferVisible(lv);
   box.classList.toggle('hidden', !on);
   if(!on) return;
-  box.innerHTML = '<div class="eyebrow">' + esc(t('schoolEyebrow')) + '</div>'
+  const n = schoolTopics(lv).length;
+  box.innerHTML = '<div class="eyebrow">' + esc(t('schoolEyebrow', { lvl: lv })) + '</div>'
     + '<p class="sub" style="margin:8px 0 0;color:var(--ink)"></p>';
-  box.querySelector('p').textContent = t('schoolOfferText');
+  box.querySelector('p').textContent = t('schoolOfferText', { lvl: lv, n });
   const row = document.createElement('div');
   row.className = 'row2';
   row.style.marginTop = '12px';
   const no = document.createElement('button');
   no.className = 'btnGhost'; no.textContent = t('schoolNotNow');
-  no.onclick = ()=>{ try{ localStorage.setItem(schoolOfferKey(), 'no'); }catch(e){} renderSchoolOffer(); };
+  no.onclick = ()=>{ try{ localStorage.setItem(schoolOfferKey(lv), 'no'); }catch(e){} renderSchoolOffer(); };
   const go = document.createElement('button');
-  go.className = 'btnGold'; go.textContent = t('schoolStart');
-  go.onclick = openSchoolOfferSheet;
+  go.className = 'btnGold'; go.textContent = t('schoolStart', { lvl: lv });
+  go.onclick = ()=>openSchoolOfferSheet(lv);
   row.appendChild(no); row.appendChild(go);
   box.appendChild(row);
 }
-function openSchoolOfferSheet(){
-  openSheet(t('schoolEyebrow'), box=>{
+function openSchoolOfferSheet(level){
+  const lv = level || 'A1';
+  openSheet(t('schoolEyebrow', { lvl: lv }), box=>{
     const p = document.createElement('p');
     p.className = 'sub'; p.style.margin = '0';
-    p.textContent = t('schoolSheetBody');
+    p.textContent = t('schoolSheetBody', { lvl: lv, n: schoolTopics(lv).length });
     box.appendChild(p);
-    const ok = sheetButton(box, t('schoolStart'), async ()=>{
+    const ok = sheetButton(box, t('schoolStart', { lvl: lv }), async ()=>{
       ok.disabled = true;
-      const done = await applySchoolA1();
+      const done = await applySchool(lv);
       if(done) closeSheet();
       else ok.disabled = false;
     }, 'btnGold');
@@ -10843,31 +11143,47 @@ function openSchoolOfferSheet(){
   });
 }
 /*
-   Путь «с A1»: впереди 18 уроков школы, прежние темы A1 уходят (их заменяет
-   программа), остальные остаются после неё и открываются по порядку — путь
-   линейный, поэтому их «пройдено» снимается. История уроков не трогается.
-   Это обычное изменение плана: прежняя версия уходит в архив и её можно
-   вернуть из «Истории плана». Уровень в профиле становится A1.
+   Уроки школы уровня встают на место тем модели этого уровня (у неполного C1 —
+   перед ними). Уровни ниже не трогаются; всё начиная с этого уровня идёт
+   «заново» — путь линейный, поэтому отметки «пройдено» там снимаются.
+   История уроков не трогается. Это обычное изменение плана: прежняя версия
+   уходит в архив и её можно вернуть из «Истории плана». Уровень в профиле
+   не понижается: поднимается только до уровня текущей темы.
 */
-async function applySchoolA1(){
-  const school = schoolTopics();
+async function applySchool(level){
+  const lv = level || 'A1';
+  await ensureLessons(lv);
+  const school = schoolTopics(lv);
   if(!school.length || !syllabus.length) return false;
-  const items = school.map(tp => ({ topic: tp, src: null }))
-    .concat(syllabus.filter(n => n.level !== 'A1').map(n => ({
+  const at = LEVELS.indexOf(lv);
+  const keepOwn = PARTIAL_SCHOOL.indexOf(lv) >= 0;
+  const items = [];
+  let placed = false;
+  const put = ()=>{ if(placed) return; placed = true; school.forEach(tp => items.push({ topic: tp, src: null })); };
+  syllabus.forEach(n=>{
+    const li = LEVELS.indexOf(n.level);
+    if(li >= at) put();
+    if(n.level === lv && !keepOwn) return;          // темы модели этого уровня заменяет программа
+    items.push({
       topic: { from:n.idx, level:n.level, title:n.title, goal:n.goal || '' },
-      src: Object.assign({}, n, { status:'locked' })
-    })));
-  const ok = await applyPlanChange({ items }, t('schoolReason'));
-  if(ok && settings.level !== 'A1') await saveSettings({ level:'A1' }, { silent:true });
-  if(ok){ pathCarReset = true; renderPath(); renderHome(); }
+      src: li >= at ? Object.assign({}, n, { status:'locked' }) : n
+    });
+  });
+  put();
+  const ok = await applyPlanChange({ items }, t('schoolReason', { lvl: lv, n: school.length }));
+  if(ok){
+    const cur = currentTopic();
+    if(cur && LEVELS.indexOf(cur.level) > LEVELS.indexOf(settings.level)) await saveSettings({ level: cur.level }, { silent:true });
+    pathCarReset = true; renderPath(); renderHome();
+  }
   return !!ok;
 }
+async function applySchoolA1(){ return applySchool('A1'); }
 
 async function generateSyllabus(){
   // план создаётся один раз; пересборка существующего — только applyPlanChange()
   if(syllabus.length) return;
   const key = getKey();
-  if(!key){ $('pathMsg').textContent = t('errNoKey'); $('pathMsg').className = 'dim bad'; return; }
   const btn = $('btnGenPath');
   btn.disabled = true; btn.textContent = t('pathGenerating');
   $('pathMsg').textContent = '';
@@ -10875,28 +11191,36 @@ async function generateSyllabus(){
     const target = langByCode(settings.target_lang).name;
     const native = langByCode(settings.native_lang).name;
     const upto = settings.target_level || 'C1';
-    // английский с A1: уровень A1 — школьная программа, модель строит путь с A2
-    const school = (settings.level === 'A1') ? schoolTopics() : [];
-    const from = school.length ? 'A2' : settings.level;
-    const count = school.length ? 24 : 40;
-    const prompt = 'Build a study path for a ' + native + ' speaker learning ' + target
-      + ', starting at CEFR level ' + from + ' and going up to ' + upto + '. '
-      + (school.length ? 'The learner has already covered A1: ' + school.map(x => x.title).join('; ') + '. Do not repeat these topics. ' : '')
-      + goalsPrompt()
-      + 'Interests for examples: ' + interestsText() + '. '
-      + 'Return ONLY a JSON array of ' + count + ' objects, ordered from easiest to hardest, no markdown: '
-      + '[{"level":"A1","title":"short topic name","goal":"what the student can do after it"}] '
-      + 'level is one of A1, A2, B1, B2, C1, C2, between ' + from + ' and ' + upto + '. '
-      + 'title and goal must be written in ' + native + '. title 2-5 words, goal one short sentence. '
-      + 'Each topic must be a concrete grammar point or communicative skill, not a vague theme.';
-    let arr = [];
-    if(school.length && upto === 'A1') arr = school;          // цель — сам A1: модель не нужна
-    else{
+    const from = LEVELS.indexOf(settings.level) >= 0 ? settings.level : 'A1';
+    const range = LEVELS.slice(LEVELS.indexOf(from), Math.max(LEVELS.indexOf(from), LEVELS.indexOf(upto)) + 1);
+    // английский: уровни со школой берутся из библиотеки целиком, модель достраивает остальное
+    await Promise.all(range.filter(l => LESSON_LEVELS.indexOf(l) >= 0).map(ensureLessons));
+    const school = {};
+    range.forEach(l => { const s = schoolTopics(l); if(s.length) school[l] = s; });
+    const modelLevels = range.filter(l => !school[l] || PARTIAL_SCHOOL.indexOf(l) >= 0);
+    let model = [];
+    if(modelLevels.length){
+      if(!key) throw aiError('key', 0, 'no key');
+      const covered = [].concat(...Object.values(school)).map(x => x.title);
+      const count = Object.keys(school).length ? Math.min(40, modelLevels.length * 8) : 40;
+      const prompt = 'Build a study path for a ' + native + ' speaker learning ' + target
+        + ', covering only CEFR levels ' + modelLevels.join(', ') + '. '
+        + (covered.length ? 'These topics are already covered by the school course, do not repeat them or their titles: ' + covered.join('; ') + '. ' : '')
+        + goalsPrompt()
+        + 'Interests for examples: ' + interestsText() + '. '
+        + 'Return ONLY a JSON array of ' + count + ' objects, ordered from easiest to hardest, no markdown: '
+        + '[{"level":"' + modelLevels[0] + '","title":"short topic name","goal":"what the student can do after it"}] '
+        + 'level is one of ' + modelLevels.join(', ') + '. '
+        + 'title and goal must be written in ' + native + '. title 2-5 words, goal one short sentence. '
+        + 'Each topic must be a concrete grammar point or communicative skill, not a vague theme.';
       const text = await aiRun({ prompt, json:true });
-      arr = cleanTopics(parseJsonArray(text));
-      if(!arr.length) throw aiError('badjson');
-      if(school.length) arr = school.concat(arr.filter(x => x.level !== 'A1'));
+      model = cleanTopics(parseJsonArray(text)).filter(x => modelLevels.indexOf(x.level) >= 0);
+      if(!model.length) throw aiError('badjson');
     }
+    // по уровням: сначала уроки школы, потом темы модели этого уровня
+    const arr = [];
+    range.forEach(l => { (school[l] || []).forEach(x => arr.push(x)); model.filter(x => x.level === l).forEach(x => arr.push(x)); });
+    if(!arr.length) throw aiError('badjson');
 
     /*
        Пока шёл запрос, путь мог появиться с другого устройства. Удалять
@@ -10924,7 +11248,7 @@ async function generateSyllabus(){
     await loadPathData();
     renderPath(); renderHome();
   }catch(e){
-    $('pathMsg').textContent = e && e.code === 'db' ? t('errSave') : t(friendlyError(e));
+    $('pathMsg').textContent = e && e.code === 'db' ? t('errSave') : e && e.code === 'key' ? t('errNoKey') : t(friendlyError(e));
     $('pathMsg').className = 'dim bad';
     dlog('generateSyllabus:', e);
   }
@@ -11429,7 +11753,7 @@ function pathColors(level){
 function pathCardsView(level){
   const list = level.topics;
   const colors = pathColors(level);
-  return list.map((n, k) => ({
+  const cards = list.map((n, k) => ({
     idx: n.idx, index: k + 1, total: list.length,
     title: n.title, canDo: n.goal || '',
     durationMin: settings.minutes || 30,
@@ -11437,6 +11761,16 @@ function pathCardsView(level){
     illustration: n.pose || PATH_POSES[pathHash(n.title) % PATH_POSES.length],
     color: n.color || colors[k]
   }));
+  if(examAvailable(level.code)){
+    const next = examNext(level.code);
+    cards.push({
+      exam:true, level: level.code, idx:null, index: list.length + 1, total: list.length,
+      title: t('examTitle', { lvl: level.code }),
+      canDo: t('examCanDo', { lvl: level.code, n: list.length, next }),
+      state: 'exam', illustration: 'laptop', color: 'var(--gold)'
+    });
+  }
+  return cards;
 }
 // куда встать на уровне: текущая тема, иначе последняя
 function pathDefaultIndex(cards){
@@ -11469,6 +11803,9 @@ function renderPath(){
     pathCarReset = false;
   }
 
+  ensureLessons(lvl.code);
+  ensureLessons(LEVELS[LEVELS.indexOf(lvl.code) + 1]);
+
   // переключатель уровней
   const seg = $('pathLevels'); seg.innerHTML = '';
   levels.forEach((l, k)=>{
@@ -11496,19 +11833,20 @@ function renderPath(){
   const track = $('pathTrack'); track.innerHTML = '';
   cards.forEach((c, k)=>{
     const el = document.createElement('div');
-    el.className = 'pCard';
+    el.className = 'pCard' + (c.exam ? ' exam' : '');
     el.dataset.k = k;
     el.setAttribute('role', 'group');
     el.setAttribute('aria-roledescription', t('pathSlide'));
     el.style.setProperty('--pc', c.color);
     el.innerHTML = '<span class="pTop"><span class="pNo"></span><span class="pBadge"></span></span>' +
       '<span class="pArt"><img alt="" draggable="false"></span><span class="pT"></span><span class="pS"></span>';
-    el.querySelector('.pNo').textContent = t('pathTopicNo', { n: c.index, total: c.total });
+    el.querySelector('.pNo').textContent = c.exam ? t('examEyebrow') : t('pathTopicNo', { n: c.index, total: c.total });
     el.querySelector('.pBadge').textContent = pathBadge(c);
     el.querySelector('img').src = poseSrc(c.illustration);
     el.querySelector('.pT').textContent = c.title;
     el.querySelector('.pS').textContent = c.canDo;
-    el.setAttribute('aria-label', t('pathCardLbl', { n: c.index, total: c.total, title: c.title, state: pathStateWord(c) }));
+    el.setAttribute('aria-label', c.exam ? c.title + '. ' + c.canDo
+      : t('pathCardLbl', { n: c.index, total: c.total, title: c.title, state: pathStateWord(c) }));
     track.appendChild(el);
   });
 
@@ -11517,7 +11855,7 @@ function renderPath(){
     const b = document.createElement('button');
     b.type = 'button';
     b.style.setProperty('--tc', c.state === 'locked' ? 'var(--surf-3)' : 'var(--gold)');
-    b.setAttribute('aria-label', t('pathTickLbl', { n: c.index }));
+    b.setAttribute('aria-label', c.exam ? c.title : t('pathTickLbl', { n: c.index }));
     b.onclick = ()=>pathGo(k);
     ticks.appendChild(b);
   });
@@ -11528,6 +11866,7 @@ function renderPath(){
 let pathCards = [];
 
 function pathBadge(c){
+  if(c.exam) return examPassed[c.level] ? t('examPassedBadge') : t('examBadge', { n: EXAM_Q });
   return c.state === 'done' ? t('pathBadgeDone') : c.state === 'current' ? t('pathBadgeNow') : t('pathBadgeMin', { n: c.durationMin });
 }
 function pathStateWord(c){
@@ -11552,10 +11891,16 @@ function pathLayout(dx){
   });
   const c = cards[i];
   if(!c) return;
-  $('pathPos').textContent = t('pathOf', { n: c.index, total: c.total });
+  $('pathPos').textContent = c.exam ? t('examEyebrow') : t('pathOf', { n: c.index, total: c.total });
   $('pathPrev').disabled = i === 0;
-  $('pathNext').disabled = i === cards.length - 1;
+  $('pathNext').disabled = i === cards.length - 1 || !!c.exam;
   const cta = $('pathCta');
+  const note = $('pathExamNote');
+  if(note){
+    note.classList.toggle('hidden', !c.exam);
+    note.textContent = c.exam ? t('examNote', { q: EXAM_Q, pass: EXAM_PASS, next: examNext(c.level) }) : '';
+  }
+  if(c.exam){ cta.textContent = t('examCta'); cta.removeAttribute('aria-disabled'); return; }
   cta.textContent = c.state === 'done' ? t('pathReview')
     : c.state === 'current' ? t('homeContinue')
     : t('pathOpensAfter', { n: c.index - 1 });
@@ -11572,6 +11917,7 @@ function pathStep(dir){ pathGo(pathView.i + dir); }
 // основная кнопка и нажатие на активный постер
 function pathCtaAction(){
   const c = pathCards[pathView.i];
+  if(c && c.exam){ openExamSheet(c.level); return; }
   if(!c || c.state === 'locked') return;
   // «Продолжить» и «Повторить» открывают урок школы; Тренер — в шторке темы
   if(c.state === 'done'){ openSchoolLesson(c.idx, true); return; }
@@ -11606,7 +11952,7 @@ function pathNowAction(){
         if(horiz) return;
         longFired = true;
         const c = pathCards[pathView.i];
-        if(c) openTopicSheet(c.idx);
+        if(c && !c.exam) openTopicSheet(c.idx);
       }, 550);
     }
   });
@@ -11731,7 +12077,7 @@ function startTopic(idx, review){
    -------------------------------------------------------------------------
    «Путь» — это школа, Тренер — репетитор. «Продолжить» на пути открывает
    этот экран, а Тренер живёт как раньше (шторка темы → «Разобрать с
-   учителем»). Урок берётся из библиотеки data/lessons-en.js; если темы там
+   учителем»). Урок берётся из библиотеки data/lessons-en-*.js; если темы там
    нет (уровень выше A1 или язык не английский), его один раз составляет
    Gemini в том же формате и урок кэшируется — при повторе он тот же.
 
@@ -11779,7 +12125,10 @@ function cachedGenLesson(node){
   try{ const v = JSON.parse(localStorage.getItem(genLessonKey(node)) || 'null'); return v && v.quiz ? v : null; }catch(e){ return null; }
 }
 // есть что открыть без лишних вопросов: готовый урок, кэш или ключ для генерации
-function schoolLessonReady(node){ return !!(findLesson(node) || cachedGenLesson(node) || getKey()); }
+function schoolLessonReady(node){
+  return !!(findLesson(node) || cachedGenLesson(node) || getKey()
+    || (settings.target_lang === 'en' && LESSON_LEVELS.indexOf(node.level) >= 0));
+}
 
 /* ---- безопасная разметка: сначала экранируем, потом превращаем в теги ---- */
 function lessonRich(s){
@@ -11986,6 +12335,7 @@ async function openSchoolLesson(idx, review){
   const node = syllabus.find(x => x.idx === idx);
   if(!node) return false;
   const from = currentScreen === 's-lesson' ? (ls && ls.from) : (currentTab || 'path');
+  if(!findLesson(node) && LESSON_LEVELS.indexOf(node.level) >= 0) await ensureLessons(node.level);
   let lesson = findLesson(node) || cachedGenLesson(node);
   if(!lesson){
     if(!getKey()){ toast(t('lsNeedKey'), 'bad'); return false; }
@@ -12013,6 +12363,12 @@ async function openSchoolLesson(idx, review){
 
 function lsBars(){
   const bars = $('lsBars'); bars.innerHTML = '';
+  // экзамен: 40 делений не читаются — сплошная полоса прогресса
+  if(ls.mode === 'exam'){
+    const pct = ls.stage === 'done' ? 100 : Math.round(ls.done / Math.max(1, ls.total) * 100);
+    bars.innerHTML = '<span class="track" style="flex:1;display:block"><i style="width:' + pct + '%"></i></span>';
+    return;
+  }
   const n = 2 + (ls.total || LS_QUIZ);
   const on = ls.stage === 'theory' ? 1 : ls.stage === 'quiz' ? 1 + ls.solved : n;
   for(let i = 0; i < n; i++){ const b = document.createElement('i'); if(i < on) b.className = 'on'; bars.appendChild(b); }
@@ -12048,7 +12404,13 @@ function lsRenderTheory(){
     g.textContent = ls.node.goal;
     box.appendChild(g);
   }
-  (ls.lesson.theory || []).forEach(b => { const el = lsBlock(b); if(el) box.appendChild(el); });
+  // «Живая речь» (A2+) — после разбора, перед ловушками, как в исходных уроках
+  let liveDone = !ls.lesson.live;
+  (ls.lesson.theory || []).forEach(b=>{
+    if(!liveDone && b.type === 'trap'){ box.appendChild(lsLive(ls.lesson.live)); liveDone = true; }
+    const el = lsBlock(b); if(el) box.appendChild(el);
+  });
+  if(!liveDone) box.appendChild(lsLive(ls.lesson.live));
 
   lsPart('lsTheory');
   const sc = $('lsTheory');
@@ -12195,8 +12557,8 @@ function lsBlock(b){
 }
 
 /* ---- этап 2: тест ---- */
-const LS_QTYPES = ['choice', 'fill', 'build', 'fix', 'type', 'listen'];
-const LS_TYPE_KEY = { choice:'lsTypeChoice', fill:'lsTypeFill', build:'lsTypeBuild', fix:'lsTypeFix', type:'lsTypeType', listen:'lsTypeListen' };
+const LS_QTYPES = ['choice', 'fill', 'build', 'fix', 'type', 'listen', 'dialog'];
+const LS_TYPE_KEY = { choice:'lsTypeChoice', fill:'lsTypeFill', build:'lsTypeBuild', fix:'lsTypeFix', type:'lsTypeType', listen:'lsTypeListen', dialog:'lsTypeDialog' };
 function lsCanListen(){ return !!getKey() || ('speechSynthesis' in window); }
 
 // 10 из пула: обязательно по одному choice, fill, build, fix; «слух» — только если есть озвучка
@@ -12235,14 +12597,22 @@ function lsStartQuiz(){
   lsRenderQ();
 }
 
-function lsStageText(){ $('lsStage').textContent = t('lsQuizStage', { n: ls.solved, total: ls.total }); }
+function lsStageText(){
+  $('lsStage').textContent = ls.mode === 'exam' ? ls.done + ' / ' + ls.total : t('lsQuizStage', { n: ls.solved, total: ls.total });
+}
 
 function lsCard(kindKey, html, speak){
   const card = document.createElement('div');
   card.className = 'bigCard';
   card.style.setProperty('--tint', tintOf(String(ls.queue[0] && ls.queue[0].id)));
-  card.innerHTML = '<span class="kindTag">' + esc(t(kindKey)) + '</span><div class="word" tabindex="-1">' + html + '</div>';
-  if(speak){
+  const exam = ls.mode === 'exam';
+  const label = exam ? t('examQStage', { lvl: ls.level, type: t(kindKey) }) : t(kindKey);
+  // «слух» без озвучки (нет ключа и нет speechSynthesis): фраза показывается текстом
+  const showText = speak && !lsCanListen();
+  card.innerHTML = '<span class="kindTag">' + esc(label) + '</span><div class="word" tabindex="-1">'
+    + (showText ? '<span lang="' + esc(settings.target_lang || 'en') + '" style="display:block;margin-bottom:8px">«' + lessonRich(speak) + '»</span>' : '')
+    + html + '</div>';
+  if(speak && !showText){
     const row = document.createElement('div');
     row.className = 'spkRow';
     const b = speakBtn(speak, settings.target_lang, { big:true });
@@ -12255,26 +12625,50 @@ function lsCard(kindKey, html, speak){
   return card;
 }
 
+// реплики вопроса-диалога; пропуск ___ подсвечен как в «Вставь слово»
+function lsDialogHtml(q){
+  return (q.prompt ? '<span class="dim" style="display:block;font-size:13px;margin-bottom:10px">' + lessonRich(q.prompt) + '</span>' : '')
+    + '<span class="ls-qdlg" lang="' + esc(settings.target_lang || 'en') + '">'
+    + (q.lines || []).map(l => '<span class="ln"><b>' + esc(l.who) + ':</b> '
+      + String(l.en).split('___').map(lessonRich).join('<span class="ls-blank" id="lsBlank">___</span>') + '</span>').join('')
+    + '</span>';
+}
+
+/*
+   Ответ на вопрос. В уроке — сразу проверка (lsJudge): ошибка уходит в конец
+   очереди. В экзамене — только выбор: он подсвечивается, внизу «Дальше»,
+   разбор — после теста. Каждый вопрос экзамена — одна попытка.
+*/
+function lsAnswer(ok, rightText, mine){
+  if(ls.mode === 'exam'){ lsExamPick(ok, rightText, mine); return; }
+  lsJudge(ok, rightText);
+}
+
 function lsRenderQ(){
   lsBars(); lsStageText();
-  lsTrack(2 + Math.floor(ls.solved / Math.max(1, ls.total) * 3));
+  if(ls.mode !== 'exam') lsTrack(2 + Math.floor(ls.solved / Math.max(1, ls.total) * 3));
   const q = ls.queue[0];
-  if(!q){ lsFinish(); return; }
+  if(!q){ if(ls.mode === 'exam') finishExam(); else lsFinish(); return; }
+  const exam = ls.mode === 'exam';
   const box = $('lsQuizBody'); box.innerHTML = '';
   const fb = $('lsFb'); fb.className = 'fb'; fb.textContent = ''; fb.style.display = '';
   const a = $('lsActions'); a.innerHTML = '';
+  a.classList.toggle('center', exam);
   ls.answered = false;
+  ls.pending = null;
   $('lsQuiz').scrollTop = 0;
 
-  if(q.type === 'choice' || q.type === 'fill' || q.type === 'listen'){
+  if(q.type === 'choice' || q.type === 'fill' || q.type === 'listen' || q.type === 'dialog'){
     let html;
     // своя подсказка у пропуска — только если она не повторяет подпись типа
     const own = q.prompt && lsNorm(q.prompt) !== lsNorm(t('lsTypeFill')) && lsNorm(q.prompt) !== lsNorm('Вставь слово');
     if(q.type === 'fill') html = (own ? '<span class="dim" style="display:block;font-size:13px;margin-bottom:8px">' + lessonRich(q.prompt) + '</span>' : '')
       + String(q.text).split('___').map(lessonRich).join('<span class="ls-blank" id="lsBlank">___</span>');
+    else if(q.type === 'dialog') html = lsDialogHtml(q);
     else html = lessonRich(q.prompt);
     const card = lsCard(LS_TYPE_KEY[q.type], html, q.type === 'listen' ? q.audio : null);
-    if(q.type === 'fill' || q.type === 'listen') card.querySelector('.word').setAttribute('lang', q.type === 'fill' ? (settings.target_lang || 'en') : '');
+    if(q.type === 'fill') card.querySelector('.word').setAttribute('lang', settings.target_lang || 'en');
+    if(q.type === 'dialog') card.querySelector('.word').classList.add('dlg');
     box.appendChild(card);
     const grid = document.createElement('div');
     const long = q.options.some(o => String(o).length > 22);
@@ -12288,16 +12682,24 @@ function lsRenderQ(){
       b.onclick = ()=>{
         if(ls.answered) return;
         const ok = k === q.answer;
+        const blank = $('lsBlank');
+        if(exam){
+          // выбор можно поменять, пока не нажато «Дальше»
+          Array.from(grid.children).forEach(x => x.classList.remove('picked'));
+          b.classList.add('picked');
+          if(blank) blank.textContent = q.options[k];
+          lsAnswer(ok, q.options[q.answer], q.options[k]);
+          return;
+        }
         b.classList.add(ok ? 'right' : 'wrong');
         if(!ok) grid.children[q.answer].classList.add('right');
-        const blank = $('lsBlank');
         if(blank) blank.textContent = q.options[ok ? k : q.answer];
-        lsJudge(ok, q.options[q.answer]);
+        lsAnswer(ok, q.options[q.answer], q.options[k]);
       };
       grid.appendChild(b);
     });
     box.appendChild(grid);
-    if(q.type === 'listen') setTimeout(()=>{ if(ls && ls.queue[0] === q) speakWord(q.audio, settings.target_lang, card.querySelector('.spkBtn')); }, 250);
+    if(q.type === 'listen' && lsCanListen()) setTimeout(()=>{ if(ls && ls.queue[0] === q) speakWord(q.audio, settings.target_lang, card.querySelector('.spkBtn')); }, 250);
   }else if(q.type === 'build'){
     box.appendChild(lsCard('lsTypeBuild', lessonRich(q.prompt)));
     const wrap = document.createElement('div');
@@ -12329,9 +12731,11 @@ function lsRenderQ(){
     check.className = 'btnGold'; check.textContent = t('gameCheck'); check.dataset.check = '1';
     check.onclick = ()=>{
       if(ls.answered || !picked.length) return;
-      const got = normAnswer(picked.map(p => p.tok).join(' '));
+      const mine = picked.map(p => p.tok).join(' ');
+      const got = normAnswer(mine);
       const ok = [q.answer].concat(q.accept || []).some(v => normAnswer(v) === got);
-      lsJudge(ok, q.answer);
+      if(exam) ls.answered = true;
+      lsAnswer(ok, q.answer, mine);
     };
     a.appendChild(clear); a.appendChild(check);
   }else if(q.type === 'fix'){
@@ -12340,15 +12744,22 @@ function lsRenderQ(){
     const words = document.createElement('div');
     words.className = 'ls-words';
     words.setAttribute('lang', settings.target_lang || 'en');
-    String(q.text).split(/\s+/).forEach((w, k)=>{
+    const list = String(q.text).split(/\s+/);
+    list.forEach((w, k)=>{
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'asmTile'; b.textContent = w;
       b.onclick = ()=>{
         if(ls.answered) return;
         const ok = k === q.answer;
+        if(exam){
+          Array.from(words.children).forEach(x => x.classList.remove('picked'));
+          b.classList.add('picked');
+          lsAnswer(ok, list[q.answer] + ' → ' + q.fixed, w);
+          return;
+        }
         b.classList.add(ok ? 'right' : 'wrong');
         if(!ok && words.children[q.answer]) words.children[q.answer].classList.add('right');
-        lsJudge(ok, q.fixed);
+        lsAnswer(ok, q.fixed, w);
       };
       words.appendChild(b);
     });
@@ -12369,9 +12780,15 @@ function lsRenderQ(){
       const got = normAnswer(inp.value);
       const ok = [q.answer].concat(q.accept || []).some(v => normAnswer(v) === got);
       inp.disabled = true;
-      lsJudge(ok, q.answer);
+      if(exam) ls.answered = true;
+      lsAnswer(ok, q.answer, inp.value.trim());
     };
-    inp.onkeydown = e=>{ if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); if(ls.answered) lsNext(); else check.click(); } };
+    inp.onkeydown = e=>{
+      if(e.key !== 'Enter') return;
+      e.preventDefault(); e.stopPropagation();
+      const next = $('lsActions').querySelector('[data-next]');
+      if(next) next.click(); else check.click();
+    };
     a.appendChild(check);
     setTimeout(()=>{ try{ inp.focus({ preventScroll:true }); }catch(e){} }, 60);
   }
@@ -12409,6 +12826,7 @@ function lsJudge(ok, rightText){
 }
 function lsNext(){
   if(!ls || ls.stage !== 'quiz') return;
+  if(ls.mode === 'exam'){ lsExamNext(); return; }
   if(!ls.queue.length){ lsFinish(); return; }
   lsRenderQ();
 }
@@ -12450,6 +12868,7 @@ async function lsFinish(){
   lsBars();
   $('lsStage').textContent = t('lsDoneStage');
   lsRenderDone(right, total, stars, ls.xp + bonus);
+  lsDoneExtras();
   endLessonState();
   try{ achDay('lesson'); achHour(); }catch(e){ console.warn('ach:', e); }
   if(bonus) addXp(bonus);
@@ -12541,6 +12960,30 @@ function lsRenderDone(right, total, stars, xp){
   }
 }
 
+/*
+   Под итогом урока: «Почитать по теме» — статья по интересам, в пересказ
+   которой Gemini вплетает грамматику урока. Каждый VIDEO_EVERY-й урок —
+   кнопка «Дальше», открывающая видео-перерыв.
+*/
+function lsDoneExtras(){
+  const btns = $('lsDoneBtns');
+  if(!btns || !ls || ls.mode === 'exam') return;
+  const lesson = ls.lesson;
+  const rb = document.createElement('button');
+  rb.className = 'btnGhost'; rb.textContent = t('readFromLesson');
+  rb.onclick = ()=>openReading('lesson', (lesson.title || '') + (lesson.summary && lesson.summary.text ? ': ' + lesson.summary.text : ''));
+  btns.appendChild(rb);
+  if(videoBump()){
+    const lvl = lesson.level || (ls.node && ls.node.level) || settings.level;
+    const nb = document.createElement('button');
+    nb.className = 'btnGold'; nb.textContent = t('vidNext');
+    nb.onclick = ()=>openVideoBreak(lvl);
+    btns.insertBefore(nb, btns.firstChild);
+    const p = btns.querySelector('[data-path]');
+    if(p) p.className = 'btnGhost';
+  }
+}
+
 // следующая тема открылась, когда итог уже на экране: кнопка добавляется без перерисовки
 function lsAddNextBtn(nextNode){
   const btns = $('lsDoneBtns');
@@ -12553,6 +12996,1076 @@ function lsAddNextBtn(nextNode){
   const p = btns.querySelector('[data-path]');
   if(p) p.className = 'btnGhost';
 }
+
+/* ---- «Живая речь»: цитаты, диалог и монолог со скрываемым переводом ---- */
+function lsTrToggle(wrap){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'ls-trbtn';
+  const paint = ()=>{ b.textContent = wrap.classList.contains('showTr') ? t('lsHideTr') : t('lsShowTr'); b.setAttribute('aria-expanded', wrap.classList.contains('showTr') ? 'true' : 'false'); };
+  b.onclick = ()=>{ wrap.classList.toggle('showTr'); paint(); };
+  paint();
+  return b;
+}
+function lsLive(live){
+  const box = document.createElement('div');
+  box.className = 'ls-live';
+  const h = document.createElement('h2');
+  h.className = 'ls-h';
+  h.textContent = '🎬 ' + t('lsLive');
+  box.appendChild(h);
+  (live.quotes || []).forEach(q=>{
+    const c = document.createElement('div');
+    c.className = 'ls-quote';
+    c.innerHTML = '<div class="row"><b class="en" lang="' + esc(settings.target_lang || 'en') + '">«' + lessonRich(q.en) + '»</b></div>'
+      + (q.src ? '<div class="src">— ' + lessonRich(q.src) + '</div>' : '')
+      + (q.ru ? '<div class="ru">' + lessonRich(q.ru) + '</div>' : '')
+      + (q.why ? '<div class="why">🔍 ' + lessonRich(q.why) + '</div>' : '');
+    c.querySelector('.row').appendChild(lsSpeakButtons({ en: q.en }));
+    box.appendChild(c);
+  });
+  if(live.dialogue && live.dialogue.lines && live.dialogue.lines.length){
+    const d = document.createElement('div');
+    d.className = 'ls-dlg';
+    d.innerHTML = '<h3 class="ls-h sub">' + esc(t('lsDialogue')) + '</h3>'
+      + (live.dialogue.intro ? '<p class="intro">' + lessonRich(live.dialogue.intro) + '</p>' : '');
+    live.dialogue.lines.forEach(l=>{
+      const row = document.createElement('div');
+      row.className = 'ln';
+      row.innerHTML = '<div class="tx"><span class="en" lang="' + esc(settings.target_lang || 'en') + '"><b>' + esc(l.who) + ':</b> ' + lessonRich(l.en) + '</span>'
+        + (l.ru ? '<span class="tr">' + lessonRich(l.ru) + '</span>' : '') + '</div>';
+      row.appendChild(lsSpeakButtons({ en: l.en }));
+      d.appendChild(row);
+    });
+    if(live.dialogue.lines.some(l => l.ru)) d.appendChild(lsTrToggle(d));
+    box.appendChild(d);
+  }
+  if(live.monologue && live.monologue.en){
+    const m = document.createElement('div');
+    m.className = 'ls-dlg ls-mono';
+    m.innerHTML = '<h3 class="ls-h sub">' + esc(t('lsMonologue')) + '</h3>'
+      + (live.monologue.intro ? '<p class="intro">' + lessonRich(live.monologue.intro) + '</p>' : '');
+    const row = document.createElement('div');
+    row.className = 'ln';
+    row.innerHTML = '<div class="tx"><span class="en" lang="' + esc(settings.target_lang || 'en') + '">'
+      + String(live.monologue.en).split('\n').map(lessonRich).join('<br>') + '</span>'
+      + (live.monologue.ru ? '<span class="tr">' + String(live.monologue.ru).split('\n').map(lessonRich).join('<br>') + '</span>' : '') + '</div>';
+    row.appendChild(lsSpeakButtons({ en: String(live.monologue.en).replace(/\n/g, ' ') }));
+    m.appendChild(row);
+    if(live.monologue.ru) m.appendChild(lsTrToggle(m));
+    box.appendChild(m);
+  }
+  return box;
+}
+
+/* =========================================================================
+   Экзамен «Пройти тест» в конце уровня
+   -------------------------------------------------------------------------
+   40 вопросов итогового теста уровня (data/level-tests-en.js) в случайном
+   порядке, без подсказок и без возврата ошибок: каждый вопрос — одна
+   попытка, разбор — после теста. 32 верных и больше — уровень засчитан:
+   все его темы закрываются, профиль поднимается до следующего уровня,
+   +200 XP. Не сдал — путь не меняется, итог видно в «Что повторить».
+   Итог пишется в lesson_history с kind:'exam' и summary «Level exam A1: 35/40» —
+   по нему «Сдан ✓» видно на любом устройстве.
+   ========================================================================= */
+const EXAM_Q = 40, EXAM_PASS = 32, EXAM_XP = 200;
+let examPassed = {};
+
+function examAvailable(code){
+  return settings.target_lang === 'en' && !!(window.LEVEL_TESTS_EN && window.LEVEL_TESTS_EN[code] && window.LEVEL_TESTS_EN[code].length);
+}
+function examNext(code){ return LEVELS[LEVELS.indexOf(code) + 1] || code; }
+async function loadExamResults(){
+  examPassed = {};
+  if(!session || settings.target_lang !== 'en') return;
+  const r = await sbTry(sb.from('lesson_history').select('summary')
+    .eq('user_id', session.user.id).eq('target_lang', settings.target_lang).eq('kind', 'exam').limit(100), null, true);
+  (r.data || []).forEach(x=>{
+    const m = String(x.summary || '').match(/Level exam ([A-C][12]):\s*(\d+)\/(\d+)/);
+    if(m && +m[2] >= EXAM_PASS) examPassed[m[1]] = true;
+  });
+}
+
+// строка шторки с иконкой (обводка золотом)
+const EXAM_ICONS = {
+  list:  '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  check: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.5"/>',
+  once:  '<path d="M5 12h12"/><path d="M13 7l5 5-5 5"/>'
+};
+function examRow(icon, text){
+  const r = document.createElement('div');
+  r.className = 'exRow';
+  r.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + EXAM_ICONS[icon] + '</svg><span></span>';
+  r.querySelector('span').textContent = text;
+  return r;
+}
+// кнопки по центру, ширина по тексту, парные — одной ширины друг под другом
+function examButtons(list){
+  const wrap = document.createElement('div');
+  wrap.className = 'lsBtns';
+  const col = document.createElement('div');
+  list.forEach(([label, cls, fn])=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = fn;
+    col.appendChild(b);
+  });
+  wrap.appendChild(col);
+  return wrap;
+}
+function examTopics(level){ return syllabus.filter(n => n.level === level); }
+
+function openExamSheet(level){
+  const next = examNext(level);
+  const n = examTopics(level).length;
+  openSheet('', box=>{
+    box.insertAdjacentHTML('beforeend', '<div class="eyebrow">' + esc(t('examSheetEyebrow')) + '</div>'
+      + '<div class="h2" style="margin-top:8px"></div><p class="sub" style="margin:8px 0 0"></p>');
+    box.querySelector('.h2').textContent = t('examSheetTitle', { next });
+    box.querySelector('p').textContent = t('examSheetText', { n, lvl: level });
+    const rows = document.createElement('div');
+    rows.className = 'exRows';
+    rows.appendChild(examRow('list', t('examRow1', { q: EXAM_Q, lvl: level })));
+    rows.appendChild(examRow('clock', t('examRow2')));
+    rows.appendChild(examRow('check', t('examRow3', { pass: EXAM_PASS, q: EXAM_Q })));
+    rows.appendChild(examRow('once', t('examRow4')));
+    box.appendChild(rows);
+    const note = document.createElement('div');
+    note.className = 'cardSoft';
+    note.style.marginTop = '14px';
+    note.style.fontSize = '13.5px';
+    note.textContent = t('examSheetNote', { lvl: level, next });
+    box.appendChild(note);
+    box.appendChild(examButtons([
+      [t('examStart'), 'btnGold', ()=>{ closeSheet(); startExam(level); }],
+      [t('schoolNotNow'), 'btnGhost', closeSheet]
+    ]));
+  });
+}
+
+async function startExam(level){
+  await ensureLessons(level);                      // названия уроков для «Что повторить»
+  const pool = (window.LEVEL_TESTS_EN && window.LEVEL_TESTS_EN[level]) || [];
+  if(!pool.length) return;
+  ls = { mode:'exam', level, from: currentTab || 'path', stage:'quiz',
+         queue: shuffle(pool).slice(0, EXAM_Q), total: Math.min(EXAM_Q, pool.length), done:0, results:[],
+         lesson:{ id:'exam-' + level, title: t('examTitle', { lvl: level }) }, first:{}, solved:0, errors:new Set() };
+  show('s-lesson');
+  lsPart('lsQuiz');
+  lsRenderQ();
+}
+
+// выбор ответа в экзамене: подсвечен, внизу «Дальше» и «Разбор — после теста»
+function lsExamPick(ok, rightText, mine){
+  ls.pending = { ok, right: rightText, mine: mine == null ? '' : String(mine) };
+  const fb = $('lsFb');
+  fb.className = 'fb hint dim';
+  fb.style.display = 'block';
+  fb.textContent = t('examAfter');
+  const a = $('lsActions');
+  a.querySelectorAll('[data-check]').forEach(b => b.remove());
+  a.querySelectorAll('.btnGhost').forEach(b => b.remove());
+  if(!a.querySelector('[data-next]')){
+    const next = document.createElement('button');
+    next.className = 'btnGold'; next.textContent = t('lsNext'); next.dataset.next = '1';
+    next.onclick = lsNext;
+    a.appendChild(next);
+  }
+}
+function lsExamNext(){
+  const q = ls.queue[0];
+  if(!q || !ls.pending) return;
+  ls.results.push({ q, ok: ls.pending.ok, mine: ls.pending.mine, right: ls.pending.right });
+  ls.queue.shift();
+  ls.done++;
+  if(!ls.queue.length){ finishExam(); return; }
+  lsRenderQ();
+}
+
+async function finishExam(){
+  if(!ls || ls.mode !== 'exam' || ls.stage === 'done') return;
+  ls.stage = 'done';
+  const level = ls.level, next = examNext(level);
+  const total = ls.total, right = ls.results.filter(r => r.ok).length;
+  const pass = right >= EXAM_PASS;
+  const mastery = Math.round(right / total * 100);
+  const wrong = ls.results.filter(r => !r.ok);
+  const errors = Array.from(new Set(wrong.map(r => r.q.tag).filter(Boolean)));
+  const summary = 'Level exam ' + level + ': ' + right + '/' + total;
+  ls.exam = { level, next, total, right, pass, wrong };
+  lsBars();
+  $('lsStage').textContent = t('lsDoneStage');
+  renderExamResult();
+  try{ achDay('lesson'); achHour(); }catch(e){ console.warn('ach:', e); }
+
+  const topics = examTopics(level);
+  const opts = { kind:'exam', summary, errors };
+  if(topics.length){
+    const last = Math.max.apply(null, topics.map(n => n.idx));
+    const first = Math.min.apply(null, topics.map(n => n.idx));
+    const cur = currentTopic();
+    // сдал — все темы уровня закрываются; путь дальше не трогаем, если человек уже впереди
+    if(pass && cur && cur.idx <= last) await markTopicsPassed(last, mastery, opts);
+    else{
+      await recordPassedLessons([{ idx: first, title: '' }], mastery, opts);
+      await loadCounts();
+    }
+  }
+  if(pass){
+    examPassed[level] = true;
+    if(LEVELS.indexOf(settings.level) < LEVELS.indexOf(next)) await saveSettings({ level: next }, { silent:true });
+    addXp(EXAM_XP);
+  }
+  await flushXp();
+  loadWeakSpots();
+  evalAchievements();
+  renderPath(); renderHome(); renderProfile();
+}
+
+function renderExamResult(){
+  const e = ls.exam;
+  lsPart('lsDone');
+  const box = $('lsDoneBody');
+  box.innerHTML = '';
+  const n = examTopics(e.level).length;
+  box.insertAdjacentHTML('beforeend',
+    '<img src="assets/beaver-' + (e.pass ? 'cheer' : 'laptop') + '.png" alt="" class="exBeaver">'
+    + '<div class="eyebrow exHead ' + (e.pass ? 'ok' : 'bad') + '"></div>'
+    + '<div class="exScore">' + e.right + ' / ' + e.total + '</div>'
+    + '<div class="h2" style="margin-top:6px"></div>'
+    + '<p class="sub" style="margin:8px auto 0;max-width:420px"></p>');
+  box.querySelector('.exHead').textContent = t(e.pass ? 'examPassedEyebrow' : 'examFailedEyebrow', { lvl: e.level });
+  box.querySelector('.h2').textContent = e.pass ? t('examOpened', { next: e.next }) : t('examShort', { k: EXAM_PASS - e.right });
+  box.querySelector('.sub').textContent = e.pass ? t('examPassedText', { n, lvl: e.level, next: e.next })
+    : t('examFailedText', { pass: EXAM_PASS, q: e.total });
+
+  if(e.pass){
+    const st = document.createElement('div');
+    st.className = 'exStats';
+    [[e.right, t('examRight')], [e.wrong.length, t('examWrong')], ['+' + EXAM_XP, t('xp')]].forEach(([v, l])=>{
+      const c = document.createElement('span');
+      c.className = 'card';
+      c.innerHTML = '<b></b><span class="dim"></span>';
+      c.querySelector('b').textContent = v;
+      c.querySelector('.dim').textContent = l;
+      st.appendChild(c);
+    });
+    box.appendChild(st);
+  }else if(e.wrong.length){
+    // что повторить: уроки с ошибками, по убыванию числа ошибок
+    const by = {};
+    e.wrong.forEach(r => { const id = r.q.lesson || '?'; by[id] = (by[id] || 0) + 1; });
+    const wrap = document.createElement('div');
+    wrap.className = 'exRepeat';
+    wrap.innerHTML = '<div class="eyebrow" style="margin-bottom:8px"></div>';
+    wrap.firstChild.textContent = t('examRepeat');
+    Object.keys(by).sort((a, b) => by[b] - by[a]).forEach(id=>{
+      const lesson = lessonLib().find(l => l.id === id);
+      const node = lesson ? syllabus.find(n => n.level === lesson.level && n.title === lesson.title) : null;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'exLesson';
+      row.disabled = !node;
+      row.innerHTML = '<span class="no"></span><span class="tt"></span><span class="ct"></span>';
+      row.querySelector('.no').textContent = t('examLessonNo', { n: parseInt(id.slice(3), 10) || '?' });
+      row.querySelector('.tt').textContent = lesson ? lesson.title : id;
+      row.querySelector('.ct').textContent = t('examErrN', { n: by[id] });
+      if(node) row.onclick = ()=>openSchoolLesson(node.idx, node.status === 'done');
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+  const btns = [];
+  if(e.pass) btns.push([t('examGo', { next: e.next }), 'btnGold', ()=>{
+    ls.from = 'path';
+    pathView.level = e.next; pathCarReset = true;
+    lsExit();
+  }]);
+  else btns.push([t('examBack'), 'btnGold', ()=>{ ls.from = 'path'; lsExit(); }]);
+  if(e.wrong.length) btns.push([t('examReview', { n: e.wrong.length }), 'btnGhost', renderExamReview]);
+  box.appendChild(examButtons(btns));
+  $('lsDone').scrollTop = 0;
+}
+
+// «Разобрать ошибки»: вопрос, твой ответ (зачёркнут), верный ответ, «Почему»
+function renderExamReview(){
+  const e = ls.exam;
+  lsPart('lsDone');
+  const box = $('lsDoneBody');
+  box.innerHTML = '<div class="h2" style="margin-top:10px">' + esc(t('examReviewTitle')) + '</div>';
+  e.wrong.forEach(r=>{
+    const q = r.q;
+    const c = document.createElement('div');
+    c.className = 'exReview';
+    let text = q.type === 'fill' || q.type === 'fix' ? q.text
+      : q.type === 'dialog' ? (q.lines || []).map(l => l.who + ': ' + l.en).join('\n')
+      : q.type === 'listen' ? '«' + q.audio + '» — ' + q.prompt : q.prompt;
+    const head = q.type === 'fill' || q.type === 'fix' ? q.prompt + '\n' + text : text;
+    c.innerHTML = '<div class="q"></div>'
+      + '<div class="ans"><span class="dim">' + esc(t('examYourAnswer')) + '</span><s></s></div>'
+      + '<div class="ans"><span class="dim">' + esc(t('examRightAnswer')) + '</span><b></b></div>'
+      + (q.explain ? '<div class="why"><span class="dim">' + esc(t('examWhy')) + '</span><span class="lsRich"></span></div>' : '');
+    c.querySelector('.q').innerHTML = String(head).split('\n').map(lessonRich).join('<br>');
+    c.querySelector('s').textContent = r.mine || '—';
+    c.querySelector('.ans b').innerHTML = lessonRich(r.right);
+    if(q.explain) c.querySelector('.why .lsRich').innerHTML = lessonRich(q.explain);
+    box.appendChild(c);
+  });
+  box.appendChild(examButtons([[t('examBackToResult'), 'btnGhost', renderExamResult]]));
+  $('lsDone').scrollTop = 0;
+}
+
+/* =========================================================================
+   «Чтение»: статьи из Википедии по интересам
+   -------------------------------------------------------------------------
+   Статья берётся прямо из API Википедии (открыт, поддерживает CORS) на языке,
+   который учит человек: английский A1–B1 — simple.wikipedia.org (Simple
+   English), B2–C2 — en.wikipedia.org, остальные языки — <lang>.wikipedia.org.
+   Ничего не хранится в репозитории. Gemini пересказывает текст под уровень,
+   даёт словарик и 4 вопроса; без ключа показывается начало оригинала.
+   Текст Википедии — CC BY-SA 4.0: подпись со ссылками на статью и лицензию
+   обязательна. Весь текст вставляется через textContent, HTML из вики нет.
+   ========================================================================= */
+const READ_SEEN_MAX = 300;
+const READ_MIN_CHARS = 1500;
+const READ_ORIG_CHARS = 1200;
+const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
+let rd = null;                 // открытая статья
+
+function readLevel(){ return autoWordLevel(); }
+function wikiHost(){
+  const lang = settings.target_lang || 'en';
+  if(lang === 'en') return ['A1', 'A2', 'B1'].indexOf(readLevel()) >= 0 ? 'simple.wikipedia.org' : 'en.wikipedia.org';
+  return lang + '.wikipedia.org';
+}
+async function wikiApi(host, params){
+  const q = new URLSearchParams(Object.assign({ format:'json', origin:'*' }, params));
+  const r = await fetch('https://' + host + '/w/api.php?' + q.toString());
+  if(!r.ok) throw aiError('http', r.status, 'wiki');
+  return r.json();
+}
+function readSeen(){ try{ return JSON.parse(localStorage.getItem('worddeck_read_seen') || '[]') || []; }catch(e){ return []; } }
+function readMarkSeen(key){
+  const list = readSeen().filter(x => x !== key);
+  list.push(key);
+  try{ localStorage.setItem('worddeck_read_seen', JSON.stringify(list.slice(-READ_SEEN_MAX))); }catch(e){}
+}
+// списки, неоднозначности и годы — не статьи для чтения
+function wikiTitleOk(title){
+  return !/\(disambiguation\)|^List of|^Lists of|^\d{1,4}( BC| AD)?$|^\d{3,4}s$/i.test(String(title || ''));
+}
+
+/*
+   Случайный интерес человека (без интересов — любой), случайный запрос из
+   его wiki, поиск на 30 статей, случайная ещё не прочитанная; текст —
+   не короче READ_MIN_CHARS. Своё «другое» тоже идёт как запрос.
+*/
+async function pickWikiArticle(){
+  const host = wikiHost();
+  const mine = (settings.interests || []).map(interestById).filter(Boolean);
+  const pool = mine.length ? mine : INTERESTS;
+  const seen = new Set(readSeen());
+  for(let attempt = 0; attempt < 4; attempt++){
+    const useCustom = settings.custom_interest && Math.random() < 1 / (pool.length + 1);
+    const it = pool[Math.floor(Math.random() * pool.length)];
+    const q = useCustom ? settings.custom_interest : it.wiki[Math.floor(Math.random() * it.wiki.length)];
+    const sr = await wikiApi(host, { action:'query', list:'search', srsearch:q, srlimit:30, srnamespace:0 });
+    const hits = shuffle(((sr.query && sr.query.search) || []).filter(h => wikiTitleOk(h.title) && !seen.has(host + ':' + h.pageid)));
+    for(const h of hits.slice(0, 5)){
+      const d = await wikiApi(host, { action:'query', prop:'extracts|info|pageimages', explaintext:1, exsectionformat:'plain',
+        inprop:'url', piprop:'thumbnail', pithumbsize:600, pageids:h.pageid });
+      const p = d.query && d.query.pages && d.query.pages[h.pageid];
+      const text = String((p && p.extract) || '').trim();
+      if(text.length < READ_MIN_CHARS || /may refer to/i.test(text.slice(0, 300))){ seen.add(host + ':' + h.pageid); continue; }
+      return {
+        host, pageid: h.pageid, title: p.title, url: p.fullurl || ('https://' + host + '/?curid=' + h.pageid),
+        thumb: (p.thumbnail && p.thumbnail.source) || '', text,
+        interest: useCustom ? null : it.id, level: readLevel()
+      };
+    }
+  }
+  throw aiError('empty', 0, 'wiki');
+}
+
+// начало оригинала по абзацам — для показа без ключа
+function readOrigText(text){
+  const paras = String(text).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  let out = [];
+  for(const p of paras){ out.push(p); if(out.join('\n').length >= READ_ORIG_CHARS) break; }
+  return out.join('\n');
+}
+
+async function adaptArticle(a, grammar){
+  const target = langByCode(settings.target_lang).name;
+  const native = langByCode(settings.native_lang).name;
+  const lvl = a.level, next = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(lvl) + 1)] || lvl;
+  const words = ['A1', 'A2'].indexOf(lvl) >= 0 ? '150-220' : '180-350';
+  const prompt = [
+    'Retell this ' + target + ' Wikipedia article for a learner at CEFR level ' + lvl + ', in ' + target + ', ' + words + ' words.',
+    'Keep the facts, do not add new ones. Split it into 3-6 short paragraphs separated by \\n\\n.',
+    grammar ? 'Naturally use this grammar from the learner\'s lesson 3-5 times: ' + String(grammar).slice(0, 400) : '',
+    'Return ONLY a JSON object, no markdown:',
+    '{"title":"short title in ' + target + '","text":"the retold text","glossary":[{"word":"' + target + ' word from the text","translation":"in ' + native + '"}],'
+      + '"questions":[{"q":"comprehension question in ' + target + '","options":["…","…","…","…"],"answer":0,"why":"short explanation in ' + native + '"}],'
+      + '"grammar_spots":["exact phrases from your text that use the lesson grammar"]}',
+    'glossary: 6-10 words of level ' + next + ' that appear in your text. questions: exactly 4, one correct option each.',
+    '',
+    'Article "' + a.title + '":',
+    '"""' + String(a.text).slice(0, 6000) + '"""'
+  ].filter(Boolean).join('\n');
+  const obj = parseJsonObject(await aiRun({ prompt, json:true }));
+  const s = v => String(v == null ? '' : v).trim();
+  const out = {
+    title: s(obj.title) || a.title,
+    text: s(obj.text),
+    glossary: (Array.isArray(obj.glossary) ? obj.glossary : []).map(g => ({ word: s(g && g.word), translation: s(g && g.translation) })).filter(g => g.word && g.translation).slice(0, 12),
+    questions: (Array.isArray(obj.questions) ? obj.questions : []).map(q => ({
+      q: s(q && q.q), options: (Array.isArray(q && q.options) ? q.options : []).map(s).filter(Boolean),
+      answer: parseInt(q && q.answer, 10), why: s(q && q.why)
+    })).filter(q => q.q && q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length).slice(0, 4),
+    grammar: (Array.isArray(obj.grammar_spots) ? obj.grammar_spots : []).map(s).filter(Boolean).slice(0, 6)
+  };
+  if(out.text.split(/\s+/).length < 60) throw aiError('badjson');
+  return out;
+}
+
+/* ---- статья дня: одна на день, кэш оригинала и пересказа ---- */
+function readTodayKey(){ return 'worddeck_read_today'; }
+function readToday(){
+  try{
+    const v = JSON.parse(localStorage.getItem(readTodayKey()) || 'null');
+    return v && v.date === todayISO() && v.lang === settings.target_lang && v.article ? v : null;
+  }catch(e){ return null; }
+}
+function readSaveToday(v){ try{ localStorage.setItem(readTodayKey(), JSON.stringify(Object.assign({ date: todayISO(), lang: settings.target_lang }, v))); }catch(e){} }
+
+let readShelfBusy = false;
+async function renderReadShelf(){
+  const wrap = $('shelfRead'), card = $('homeRead');
+  if(!wrap || !card || !session || !settings.target_lang) return;
+  wrap.classList.remove('hidden');
+  const day = readToday();
+  const paint = (title, sub, img)=>{
+    card.innerHTML = '<span class="readThumb"></span><span class="readTx"><b></b><small></small></span>';
+    const th = card.querySelector('.readThumb');
+    if(img){ const i = document.createElement('img'); i.src = img; i.alt = ''; i.loading = 'lazy'; th.appendChild(i); }
+    else th.textContent = '📖';
+    card.querySelector('b').textContent = title;
+    card.querySelector('small').textContent = sub;
+  };
+  if(day){
+    const it = day.article.interest ? interestById(day.article.interest) : null;
+    paint((day.adapted && day.adapted.title) || day.article.title,
+      (it ? it.emoji + ' ' + interestLabel(it.id) + ' · ' : '') + t('readLevel', { lvl: day.article.level }), day.article.thumb);
+    return;
+  }
+  paint(t('readDayTitle'), t('readEmpty'), '');
+  if(readShelfBusy) return;
+  // статью дня ищем заранее: Википедия бесплатна, пересказ — уже при открытии
+  readShelfBusy = true;
+  try{ const article = await pickWikiArticle(); readSaveToday({ article }); readMarkSeen(article.host + ':' + article.pageid); renderReadShelf(); }
+  catch(e){ dlog('read shelf:', e); }
+  readShelfBusy = false;
+}
+async function homeReadOther(){
+  try{ localStorage.removeItem(readTodayKey()); }catch(e){}
+  openReading('day', null, true);
+}
+
+/* ---- экран чтения ---- */
+async function openReading(mode, grammar, fresh){
+  rd = { mode: mode || 'day', grammar: grammar || '', from: currentScreen === 's-lesson' ? 's-lesson' : (currentTab || 'home'), xpRead:false, answered:{} };
+  show('s-read');
+  $('readStage').textContent = t('readTitle');
+  const body = $('readBody');
+  body.innerHTML = '<div class="lsLoading"><img src="assets/beaver-thinking.png" alt=""><p class="sub" style="margin:14px 0 0"></p></div>';
+  const msg = body.querySelector('p');
+  msg.textContent = t('readLoading');
+  let day = rd.mode === 'day' && !fresh ? readToday() : null;
+  try{
+    let article = day && day.article;
+    if(!article){
+      article = await pickWikiArticle();
+      readMarkSeen(article.host + ':' + article.pageid);
+      if(rd.mode === 'day'){ readSaveToday({ article }); day = readToday(); }
+    }
+    rd.article = article;
+    let adapted = day && day.adapted;
+    if(!adapted && getKey()){
+      msg.textContent = t('readAdapting');
+      try{
+        adapted = await adaptArticle(article, rd.grammar);
+        if(rd.mode === 'day') readSaveToday({ article, adapted });
+      }catch(e){ dlog('adapt:', e); toast(t(friendlyError(e)), 'bad'); adapted = null; }
+    }
+    if(currentScreen !== 's-read' || !rd) return;
+    rd.adapted = adapted;
+    renderReading();
+    if(rd.mode === 'day') renderReadShelf();
+  }catch(e){
+    dlog('reading:', e);
+    if(currentScreen !== 's-read') return;
+    body.innerHTML = '<div class="lsLoading"><img src="assets/beaver-laptop.png" alt=""><p class="sub" style="margin:14px 0 0"></p></div>';
+    body.querySelector('p').textContent = t('readFail');
+  }
+}
+function closeReading(){
+  readPopClose();
+  stopVoice && stopVoice();
+  const back = rd && rd.from;
+  rd = null;
+  flushXp();
+  if(back === 's-lesson' && ls){ show('s-lesson'); return; }
+  switchTab(MAIN_TABS.indexOf(back) >= 0 ? back : 'home');
+}
+
+// абзац → слова-кнопки: нажатие по слову показывает перевод
+function readParagraph(text){
+  const p = document.createElement('p');
+  p.className = 'readP';
+  p.setAttribute('lang', settings.target_lang || 'en');
+  String(text).split(/(\p{L}[\p{L}\p{M}'’-]*)/u).forEach((part, k)=>{
+    if(!part) return;
+    if(k % 2 === 1){
+      const w = document.createElement('span');
+      w.className = 'rw';
+      w.textContent = part;
+      p.appendChild(w);
+    }else p.appendChild(document.createTextNode(part));
+  });
+  return p;
+}
+
+function renderReading(){
+  const a = rd.article, ad = rd.adapted;
+  const body = $('readBody');
+  body.innerHTML = '';
+  if(a.thumb){
+    const img = document.createElement('img');
+    img.className = 'readImg'; img.src = a.thumb; img.alt = '';
+    body.appendChild(img);
+  }
+  const chips = document.createElement('div');
+  chips.className = 'readChips';
+  const it = a.interest ? interestById(a.interest) : null;
+  if(it){ const c = document.createElement('span'); c.className = 'countChip'; c.textContent = it.emoji + ' ' + interestLabel(it.id); chips.appendChild(c); }
+  const lv = document.createElement('span'); lv.className = 'countChip'; lv.textContent = t('readLevel', { lvl: a.level }); chips.appendChild(lv);
+  body.appendChild(chips);
+  const h = document.createElement('h1');
+  h.className = 'lsTitle';
+  h.textContent = ad ? ad.title : a.title;
+  body.appendChild(h);
+  const hint = document.createElement('p');
+  hint.className = 'dim'; hint.style.margin = '0 0 12px';
+  hint.textContent = ad ? t('readTapHint') : t('readNoKey');
+  body.appendChild(hint);
+
+  const text = ad ? ad.text : readOrigText(a.text);
+  String(text).split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(par=>{
+    // короткая строка без точки в оригинале — подзаголовок раздела, а не абзац
+    if(!ad && par.split(/\s+/).length <= 5 && !/[.!?:;]$/.test(par)){
+      const hh = document.createElement('h2'); hh.className = 'ls-h sub'; hh.textContent = par;
+      body.appendChild(hh); return;
+    }
+    const row = document.createElement('div');
+    row.className = 'readPara';
+    row.appendChild(readParagraph(par));
+    row.appendChild(lsSpeakButtons({ en: par }));
+    body.appendChild(row);
+  });
+  body.onclick = e=>{
+    const w = e.target && e.target.closest && e.target.closest('.rw');
+    if(w) readWordPop(w);
+  };
+
+  if(ad && ad.grammar.length){
+    const g = document.createElement('div');
+    g.className = 'ls-tip';
+    g.innerHTML = '<span class="e" aria-hidden="true">✍️</span><div><b></b><br><span></span></div>';
+    g.querySelector('b').textContent = t('readGrammar');
+    g.querySelector('div span').textContent = ad.grammar.join(' · ');
+    body.appendChild(g);
+  }
+  if(ad && ad.glossary.length){
+    body.insertAdjacentHTML('beforeend', '<h2 class="ls-h">' + esc(t('readGlossary')) + '</h2>');
+    const ex = document.createElement('div');
+    ex.className = 'ls-ex';
+    ad.glossary.forEach(gw=>{
+      const r = document.createElement('div');
+      r.className = 'it';
+      r.innerHTML = '<div class="tx"><span class="en"></span><span class="ru"></span></div>';
+      r.querySelector('.en').textContent = gw.word;
+      r.querySelector('.ru').textContent = gw.translation;
+      r.appendChild(lsSpeakButtons({ en: gw.word }));
+      ex.appendChild(r);
+    });
+    body.appendChild(ex);
+  }
+  if(ad && ad.questions.length){
+    body.insertAdjacentHTML('beforeend', '<h2 class="ls-h">' + esc(t('readQuestions')) + '</h2>');
+    ad.questions.forEach((q, qi)=>{
+      const box = document.createElement('div');
+      box.className = 'ls-check';
+      box.innerHTML = '<div class="q"></div>';
+      box.querySelector('.q').textContent = (qi + 1) + '. ' + q.q;
+      const grid = document.createElement('div');
+      grid.className = 'optGrid one';
+      const why = document.createElement('div');
+      why.className = 'fb why';
+      why.setAttribute('aria-live', 'polite');
+      q.options.forEach((o, k)=>{
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'optionBtn';
+        b.innerHTML = '<span></span>'; b.querySelector('span').textContent = o;
+        b.onclick = ()=>{
+          if(rd.answered[qi] != null) return;
+          rd.answered[qi] = k;
+          const ok = k === q.answer;
+          b.classList.add(ok ? 'right' : 'wrong');
+          if(!ok) grid.children[q.answer].classList.add('right');
+          if(ok) addXp(2);
+          why.className = 'fb why ' + (ok ? 'ok' : 'bad');
+          why.textContent = (ok ? t('gameRight') : t('lsRightIs') + ' ' + q.options[q.answer] + '.') + (q.why ? ' ' + q.why : '');
+        };
+        grid.appendChild(b);
+      });
+      box.appendChild(grid); box.appendChild(why);
+      body.appendChild(box);
+    });
+  }
+  // лицензия Википедии — обязательна
+  const lic = document.createElement('p');
+  lic.className = 'dim readLic';
+  const link = (href, text)=>{ const x = document.createElement('a'); x.href = href; x.target = '_blank'; x.rel = 'noopener'; x.textContent = text; return x; };
+  if(ad){
+    lic.appendChild(document.createTextNode(t('readLicAdaptedA')));
+    lic.appendChild(link(a.url, a.title));
+    lic.appendChild(document.createTextNode(t('readLicAdaptedB') + ' · '));
+  }else{
+    lic.appendChild(document.createTextNode(t('readLicOrig') + ' '));
+    lic.appendChild(link(a.url, a.title));
+    lic.appendChild(document.createTextNode(' · '));
+  }
+  lic.appendChild(link(CC_BY_SA, 'CC BY-SA 4.0'));
+  body.appendChild(lic);
+  body.insertAdjacentHTML('beforeend', '<div style="height:30px"></div>');
+
+  // дочитал до конца — +5 XP, один раз на статью
+  const sc = $('readScroll');
+  sc.scrollTop = 0;
+  sc.onscroll = ()=>{
+    if(rd && !rd.xpRead && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 60){
+      rd.xpRead = true; addXp(5); toast(t('readDone'), 'good');
+    }
+  };
+}
+
+/* ---- перевод слова по нажатию ---- */
+const readWordCache = new Map();
+async function translateOneWord(word, sentence){
+  const key = settings.target_lang + '|' + word.toLowerCase();
+  if(readWordCache.has(key)) return readWordCache.get(key);
+  const native = langByCode(settings.native_lang).name;
+  const prompt = 'Translate the ' + langByCode(settings.target_lang).name + ' word "' + word + '" as used in this sentence: "'
+    + String(sentence).slice(0, 300) + '". Return ONLY JSON: {"lemma":"dictionary form","translation":"short translation into ' + native + ' for this context"}';
+  const o = parseJsonObject(await aiRun({ prompt, json:true }));
+  const v = { lemma: String(o.lemma || word).trim(), translation: String(o.translation || '').trim() };
+  readWordCache.set(key, v);
+  return v;
+}
+function readPopClose(){ const p = $('readPop'); if(p) p.remove(); }
+async function readWordPop(el){
+  readPopClose();
+  const word = el.textContent;
+  const sentence = (el.parentNode && el.parentNode.textContent) || word;
+  const pop = document.createElement('div');
+  pop.id = 'readPop';
+  pop.className = 'readPop';
+  pop.setAttribute('role', 'dialog');
+  pop.innerHTML = '<div class="w"></div><div class="tr dim"></div><div class="row2"></div>';
+  pop.querySelector('.w').textContent = word;
+  document.body.appendChild(pop);
+  const r = el.getBoundingClientRect();
+  const W = Math.min(300, innerWidth - 24);
+  pop.style.width = W + 'px';
+  pop.style.left = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) + 'px';
+  const below = r.bottom + 170 < innerHeight;
+  pop.style.top = (below ? r.bottom + 8 : Math.max(12, r.top - 160)) + 'px';
+  const close = e=>{ if(!pop.contains(e.target) && e.target !== el){ readPopClose(); document.removeEventListener('pointerdown', close, true); } };
+  setTimeout(()=>document.addEventListener('pointerdown', close, true), 0);
+  const row = pop.querySelector('.row2');
+  row.appendChild(lsSpeakButtons({ en: word }));
+  const tr = pop.querySelector('.tr');
+  if(!getKey()){ tr.textContent = t('readWordNoKey'); return; }
+  tr.textContent = t('readWordLoading');
+  try{
+    const v = await translateOneWord(word, sentence);
+    if(!document.body.contains(pop)) return;
+    pop.querySelector('.w').textContent = v.lemma;
+    tr.textContent = v.translation;
+    const add = document.createElement('button');
+    add.className = 'btnGold'; add.textContent = t('readAddDeck');
+    add.onclick = async ()=>{
+      add.disabled = true;
+      const n = await saveWords([{ word: v.lemma, translation: v.translation, example: sentence.slice(0, 300) }], 1, true);
+      toast(n ? t('readAdded') : t('saved'), 'good');
+      readPopClose();
+      loadCounts();
+    };
+    row.appendChild(add);
+  }catch(e){ tr.textContent = t(friendlyError(e)); }
+}
+
+/* =========================================================================
+   Видео-перерыв: после каждого 3-го пройденного урока школы
+   -------------------------------------------------------------------------
+   Окно с плеером YouTube: сверху поиск (или вставка ссылки), ниже плеер, в
+   котором сразу играет случайный ролик из подборки data/videos.js. Подборка
+   по уровню только что пройденного урока, показ строго чередуется:
+   сцена → ролик → сцена… (worddeck_video_pool_last), без повторов, пока
+   не показан весь пул уровня (worddeck_video_seen). Видео не привязаны
+   к урокам и заданий не дают; +5 XP за просмотр от 60 секунд или до конца.
+   ========================================================================= */
+const VIDEO_EVERY = 3;
+// ключ владельца приложения: ограничен в Google Cloud сайтом и только YouTube Data API,
+// поэтому лежит в коде открыто; нужен только для поиска. Пустой — поиск по словам скрыт.
+const YT_KEY = 'AIzaSyBDIIB-XYzmEdMW987ugt-SqfvcE7VZMoM';
+const YT_SEARCH_FREE = 1, YT_SEARCH_PREMIUM = 5;
+const YT_CACHE_DAYS = 7;
+const VIDEO_XP = 5, VIDEO_XP_SECONDS = 60;
+// подписка: сюда подключится монетизация
+function isPremium(){ return false; }
+
+/* ---- разбор подборки ---- */
+function parseYtTime(v){
+  if(!v) return 0;
+  const s = String(v);
+  if(/^\d+$/.test(s)) return parseInt(s, 10);
+  const m = s.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+// одна ссылка → { id, start } или null; Shorts пропускаются: плеер только горизонтальный
+function parseVideoLink(raw){
+  const s = String(raw || '').trim();
+  if(!s || /\/shorts\//i.test(s)) return null;
+  let u;
+  try{ u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); }catch(e){ return null; }
+  const host = u.hostname.replace(/^www\.|^m\./, '');
+  let id = '';
+  if(host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if(/(^|\.)youtube(-nocookie)?\.com$/.test(host)){
+    if(u.pathname === '/watch') id = u.searchParams.get('v') || '';
+    else { const m = u.pathname.match(/^\/(?:embed|live|v)\/([\w-]{11})/); if(m) id = m[1]; }
+  }
+  if(!/^[\w-]{11}$/.test(id)) return null;
+  return { id, start: parseYtTime(u.searchParams.get('t') || u.searchParams.get('start')) };
+}
+// [A1]…[C2] — уровень, [сцены]/[ролики] — пул, # — комментарий
+function parseVideoLinks(text){
+  const out = {}, seen = new Set(), skipped = [];
+  let level = 'A1', pool = 'videos';
+  String(text || '').split('\n').forEach(line=>{
+    const s = line.trim();
+    if(!s || s.startsWith('#')) return;
+    const tag = s.match(/^\[([^\]]+)\]$/);
+    if(tag){
+      const v = tag[1].trim().toUpperCase();
+      if(LEVELS.indexOf(v) >= 0) level = v;
+      else if(/^СЦЕН/i.test(tag[1].trim())) pool = 'scenes';
+      else if(/^РОЛИК/i.test(tag[1].trim())) pool = 'videos';
+      return;
+    }
+    const v = parseVideoLink(s);
+    if(!v || seen.has(v.id)){ skipped.push(s); return; }
+    seen.add(v.id);
+    (out[level] = out[level] || { scenes:[], videos:[] })[pool].push(v);
+  });
+  if(skipped.length) dlog('videos: пропущено', skipped.length, skipped);
+  return out;
+}
+let videoLibCache = null;
+function videoLibrary(){ return videoLibCache || (videoLibCache = parseVideoLinks(window.VIDEO_LINKS || '')); }
+function videoCount(){ const lib = videoLibrary(); return Object.keys(lib).reduce((n, k) => n + lib[k].scenes.length + lib[k].videos.length, 0); }
+
+/* ---- когда показывать: каждый VIDEO_EVERY-й завершённый урок школы ---- */
+function videoBump(){
+  let n = 0;
+  try{ n = (parseInt(localStorage.getItem('worddeck_video_counter') || '0', 10) || 0) + 1; localStorage.setItem('worddeck_video_counter', String(n)); }catch(e){}
+  return n > 0 && n % VIDEO_EVERY === 0 && videoCount() > 0;
+}
+
+/* ---- выбор из подборки ---- */
+function videoJson(key, def){ try{ return JSON.parse(localStorage.getItem(key) || 'null') || def; }catch(e){ return def; } }
+function videoSetJson(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+// уровень с роликами: свой, иначе ближайший ниже, потом выше
+function videoLevel(level){
+  const lib = videoLibrary();
+  const has = l => lib[l] && (lib[l].scenes.length || lib[l].videos.length);
+  const at = Math.max(0, LEVELS.indexOf(level));
+  if(has(LEVELS[at])) return LEVELS[at];
+  for(let i = at - 1; i >= 0; i--) if(has(LEVELS[i])) return LEVELS[i];
+  for(let i = at + 1; i < LEVELS.length; i++) if(has(LEVELS[i])) return LEVELS[i];
+  return null;
+}
+function pickLibraryVideo(level, exclude){
+  const lv = videoLevel(level);
+  if(!lv) return null;
+  const lib = videoLibrary()[lv];
+  const last = (function(){ try{ return localStorage.getItem('worddeck_video_pool_last'); }catch(e){ return null; } })();
+  const order = last === 'scenes' ? ['videos', 'scenes'] : ['scenes', 'videos'];
+  const seenAll = videoJson('worddeck_video_seen', {});
+  for(const pool of order){
+    let list = lib[pool].filter(v => !(exclude && exclude.has(v.id)));
+    if(!list.length) continue;
+    let seen = seenAll[lv] || [];
+    let fresh = list.filter(v => seen.indexOf(v.id) < 0);
+    if(!fresh.length){
+      // весь пул уровня показан — начинаем заново
+      seen = seen.filter(id => !lib[pool].some(v => v.id === id));
+      seenAll[lv] = seen;
+      fresh = list;
+    }
+    const v = fresh[Math.floor(Math.random() * fresh.length)];
+    seenAll[lv] = (seenAll[lv] || []).filter(id => id !== v.id).concat([v.id]);
+    videoSetJson('worddeck_video_seen', seenAll);
+    try{ localStorage.setItem('worddeck_video_pool_last', pool); }catch(e){}
+    return Object.assign({ pool, level: lv }, v);
+  }
+  return null;
+}
+
+/* ---- лимит и кэш поиска ---- */
+function ytDown(){ try{ return localStorage.getItem('worddeck_yt_down') === todayISO(); }catch(e){ return false; } }
+function ytSearchOn(){ return !!YT_KEY && !ytDown(); }
+function ytLimit(){ return isPremium() ? YT_SEARCH_PREMIUM : YT_SEARCH_FREE; }
+function ytUsed(){ const v = videoJson('worddeck_yt_searches', {}); return v.date === todayISO() ? (v.n || 0) : 0; }
+function ytUse(){ videoSetJson('worddeck_yt_searches', { date: todayISO(), n: ytUsed() + 1 }); }
+function ytLeft(){ return Math.max(0, ytLimit() - ytUsed()); }
+function ytIsoDur(s){
+  const m = String(s || '').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if(!m) return '';
+  const h = +m[1] || 0, mi = +m[2] || 0, se = +m[3] || 0;
+  return (h ? h + ':' + String(mi).padStart(2, '0') : mi) + ':' + String(se).padStart(2, '0');
+}
+async function ytSearch(q){
+  const key = q.trim().toLowerCase();
+  const cache = videoJson('worddeck_yt_search', {});
+  const hit = cache[key];
+  if(hit && Date.now() - hit.at < YT_CACHE_DAYS * 864e5) return { items: hit.items, cached:true };
+  const lang = settings.target_lang || 'en';
+  const url = 'https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({
+    part:'snippet', type:'video', videoEmbeddable:'true', videoDuration:'medium', safeSearch:'strict',
+    relevanceLanguage: lang, maxResults:'10', q, key: YT_KEY
+  });
+  const r = await fetch(url);
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok){
+    const reason = data.error && data.error.errors && data.error.errors[0] && data.error.errors[0].reason;
+    const e = aiError(r.status === 403 && /quota/i.test(reason || '') ? 'ytquota' : 'http', r.status, reason || '');
+    throw e;
+  }
+  ytUse();
+  let items = (data.items || []).filter(x => x.id && x.id.videoId).map(x => ({
+    id: x.id.videoId, title: x.snippet.title, channel: x.snippet.channelTitle,
+    thumb: (x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default) || {}).url || ''
+  }));
+  // длительность — отдельным запросом за 1 единицу квоты
+  try{
+    if(items.length){
+      const d = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'contentDetails', id: items.map(x => x.id).join(','), key: YT_KEY }));
+      const dj = await d.json();
+      (dj.items || []).forEach(v => { const it = items.find(x => x.id === v.id); if(it) it.dur = ytIsoDur(v.contentDetails && v.contentDetails.duration); });
+    }
+  }catch(e){}
+  // ответ API — HTML-сущности в названиях; приводим к тексту
+  const tx = document.createElement('textarea');
+  items = items.map(x => { tx.innerHTML = x.title; const tt = tx.value; tx.innerHTML = x.channel; return Object.assign(x, { title: tt, channel: tx.value }); });
+  cache[key] = { at: Date.now(), items };
+  Object.keys(cache).forEach(k => { if(Date.now() - cache[k].at > YT_CACHE_DAYS * 864e5) delete cache[k]; });
+  videoSetJson('worddeck_yt_search', cache);
+  return { items, cached:false };
+}
+
+/* ---- плеер: YouTube IFrame API, подключается лениво ---- */
+let ytApi = null;
+function loadYtApi(){
+  if(ytApi) return ytApi;
+  ytApi = new Promise((res, rej)=>{
+    if(window.YT && window.YT.Player){ res(window.YT); return; }
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = ()=>{ if(prev) try{ prev(); }catch(e){} res(window.YT); };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = ()=>{ ytApi = null; rej(new Error('yt api')); };
+    document.head.appendChild(s);
+  });
+  return ytApi;
+}
+
+let vb = null;   // открытое окно: { level, player, cur, fails, watched, timer, xpDone:Set }
+
+async function openVideoBreak(level){
+  if(!videoCount() || vb) return;
+  vb = { level: level || settings.level, player:null, cur:null, fails:0, watched:0, timer:null, tried:new Set(),
+         xpDone: new Set(videoJson('worddeck_video_xp', [])) };
+  const m = $('vidModal');
+  m.classList.toggle('still', reduceMotion());
+  m.classList.remove('hidden');
+  document.body.classList.add('vidOpen');
+  paintVideoSearch();
+  // последний поиск дня — на месте
+  const last = videoJson('worddeck_yt_last', null);
+  $('vidResults').innerHTML = '';
+  if(last && last.date === todayISO() && last.items && last.items.length) renderVideoResults(last.items);
+  playLibrary();
+  setTimeout(()=>{ try{ $('vidClose').focus({ preventScroll:true }); }catch(e){} }, 60);
+}
+function closeVideoBreak(){
+  if(!vb) return;
+  clearInterval(vb.timer);
+  try{ vb.player && vb.player.stopVideo && vb.player.stopVideo(); }catch(e){}
+  try{ vb.player && vb.player.destroy && vb.player.destroy(); }catch(e){}
+  $('vidPlayerWrap').innerHTML = '<div id="vidPlayer"></div>';
+  $('vidModal').classList.add('hidden');
+  document.body.classList.remove('vidOpen');
+  vb = null;
+  flushXp();
+}
+
+function playLibrary(){
+  const v = pickLibraryVideo(vb.level, vb.tried);
+  if(!v){ $('vidFail').classList.remove('hidden'); return; }
+  vb.tried.add(v.id);
+  playVideo(v, 'lib');
+}
+async function playVideo(v, src){
+  vb.cur = Object.assign({ src }, v);
+  vb.watched = 0;
+  const fail = $('vidFail'); fail.classList.add('hidden');
+  const target = settings.target_lang || 'en';
+  try{
+    const YT = await loadYtApi();
+    if(!vb) return;
+    if(vb.player && vb.player.loadVideoById){ vb.player.loadVideoById({ videoId: v.id, startSeconds: v.start || 0 }); return; }
+    vb.player = new YT.Player('vidPlayer', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: v.id,
+      playerVars: { start: v.start || 0, rel:0, playsinline:1, cc_load_policy:1, cc_lang_pref: target, hl: target },
+      events: {
+        onReady: e=>{
+          try{ e.target.getIframe().setAttribute('allow', 'encrypted-media; picture-in-picture; fullscreen'); }catch(err){}
+        },
+        onStateChange: e=>{
+          if(!vb) return;
+          if(e.data === 0) videoXp();                     // ENDED
+        },
+        onError: e=>{
+          if(!vb) return;
+          dlog('video error', e.data, vb.cur && vb.cur.id);
+          // 100/101/150 — видео удалено или встраивание запрещено
+          if(vb.cur && vb.cur.src === 'lib'){
+            vb.fails++;
+            if(vb.fails >= 3){ showVideoFail(); return; }
+            playLibrary();
+          }else{ toast(t('vidUnavailable'), 'bad'); showVideoFail(); }
+        }
+      }
+    });
+    clearInterval(vb.timer);
+    vb.timer = setInterval(()=>{
+      if(!vb || !vb.player || !vb.player.getPlayerState) return;
+      if(vb.player.getPlayerState() === 1){
+        vb.watched++;
+        if(vb.watched >= VIDEO_XP_SECONDS) videoXp();
+        if(vb.watched > 3) vb.fails = 0;
+      }
+    }, 1000);
+  }catch(e){ dlog('yt api:', e); showVideoFail(); }
+}
+function showVideoFail(){
+  const f = $('vidFail');
+  f.classList.remove('hidden');
+  const a = f.querySelector('a');
+  if(vb && vb.cur){ a.href = 'https://www.youtube.com/watch?v=' + vb.cur.id + (vb.cur.start ? '&t=' + vb.cur.start : ''); a.classList.remove('hidden'); }
+  else a.classList.add('hidden');
+}
+// +5 XP один раз на ролик: досмотрен или идёт от 60 секунд
+function videoXp(){
+  if(!vb || !vb.cur || vb.xpDone.has(vb.cur.id)) return;
+  vb.xpDone.add(vb.cur.id);
+  videoSetJson('worddeck_video_xp', Array.from(vb.xpDone).slice(-500));
+  addXp(VIDEO_XP);
+  toast('+' + VIDEO_XP + ' XP', 'good');
+}
+
+/* ---- поиск: поле, лимит, результаты ---- */
+function paintVideoSearch(){
+  const inp = $('vidQuery'), btn = $('vidGo'), meta = $('vidMeta'), used = $('vidUsed');
+  const search = ytSearchOn() && ytLeft() > 0;
+  inp.placeholder = search ? t('vidSearchPh') : t('vidLinkPh');
+  inp.setAttribute('aria-label', inp.placeholder);
+  btn.innerHTML = search
+    ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span></span>'
+    : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span></span>';
+  btn.querySelector('span').textContent = search ? t('vidFind') : t('vidOpen');
+  btn.classList.toggle('gold', !search);
+  // лимит исчерпан — плашка; ключа нет или квота у Google кончилась — поиск просто скрыт
+  const exhausted = ytSearchOn() && ytLeft() <= 0;
+  used.classList.toggle('hidden', !exhausted);
+  used.textContent = t('vidUsed', { p: YT_SEARCH_PREMIUM });
+  meta.textContent = !ytSearchOn() ? '' : isPremium()
+    ? t('vidLeftPrem', { n: ytLeft(), p: YT_SEARCH_PREMIUM })
+    : t('vidLeft', { n: ytLeft(), p: YT_SEARCH_PREMIUM });
+  meta.classList.toggle('hidden', !ytSearchOn());
+}
+async function videoGo(){
+  const inp = $('vidQuery'), meta = $('vidMeta');
+  const v = inp.value.trim();
+  if(!v) return;
+  const link = parseVideoLink(v);
+  if(link){ inp.value = ''; playVideo(link, 'link'); return; }          // ссылка лимит не тратит
+  if(!ytSearchOn() || ytLeft() <= 0){ meta.classList.remove('hidden'); meta.textContent = t('vidOnlyLink'); return; }
+  const btn = $('vidGo');
+  btn.disabled = true;
+  try{
+    const r = await ytSearch(v);
+    if(!vb) return;
+    videoSetJson('worddeck_yt_last', { date: todayISO(), q: v, items: r.items });
+    renderVideoResults(r.items);
+    if(!r.items.length) toast(t('vidNoResults'));
+    // лимит исчерпан — поле очищается и становится полем для ссылки
+    if(ytLeft() <= 0) inp.value = '';
+  }catch(e){
+    dlog('yt search:', e);
+    if(e && e.code === 'ytquota'){
+      try{ localStorage.setItem('worddeck_yt_down', todayISO()); }catch(err){}
+      toast(t('vidQuota'), 'bad');
+    }else toast(t('vidSearchFail'), 'bad');
+  }
+  btn.disabled = false;
+  if(vb) paintVideoSearch();
+}
+function renderVideoResults(items){
+  const box = $('vidResults');
+  box.innerHTML = '';
+  items.forEach(it=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vidItem';
+    b.innerHTML = '<span class="th"><img alt="" loading="lazy"><i></i></span><span class="tx"><b></b><small></small></span>';
+    const img = b.querySelector('img');
+    if(it.thumb) img.src = it.thumb; else img.remove();
+    b.querySelector('i').textContent = it.dur || '';
+    if(!it.dur) b.querySelector('i').remove();
+    b.querySelector('b').textContent = it.title;
+    b.querySelector('small').textContent = it.channel || '';
+    b.onclick = ()=>{ playVideo({ id: it.id, start: 0 }, 'search'); $('vidPlayerWrap').scrollIntoView({ block:'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); };
+    box.appendChild(b);
+  });
+}
+document.addEventListener('keydown', e=>{ if(vb && e.key === 'Escape') closeVideoBreak(); });
 
 /* ---- выход ---- */
 function lsClose(){

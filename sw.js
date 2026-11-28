@@ -1,4 +1,4 @@
-const CACHE = 'worddeck-v9';
+const CACHE = 'worddeck-v11';
 
 // Оболочка приложения. Имена файлов должны совпадать с реальными,
 // иначе addAll упадёт целиком и service worker не установится.
@@ -7,7 +7,9 @@ const ASSETS = [
   './index.html',
   './manifest.json',
   './data/achievements.js',
-  './data/lessons-en.js',
+  './data/lessons-en-a1.js',
+  './data/level-tests-en.js',
+  './data/videos.js',
   './icon192.png',
   './icon512.png',
   './icon512maskable.png',
@@ -70,6 +72,18 @@ self.addEventListener('fetch', e => {
       caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
         if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return r;
+      }))
+    );
+    return;
+  }
+
+  // уроки A2–C1 (по 0,5–0,8 МБ) заранее не качаем: отдаём из кэша, если есть,
+  // и тихо обновляем по сети (stale-while-revalidate) — пересобранные уроки доезжают
+  if (url.origin === location.origin && /\/data\/lessons-en-[abc][12]\.js$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(CACHE).then(c => c.match(e.request).then(hit => {
+        const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
+        return hit || net;
       }))
     );
     return;
